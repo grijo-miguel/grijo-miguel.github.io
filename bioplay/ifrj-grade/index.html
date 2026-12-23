@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Montador de Grade — Ciências Biológicas | IFRJ Rio de Janeiro</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            ifrj: {
+              dark: '#166534',
+              main: '#15803d',
+              light: '#22c55e',
+              soft: '#f0fdf4'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      #grade-section {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #94a3b8 !important;
+        font-size: 10px !important;
+        padding: 4px !important;
+      }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast / Notificação Flutuante para Alertas e Bloqueios -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+  <!-- Cabeçalho Institucional IFRJ -->
+  <header class="bg-ifrj-dark text-white shadow-md no-print sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-white p-1.5 rounded-lg shadow-sm shrink-0" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+            <circle cx="6" cy="6" r="4" fill="#dc2626"/>
+            <rect x="13" y="2" width="9" height="9" rx="1.5" fill="#15803d"/>
+            <rect x="25" y="2" width="9" height="9" rx="1.5" fill="#15803d"/>
+            <rect x="2" y="13" width="9" height="9" rx="1.5" fill="#15803d"/>
+            <rect x="13" y="13" width="9" height="9" rx="1.5" fill="#15803d"/>
+            <rect x="2" y="24" width="9" height="9" rx="1.5" fill="#15803d"/>
+            <rect x="13" y="24" width="9" height="9" rx="1.5" fill="#15803d"/>
+            <rect x="25" y="24" width="9" height="9" rx="1.5" fill="#15803d"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight tracking-tight">
+            Montador de Grade — Ciências Biológicas
+          </h1>
+          <p class="text-xs sm:text-sm text-green-100">
+            IFRJ • Campus Rio de Janeiro • Bacharelado (Horários SIGAA)
+          </p>
+        </div>
+      </div>
+
+      <!-- Ações rápidas no topo + Backup -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="save-status" class="text-xs bg-green-800/80 text-green-100 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-green-400"></span> Salvo no navegador
+        </span>
+        <button onclick="exportBackup()" title="Baixar backup dos seus dados em JSON" class="text-xs bg-green-700 hover:bg-green-600 text-white font-semibold px-3 py-1.5 rounded-lg border border-green-500/40 transition">
+          ⬇ Exportar Backup
+        </button>
+        <label title="Importar arquivo JSON de backup" class="text-xs bg-green-700 hover:bg-green-600 text-white font-semibold px-3 py-1.5 rounded-lg border border-green-500/40 transition cursor-pointer">
+          ⬆ Importar
+          <input type="file" id="import-file" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </label>
+        <button onclick="scrollToSection('grade-section')" class="text-xs sm:text-sm bg-white text-ifrj-dark hover:bg-green-50 font-semibold px-3.5 py-1.5 rounded-lg transition shadow-sm">
+          Ver Grade ↓
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- 1. Seletor de Fluxograma + Toggle de Bloqueio de Conflitos + Barra de Progresso -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 no-print space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Abas de Fluxograma -->
+        <div class="space-y-3">
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button id="tab-novo" onclick="setCurriculum('novo')" class="px-4 py-2 rounded-lg text-sm font-semibold transition">
+              Fluxograma Novo
+            </button>
+            <button id="tab-antigo" onclick="setCurriculum('antigo')" class="px-4 py-2 rounded-lg text-sm font-semibold transition">
+              Fluxograma Antigo
+            </button>
+          </div>
+          <!-- Toggle para puxar matérias do antigo estando no novo -->
+          <div id="toggle-old-wrapper" class="flex items-center gap-2.5 text-sm text-slate-700">
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="toggle-show-old" class="sr-only peer" onchange="toggleShowOldInNew()" checked />
+              <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-ifrj-main"></div>
+            </label>
+            <span class="font-medium text-xs sm:text-sm">
+              Mostrar também matérias do <strong>Fluxograma Antigo</strong> (enquanto ofertadas)
+            </span>
+          </div>
+          <!-- NOVO: Toggle para exibir/ocultar equivalências entre parênteses -->
+          <div class="flex items-center gap-2.5 text-sm text-slate-700">
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="toggle-show-equiv" class="sr-only peer" onchange="toggleShowEquivalences()" checked />
+              <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-ifrj-main"></div>
+            </label>
+            <span class="font-medium text-xs sm:text-sm">
+              Mostrar <strong>equivalências entre parênteses</strong> (Grade Nova ↔ Antiga)
+            </span>
+          </div>
+        </div>
+
+        <!-- Barra de Progresso do Curso (restaurada) -->
+        <div class="lg:w-80 bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 shrink-0">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+            <span>Progresso do Curso</span>
+            <span id="progress-label" class="text-ifrj-dark">0 / 0 disciplinas (0%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-ifrj-main rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium">
+            <span id="progress-hours">CH estimada concluída: ~0h</span>
+            <span id="selected-count">0 itens na grade</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOVO: Toggle de Bloqueio de Grade com Conflito / Pré-requisito -->
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <label class="flex items-center gap-3 cursor-pointer p-2.5 rounded-xl border transition w-full sm:w-auto" id="strict-mode-label">
+          <div class="relative inline-flex items-center shrink-0">
+            <input type="checkbox" id="toggle-strict-mode" class="sr-only peer" onchange="toggleStrictMode()" />
+            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+          </div>
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-slate-800">
+              🔒 Bloquear seleção com conflito (choque de horário ou pré-requisito pendente)
+            </p>
+            <p id="strict-mode-desc" class="text-[11px] text-slate-500">
+              Desativado: você pode montar a grade livremente, com avisos visuais de choque e pendências.
+            </p>
+          </div>
+        </label>
+        <div class="flex items-center gap-2 text-xs">
+          <button onclick="expandAllPeriods(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700 transition">Expandir períodos</button>
+          <button onclick="expandAllPeriods(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700 transition">Recolher períodos</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Cronograma de Implantação / Última Oferta (Colapsável) -->
+    <section class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden no-print">
+      <button onclick="toggleTimeline()" class="w-full px-5 py-3.5 bg-amber-50/80 hover:bg-amber-50 flex items-center justify-between text-left transition">
+        <div class="flex items-center gap-2.5">
+          <span class="text-amber-600 text-lg">📅</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-amber-900">
+              Cronograma de Implantação e Última Oferta (Grade Antiga → Nova)
+            </h2>
+            <p class="text-xs text-amber-700">Clique para expandir/recolher até quando cada disciplina da grade antiga será ofertada</p>
+          </div>
+        </div>
+        <span id="timeline-chevron" class="text-amber-800 font-bold text-sm transition-transform">▼</span>
+      </button>
+      <div id="timeline-content" class="hidden border-t border-amber-100 p-4 overflow-x-auto">
+        <table class="w-full text-xs sm:text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
+              <th class="py-2.5 px-3 font-bold">Semestre</th>
+              <th class="py-2.5 px-3 font-bold">Grade Antiga</th>
+              <th class="py-2.5 px-3 font-bold">Grade Nova</th>
+              <th class="py-2.5 px-3 font-bold">Disciplina que será ofertada a última vez</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="py-2 px-3 font-semibold text-amber-800">2025/02</td><td class="py-2 px-3">2º Período</td><td class="py-2 px-3">1º Período</td><td class="py-2 px-3">Química Geral II, Química Inorgânica, Bioestatística I, Histologia</td></tr>
+            <tr><td class="py-2 px-3 font-semibold text-amber-800">2026/01</td><td class="py-2 px-3">3º Período</td><td class="py-2 px-3">2º Período</td><td class="py-2 px-3">Bioanalítica, Anatofisiologia I, Patologia</td></tr>
+            <tr><td class="py-2 px-3 font-semibold text-amber-800">2026/02</td><td class="py-2 px-3">4º Período</td><td class="py-2 px-3">3º Período</td><td class="py-2 px-3">Química Analítica Quantitativa, Anatofisiologia II</td></tr>
+            <tr><td class="py-2 px-3 font-semibold text-amber-800">2027/01</td><td class="py-2 px-3">5º Período</td><td class="py-2 px-3">4º Período</td><td class="py-2 px-3">Anatofisiologia III</td></tr>
+            <tr><td class="py-2 px-3 font-semibold text-amber-800">2027/02</td><td class="py-2 px-3">6º Período</td><td class="py-2 px-3">5º Período</td><td class="py-2 px-3">Virologia Geral</td></tr>
+            <tr><td class="py-2 px-3 font-semibold text-amber-800">2028/01</td><td class="py-2 px-3">7º Período</td><td class="py-2 px-3">6º Período</td><td class="py-2 px-3">Virologia Vegetal, Trabalho de Conclusão de Curso I</td></tr>
+            <tr><td class="py-2 px-3 font-semibold text-amber-800">2028/02</td><td class="py-2 px-3">8º Período</td><td class="py-2 px-3">7º Período</td><td class="py-2 px-3">Tratamento de Resíduos, Virologia Animal, Ecologia Aplicada</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Layout Principal: Catálogo por Períodos + Painel de Atividades Extras -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 no-print">
+
+      <!-- 4. Catálogo e Seleção de Disciplinas (Organizado por Períodos) -->
+      <section class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">Catálogo por Períodos (SIGAA)</h2>
+            <p class="text-xs text-slate-500">Agrupado do 1º ao 8º período + Optativas, com verificação de pré-requisitos</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+            <input type="checkbox" id="filter-hide-completed" onchange="renderCatalog()" class="rounded text-ifrj-main focus:ring-ifrj-main" />
+            Ocultar já realizadas
+          </label>
+        </div>
+
+        <!-- Filtros de Busca e Tipo -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+          <div class="sm:col-span-5">
+            <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Buscar por nome, código ou docente..."
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-ifrj-main/30 focus:border-ifrj-main" />
+          </div>
+          <div class="sm:col-span-3">
+            <select id="filter-type" onchange="renderCatalog()"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-ifrj-main/30 focus:border-ifrj-main">
+              <option value="all">Todos os tipos</option>
+              <option value="obrigatoria">Obrigatórias</option>
+              <option value="optativa">Optativas</option>
+              <option value="antiga">Exclusivas Antiga</option>
+              <option value="nova">Grade Nova</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <select id="filter-shift" onchange="renderCatalog()"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-ifrj-main/30 focus:border-ifrj-main">
+              <option value="all">Qualquer turno</option>
+              <option value="M">Manhã</option>
+              <option value="T">Tarde</option>
+              <option value="N">Noite</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <select id="filter-day" onchange="renderCatalog()"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-ifrj-main/30 focus:border-ifrj-main">
+              <option value="all">Todos os dias</option>
+              <option value="2">Segunda</option>
+              <option value="3">Terça</option>
+              <option value="4">Quarta</option>
+              <option value="5">Quinta</option>
+              <option value="6">Sexta</option>
+              <option value="7">Sábado</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Lista de Seções por Período -->
+        <div id="catalog-list" class="space-y-4 max-h-[680px] overflow-y-auto pr-1"></div>
+      </section>
+
+      <!-- 5. Atividades Extras / Bloqueio de Horários -->
+      <section class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col">
+        <div class="mb-4">
+          <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span>⏱️</span> Atividades Extras & Bloqueios
+          </h2>
+          <p class="text-xs text-slate-500">Adicione trabalho, estágio, laboratório ou monitoria para detectar choques</p>
+        </div>
+
+        <form id="extra-form" onsubmit="addExtraActivity(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nome da Atividade</label>
+            <input type="text" id="extra-name" required placeholder="Ex: Estágio no Lab, Trabalho..."
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
+              <select id="extra-category" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                <option value="Trabalho">Trabalho</option>
+                <option value="Estágio">Estágio</option>
+                <option value="Laboratório">Laboratório</option>
+                <option value="Monitoria">Monitoria</option>
+                <option value="Curso/Idioma">Curso/Idioma</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Turno</label>
+              <select id="extra-shift" onchange="updateExtraBlocksUI()" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                <option value="M">Manhã</option>
+                <option value="T" selected>Tarde</option>
+                <option value="N">Noite</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Dia(s) da Semana</label>
+            <div class="grid grid-cols-3 gap-1.5 text-xs">
+              <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer"><input type="checkbox" name="extra-days" value="2" class="rounded" /> Seg</label>
+              <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer"><input type="checkbox" name="extra-days" value="3" class="rounded" /> Ter</label>
+              <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer"><input type="checkbox" name="extra-days" value="4" class="rounded" /> Qua</label>
+              <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer"><input type="checkbox" name="extra-days" value="5" class="rounded" /> Qui</label>
+              <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer"><input type="checkbox" name="extra-days" value="6" class="rounded" /> Sex</label>
+              <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer"><input type="checkbox" name="extra-days" value="7" class="rounded" /> Sáb</label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Blocos de Horário</label>
+            <div id="extra-blocks-container" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm rounded-xl transition shadow-sm">
+            + Adicionar Bloqueio à Grade
+          </button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 flex-1">
+          <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2.5">Atividades Adicionadas</h3>
+          <div id="extras-list" class="space-y-2 max-h-[260px] overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 6. Grade Horária Semanal -->
+    <section id="grade-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-800">Grade Horária Semanal Personalizada</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Segunda a Sábado • Choques de horário são destacados em vermelho</p>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button onclick="clearSchedule()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition">
+            Limpar Grade
+          </button>
+          <button onclick="window.print()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-ifrj-main hover:bg-ifrj-dark rounded-xl transition shadow-sm">
+            🖨️ Imprimir / Salvar PDF
+          </button>
+        </div>
+      </div>
+
+      <div id="conflict-banner" class="hidden mb-4 p-4 rounded-xl bg-red-50 border border-red-300 text-red-800">
+        <div class="flex items-start gap-2.5">
+          <span class="text-xl leading-none">⚠️</span>
+          <div>
+            <h3 class="font-bold text-sm">Choque de Horário Detectado!</h3>
+            <p class="text-xs text-red-700 mt-0.5 mb-2">Os seguintes itens coincidem no mesmo dia e horário:</p>
+            <ul id="conflict-list" class="list-disc list-inside text-xs space-y-1 font-medium"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 text-xs mb-4">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-green-100 border border-green-400"></span> Obrigatória</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-100 border border-indigo-400"></span> Optativa</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400"></span> Atividade Extra</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-100 border border-red-500"></span> Choque de Horário</span>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full min-w-[820px] border-collapse text-xs print-table">
+          <thead>
+            <tr class="bg-ifrj-dark text-white">
+              <th class="py-2.5 px-2 text-left font-semibold w-28 border-r border-green-800">Horário</th>
+              <th class="py-2.5 px-2 font-semibold border-r border-green-800 w-[14%]">Segunda</th>
+              <th class="py-2.5 px-2 font-semibold border-r border-green-800 w-[14%]">Terça</th>
+              <th class="py-2.5 px-2 font-semibold border-r border-green-800 w-[14%]">Quarta</th>
+              <th class="py-2.5 px-2 font-semibold border-r border-green-800 w-[14%]">Quinta</th>
+              <th class="py-2.5 px-2 font-semibold border-r border-green-800 w-[14%]">Sexta</th>
+              <th class="py-2.5 px-2 font-semibold w-[14%]">Sábado</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-tbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-8 py-4 text-center text-xs text-slate-500 no-print">
+    Protótipo desenvolvido para o curso de <strong>Bacharelado em Ciências Biológicas — IFRJ Campus Rio de Janeiro</strong>. Os dados ficam salvos automaticamente no seu navegador (use <em>Exportar Backup</em> para transferir para outro aparelho).
+  </footer>
+
+  <!-- Modal de Confirmação Simples -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="font-bold text-slate-800 text-base">Limpar Grade Semanal?</h3>
+      <p class="text-xs text-slate-600">Isso removerá todas as disciplinas e atividades extras selecionadas na grade atual. Suas matérias marcadas como <strong>Já Realizadas</strong> serão mantidas.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50">Cancelar</button>
+        <button onclick="confirmClearSchedule()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700">Sim, limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. HORÁRIOS SIGAA / IFRJ E METADADOS DE PERÍODO
+       ========================================================================= */
+    const DAYS_MAP = { '2': 'Seg', '3': 'Ter', '4': 'Qua', '5': 'Qui', '6': 'Sex', '7': 'Sáb' };
+
+    const TIME_SLOTS = {
+      M: {
+        '1': '07:00 - 07:45', '2': '07:45 - 08:30',
+        '3': '08:50 - 09:35', '4': '09:35 - 10:20',
+        '5': '10:30 - 11:15', '6': '11:15 - 12:00'
+      },
+      T: {
+        '1': '13:00 - 13:45', '2': '13:45 - 14:30',
+        '3': '14:50 - 15:35', '4': '15:35 - 16:20',
+        '5': '16:30 - 17:15', '6': '17:15 - 18:00'
+      },
+      N: {
+        '1': '18:20 - 19:05', '2': '19:05 - 19:50',
+        '3': '19:50 - 20:35', '4': '20:45 - 21:30'
+      }
+    };
+
+    const PERIOD_LABELS = {
+      1: '1º Período',
+      2: '2º Período',
+      3: '3º Período',
+      4: '4º Período',
+      5: '5º Período',
+      6: '6º Período',
+      7: '7º Período',
+      8: '8º Período',
+      opt: 'Disciplinas Optativas'
+    };
+
+    const LAST_OFFER_MAP = {
+      'BCB27002': '2026/02',
+      'BCB27003': '2027/01',
+      'BCB27045': '2026/02',
+      'BCB27050': '2028/01',
+      'BCB27052': '2028/02',
+      'BCB27053': '2028/02',
+      'BCB27054': '2027/02',
+      'BCB27055': '2028/01',
+      'BCB27022': '2028/02'
+    };
+
+    const OLD_ONLY_CODES = new Set(Object.keys(LAST_OFFER_MAP));
+
+    /* Equivalências bidirecionais entre Grade Nova e Grade Antiga */
+    const EQUIVALENCES_MAP = {
+      'BCB27064': { label: 'Equiv. antiga', items: ['Química Geral I', 'Química Geral II'] },
+      'BCB27069': { label: 'Equiv. antiga', items: ['Histologia'] },
+      'BCB27072': { label: 'Equiv. antiga', items: ['Anatofisiologia I'] },
+      'BCB27073': { label: 'Equiv. antiga', items: ['Bioestatística I', 'Bioestatística II'] },
+      'BCB27040': { label: 'Equiv. antiga', items: ['Microbiologia Aplicada I'] },
+      'BCB27041': { label: 'Equiv. antiga', items: ['Microbiologia Aplicada II'] },
+      'BCB27050': { label: 'Equiv. nova', items: ['Projeto de Pesquisa e Extensão'] },
+      'BCB27051': { label: 'Equiv. nova', items: ['Trabalho de Conclusão de Curso (TCC)'] },
+      'BCB27054': { label: 'Equiv. nova', items: ['Virologia I'] },
+      'BCB27055': { label: 'Equiv. nova', items: ['Virologia I / II'] },
+      'BCB27053': { label: 'Equiv. nova', items: ['Virologia II'] },
+      'BCB27002': { label: 'Equiv. nova', items: ['Anatomia e Fisiologia II'] },
+      'BCB27003': { label: 'Equiv. nova', items: ['Anatomia e Fisiologia II'] },
+      'BCB27013': { label: 'Equiv. nova', items: ['Bioprocessos Industriais I'] },
+      'BCB27014': { label: 'Equiv. nova', items: ['Bioprocessos Industriais II'] },
+      'BCB27045': { label: 'Equiv. nova', items: ['Química Básica / Físico-Química Aplicada'] },
+      'BCB27052': { label: 'Equiv. antiga', items: ['Tratamento de Resíduos (última oferta 2028/02)'] },
+      'BCB27022': { label: 'Equiv. antiga', items: ['Ecologia Aplicada (última oferta 2028/02)'] }
+    };
+
+    /* =========================================================================
+       2. BANCO DE DISCIPLINAS COM PERÍODO E PRÉ-REQUISITOS REAIS (FLUXOGRAMA IFRJ)
+       ========================================================================= */
+    const COURSES = [
+      // 1º PERÍODO
+      { code: 'BCB27061', name: 'CÁLCULO PARA CIÊNCIAS BIOLÓGICAS', period: 1, type: 'obrigatoria', prereqs: [], classes: [{ id: '01', prof: 'A DEFINIR DOCENTE', sigaa: '2T1234' }] },
+      { code: 'BCB27063', name: 'FUNDAMENTOS DE ECOLOGIA', period: 1, type: 'obrigatoria', prereqs: [], classes: [{ id: '01', prof: 'MARON GALLIEZ e ADRIANA VALENTE DE ARAUJO', sigaa: '3T5634' }] },
+      { code: 'BCB27064', name: 'QUÍMICA BÁSICA', period: 1, type: 'obrigatoria', prereqs: [], classes: [
+        { id: '01', prof: 'MARIA LUCIA TEIXEIRA GUERRA DE MENDONCA e VANESSA VASCONCELOS TORRES', sigaa: '3T12 5T3456' },
+        { id: '02', prof: 'ADRIANA DE SOUZA FORSTER e RODRIGO RIBEIRO DA SILVA', sigaa: '4T123456' }
+      ]},
+      { code: 'BCB27062', name: 'FUNDAMENTOS DE BIOLOGIA', period: 1, type: 'obrigatoria', prereqs: [], classes: [{ id: '01', prof: 'JACKSON LINO PAULO SANTANA DE MIRANDA', sigaa: '2T56' }] },
+      { code: 'BCB27059', name: 'BIOLOGIA CELULAR I', period: 1, type: 'obrigatoria', prereqs: [], classes: [{ id: '01', prof: 'SHEILA ALBERT DOS REIS e VIVIANE YOUNES RAPOZO', sigaa: '6T561234' }] },
+      { code: 'BCB27065', name: 'ZOOLOGIA I', period: 1, type: 'obrigatoria', prereqs: [], classes: [{ id: '01', prof: 'MARON GALLIEZ e ADRIANA VALENTE DE ARAUJO', sigaa: '4T561234' }] },
+      { code: 'BCB27060', name: 'BIOSSEGURANÇA', period: 1, type: 'obrigatoria', prereqs: [], classes: [{ id: '01', prof: 'DOLCYDETE RIBEIRO BISCAYA', sigaa: '5T12' }] },
+
+      // 2º PERÍODO
+      { code: 'BCB27067', name: 'FÍSICA PARA CIÊNCIAS BIOLÓGICAS', period: 2, type: 'obrigatoria', prereqs: ['BCB27061'], classes: [{ id: '01', prof: 'FELIPE COSTA DE PAIVA', sigaa: '36T12' }] },
+      { code: 'BCB27068', name: 'FÍSICO-QUÍMICA APLICADA', period: 2, type: 'obrigatoria', prereqs: ['BCB27061', 'BCB27064'], classes: [{ id: '01', prof: 'LUIS HENRIQUE DA SILVA MONSUETO e REGINA DE CARVALHO OLIVEIRA MACHADO', sigaa: '5T12 6T5634' }] },
+      { code: 'BCB27070', name: 'QUÍMICA ORGÂNICA', period: 2, type: 'obrigatoria', prereqs: ['BCB27064'], classes: [{ id: '01', prof: 'MARCOS TADEU COUTO e GABRIEL OLIVEIRA DE RESENDE', sigaa: '3T3456' }] },
+      { code: 'BCB27069', name: 'HISTOLOGIA APLICADA', period: 2, type: 'obrigatoria', prereqs: ['BCB27059'], classes: [{ id: '01', prof: 'ANDREA LEAL AFFONSO MATHILES', sigaa: '4T561234' }] },
+      { code: 'BCB27066', name: 'BIOLOGIA CELULAR II', period: 2, type: 'obrigatoria', prereqs: ['BCB27059'], classes: [{ id: '01', prof: 'SHEILA ALBERT DOS REIS', sigaa: '5T5634' }] },
+      { code: 'BCB27071', name: 'ZOOLOGIA II', period: 2, type: 'obrigatoria', prereqs: ['BCB27065'], classes: [{ id: '01', prof: 'MARON GALLIEZ e ADRIANA VALENTE DE ARAUJO', sigaa: '2T561234' }] },
+
+      // 3º PERÍODO
+      { code: 'BCB27078', name: 'MORFOLOGIA VEGETAL', period: 3, type: 'obrigatoria', prereqs: ['BCB27059'], classes: [{ id: '01', prof: 'THIAGO SAIDE MARTINS MERHY e JOSE CARLOS FERNANDES DA COSTA', sigaa: '5T5634' }] },
+      { code: 'BCB27074', name: 'BIOQUÍMICA I', period: 3, type: 'obrigatoria', prereqs: ['BCB27070'], classes: [{ id: '01', prof: 'GISELE DA SILVA SEIXAS DA SILVA e MARCIO MARTINS LOUREIRO', sigaa: '6T561234' }] },
+      { code: 'BCB27076', name: 'GENÉTICA', period: 3, type: 'obrigatoria', prereqs: ['BCB27059'], classes: [{ id: '01', prof: 'CRISTIANE PEREIRA FERREIRA', sigaa: '2T5634' }] },
+      { code: 'BCB27075', name: 'EMBRIOLOGIA', period: 3, type: 'obrigatoria', prereqs: ['BCB27059', 'BCB27069'], classes: [{ id: '01', prof: 'ANDREA LEAL AFFONSO MATHILES e MARIA INES TEIXEIRA', sigaa: '5M3456' }] },
+      { code: 'BCB27072', name: 'ANATOMIA E FISIOLOGIA I', period: 3, type: 'obrigatoria', prereqs: ['BCB27069'], classes: [{ id: '01', prof: 'CRISTIANO GONCALVES PONTE e FABRICIA VIANA FONSECA', sigaa: '3T561234' }] },
+      { code: 'BCB27073', name: 'BIOESTATÍSTICA', period: 3, type: 'obrigatoria', prereqs: ['BCB27061'], classes: [{ id: '01', prof: 'SUENI DE SOUZA AROUCA', sigaa: '4T1234' }] },
+      { code: 'BCB27077', name: 'METODOLOGIA CIENTÍFICA', period: 3, type: 'obrigatoria', prereqs: [], classes: [{ id: '01', prof: 'CRISTIANE PEREIRA FERREIRA', sigaa: '2T12' }] },
+
+      // 4º PERÍODO
+      { code: 'BCB27004', name: 'ANATOMIA VEGETAL', period: 4, type: 'obrigatoria', prereqs: ['BCB27078'], classes: [{ id: '01', prof: 'MARIELA JUSTINIANO SIMAO e MARIA INES TEIXEIRA', sigaa: '2T561234' }] },
+      { code: 'BCB27040', name: 'MICROBIOLOGIA APLICADA I', period: 4, type: 'obrigatoria', prereqs: ['BCB27060', 'BCB27074'], classes: [{ id: '01', prof: 'CHRISTIAN FERREIRA e THAIS SOUZA SILVEIRA MAJEROWICZ', sigaa: '5T123456' }] },
+      { code: 'BCB27011', name: 'BIOLOGIA MOLECULAR I', period: 4, type: 'obrigatoria', prereqs: ['BCB27066', 'BCB27076'], classes: [{ id: '01', prof: 'LUIZ DIONE BARBOSA DE MELO e MARCELO ALEX DE CARVALHO', sigaa: '5T561234' }] },
+      { code: 'BCB27017', name: 'BIOQUÍMICA II', period: 4, type: 'obrigatoria', prereqs: ['BCB27074'], classes: [{ id: '01', prof: 'ANA CLAUDIA SCHIEFLER DA CUNHA TESSIS e ANA PAULA SALERNO', sigaa: '4T561234' }] },
+      { code: 'BCB27002', name: 'ANATOFISIOLOGIA II', period: 4, type: 'obrigatoria', prereqs: ['BCB27072'], classes: [{ id: '01', prof: 'CRISTIANO GONCALVES PONTE e FABRICIA VIANA FONSECA', sigaa: '2T5634' }] },
+      { code: 'BCB27045', name: 'QUÍMICA ANALÍTICA QUANTITATIVA', period: 4, type: 'obrigatoria', prereqs: ['BCB27064'], classes: [{ id: '01', prof: 'PATRICIA FERREIRA PRADO e ADRIANA DE AQUINO SOEIRO FELIX', sigaa: '3T1234' }] },
+
+      // 5º PERÍODO
+      { code: 'BCB27029', name: 'FISIOLOGIA VEGETAL', period: 5, type: 'obrigatoria', prereqs: ['BCB27004'], classes: [{ id: '01', prof: 'CRISTIANO NASCIMENTO COSTA e MARIELA JUSTINIANO SIMAO', sigaa: '3T561234' }] },
+      { code: 'BCB27012', name: 'BIOLOGIA MOLECULAR II', period: 5, type: 'obrigatoria', prereqs: ['BCB27011'], classes: [{ id: '01', prof: 'LILIAN DAMIANA DA SILVA DE CARVALHO e MARCELO ALEX DE CARVALHO', sigaa: '2T561234' }] },
+      { code: 'BCB27035', name: 'IMUNOLOGIA', period: 5, type: 'obrigatoria', prereqs: ['BCB27066', 'BCB27072'], classes: [{ id: '01', prof: 'JOANNA REIS SANTOS DE OLIVEIRA e RODRIGO DA CUNHA BISAGGIO', sigaa: '4T561234' }] },
+      { code: 'BCB27015', name: 'BIOQUÍMICA CLÍNICA', period: 5, type: 'obrigatoria', prereqs: ['BCB27017'], classes: [{ id: '01', prof: 'JULIENE ANTONIO RAMOS e ANA PAULA SALERNO', sigaa: '6T1234' }] },
+      { code: 'BCB27037', name: 'MÉTODOS EM ANÁLISES BIOQUÍMICAS I', period: 5, type: 'obrigatoria', prereqs: ['BCB27017'], classes: [{ id: '01', prof: 'DANIEL DA FONSECA COSTA CAMPELO e LEILA PONTES DA SILVA', sigaa: '3T561234' }] },
+      { code: 'BCB27003', name: 'ANATOFISIOLOGIA III', period: 5, type: 'obrigatoria', prereqs: ['BCB27002'], classes: [{ id: '01', prof: 'FABRICIA VIANA FONSECA', sigaa: '25T12' }] },
+
+      // 6º PERÍODO
+      { code: 'BCB27021', name: 'CULTURA DE TECIDOS VEGETAIS', period: 6, type: 'obrigatoria', prereqs: ['BCB27029'], classes: [{ id: '01', prof: 'BIANKA DE OLIVEIRA SOARES e ADRIANA DIAS MENEZES SALGUEIRO', sigaa: '2T561234' }] },
+      { code: 'BCB27026', name: 'EVOLUÇÃO', period: 6, type: 'obrigatoria', prereqs: ['BCB27076'], classes: [{ id: '01', prof: 'ROBERTA KUAN TCHUEN DE MELLO LOH', sigaa: '36T56' }] },
+      { code: 'BCB27020', name: 'CULTURA DE CÉLULAS ANIMAIS', period: 6, type: 'obrigatoria', prereqs: ['BCB27060', 'BCB27066'], classes: [{ id: '01', prof: 'MARIANA PARANHOS STELLING e CRISTIANO GONCALVES PONTE', sigaa: '4T561234' }] },
+      { code: 'BCB27025', name: 'ÉTICA', period: 6, type: 'obrigatoria', prereqs: [], classes: [{ id: '01', prof: 'PHILLIP WILHELM KELLER', sigaa: '6T56' }] },
+      { code: 'BCB27038', name: 'MÉTODOS EM ANÁLISES BIOQUÍMICAS II', period: 6, type: 'obrigatoria', prereqs: ['BCB27037'], classes: [{ id: '01', prof: 'ADEMARIO IRIS DA SILVA JUNIOR e LEILA PONTES DA SILVA', sigaa: '6T561234' }] },
+      { code: 'BCB27054', name: 'VIROLOGIA GERAL', period: 6, type: 'obrigatoria', prereqs: ['BCB27040', 'BCB27011'], classes: [{ id: '01', prof: 'DOLCYDETE RIBEIRO BISCAYA', sigaa: '4T12' }] },
+
+      // 7º PERÍODO
+      { code: 'BCB27041', name: 'MICROBIOLOGIA APLICADA II', period: 7, type: 'obrigatoria', prereqs: ['BCB27040'], classes: [{ id: '01', prof: 'LEONARDO EMANUEL DE OLIVEIRA COSTA e BARBARA CRISTINA EUZEBIO PEREIRA DIAS DE OLIVEIRA', sigaa: '2T3456 6T56' }] },
+      { code: 'BCB27039', name: 'MÉTODOS EM ANÁLISES CLÍNICAS', period: 7, type: 'obrigatoria', prereqs: ['BCB27015', 'BCB27035'], classes: [{ id: '01', prof: 'JULIENE ANTONIO RAMOS e LUISA HOFFMANN', sigaa: '3T561234' }] },
+      { code: 'BCB27013', name: 'BIOQUÍMICA APLICADA A BIOPROCESSOS I', period: 7, type: 'obrigatoria', prereqs: ['BCB27017'], classes: [{ id: '01', prof: 'A DEFINIR DOCENTE', sigaa: '4T5634' }] },
+      { code: 'BCB27055', name: 'VIROLOGIA VEGETAL', period: 7, type: 'obrigatoria', prereqs: ['BCB27054', 'BCB27004'], classes: [{ id: '01', prof: 'BIANKA DE OLIVEIRA SOARES e DOLCYDETE RIBEIRO BISCAYA', sigaa: '6T1234' }] },
+      { code: 'BCB27050', name: 'TRABALHO DE CONCLUSÃO DE CURSO I', period: 7, type: 'obrigatoria', prereqs: ['BCB27077'], classes: [{ id: '01', prof: 'ANA PAULA SALERNO e GISELE DA SILVA SEIXAS DA SILVA', sigaa: '6M56' }] },
+
+      // 8º PERÍODO
+      { code: 'BCB27033', name: 'GESTÃO', period: 8, type: 'obrigatoria', prereqs: [], classes: [{ id: '01', prof: 'HUDSON SANTOS DA SILVA', sigaa: '4T56' }] },
+      { code: 'BCB27043', name: 'PARASITOLOGIA', period: 8, type: 'obrigatoria', prereqs: ['BCB27035'], classes: [{ id: '01', prof: 'JOANNA REIS SANTOS DE OLIVEIRA e RODRIGO DA CUNHA BISAGGIO', sigaa: '5T561234' }] },
+      { code: 'BCB27014', name: 'BIOQUÍMICA APLICADA A BIOPROCESSOS II', period: 8, type: 'obrigatoria', prereqs: ['BCB27013'], classes: [{ id: '01', prof: 'A DEFINIR DOCENTE', sigaa: '3T5634' }] },
+      { code: 'BCB27008', name: 'BIOINFORMÁTICA I', period: 8, type: 'obrigatoria', prereqs: ['BCB27011'], classes: [
+        { id: '01', prof: 'LUISA HOFFMANN', sigaa: '6T1234' },
+        { id: '02', prof: 'ROBERTA KUAN TCHUEN DE MELLO LOH', sigaa: '4M3456' }
+      ]},
+      { code: 'BCB27051', name: 'TRABALHO DE CONCLUSÃO DE CURSO II', period: 8, type: 'obrigatoria', prereqs: ['BCB27050'], classes: [{ id: '01', prof: 'ANA PAULA SALERNO', sigaa: '7M12' }] },
+      { code: 'BCB27052', name: 'TRATAMENTO DE RESÍDUOS', period: 8, type: 'obrigatoria', prereqs: [], classes: [{ id: '01', prof: 'RICARDO POTASCHEFF', sigaa: '24N12' }] },
+      { code: 'BCB27053', name: 'VIROLOGIA ANIMAL', period: 8, type: 'obrigatoria', prereqs: ['BCB27054'], classes: [{ id: '01', prof: 'DOLCYDETE RIBEIRO BISCAYA e LUISA HOFFMANN', sigaa: '5T5634' }] },
+      { code: 'BCB27022', name: 'ECOLOGIA APLICADA', period: 8, type: 'obrigatoria', prereqs: ['BCB27063'], classes: [{ id: '01', prof: 'ROBERTA KUAN TCHUEN DE MELLO LOH', sigaa: '4T1234' }] },
+
+      // OPTATIVAS
+      { code: 'OPT01625', name: 'BOTÂNICA ECONÔMICA', period: 'opt', type: 'optativa', prereqs: [], classes: [{ id: '01', prof: 'JOSE CARLOS FERNANDES DA COSTA', sigaa: '6N12' }] },
+      { code: 'OPT00039', name: 'CARTOGRAFIA E GEOPROCESSAMENTO', period: 'opt', type: 'optativa', prereqs: [], classes: [{ id: '01', prof: 'CARLA BILHEIRO SANTI', sigaa: '4T5634' }] },
+      { code: 'OPT00077', name: 'ENTOMOLOGIA', period: 'opt', type: 'optativa', prereqs: [], classes: [{ id: '01', prof: 'JOSE CARLOS FERNANDES DA COSTA', sigaa: '5N12' }] },
+      { code: 'OPT00106', name: 'FUNDAMENTOS DE DIREITO AMBIENTAL', period: 'opt', type: 'optativa', prereqs: [], classes: [{ id: '01', prof: 'GUILHERME CRUZ DE MENDONCA', sigaa: '2T12' }] },
+      { code: 'OPT00664', name: 'INGLÊS PARA FINS ACADÊMICOS II', period: 'opt', type: 'optativa', prereqs: [], classes: [{ id: '01', prof: 'MONICA DA COSTA MONTEIRO DE SOUZA', sigaa: '6T56' }] },
+      { code: 'OPT00148', name: 'INTRODUÇÃO A MASTOZOOLOGIA', period: 'opt', type: 'optativa', prereqs: [], classes: [{ id: '01', prof: 'MARON GALLIEZ', sigaa: '3M3456' }] },
+      { code: 'OPT00665', name: 'INTRODUÇÃO À NEUROBIOLOGIA DO COMPORTAMENTO', period: 'opt', type: 'optativa', prereqs: [], classes: [{ id: '01', prof: 'VIVIANE YOUNES RAPOZO', sigaa: '6M56' }] },
+      { code: 'OPT27001', name: 'LIMNOLOGIA', period: 'opt', type: 'optativa', prereqs: [], classes: [{ id: '01', prof: 'JOSE CARLOS FERNANDES DA COSTA', sigaa: '6T1234' }] },
+      { code: 'OPT27030', name: 'RADIAÇÃO: TIPOS, USOS E ACIDENTES', period: 'opt', type: 'optativa', prereqs: [], classes: [{ id: '01', prof: 'MARIA LUCIA TEIXEIRA GUERRA DE MENDONCA', sigaa: '6T5634' }] }
+    ];
+
+    /* =========================================================================
+       3. DECODIFICADOR SIGAA
+       ========================================================================= */
+    function parseSIGAA(sigaaStr) {
+      const tokens = sigaaStr.trim().split(/\s+/);
+      const slots = [];
+      const summaries = [];
+
+      tokens.forEach(token => {
+        const match = token.match(/^([2-7]+)([MTN])([1-6]+)$/);
+        if (!match) return;
+        const [, daysStr, shift, blocksStr] = match;
+        const sortedBlocks = [...new Set(blocksStr.split(''))].sort();
+
+        for (const day of daysStr) {
+          for (const block of sortedBlocks) {
+            slots.push({ day, shift, block });
+          }
+        }
+
+        const daysLabel = daysStr.split('').map(d => DAYS_MAP[d]).join('/');
+        const startTime = TIME_SLOTS[shift]?.[sortedBlocks[0]]?.split(' - ')[0] || '';
+        const endTime = TIME_SLOTS[shift]?.[sortedBlocks[sortedBlocks.length - 1]]?.split(' - ')[1] || '';
+        summaries.push(`${daysLabel} ${startTime}-${endTime}`);
+      });
+
+      return {
+        slots,
+        summary: summaries.join(' • ')
+      };
+    }
+
+    /* =========================================================================
+       4. ESTADO, PERSISTÊNCIA E BACKUP JSON
+       ========================================================================= */
+    const STORAGE_KEY = 'ifrj_bio_grade_v2';
+
+    let state = {
+      curriculum: 'novo',
+      showOldInNew: true,
+      showEquivalences: true,      // NOVO: exibir equivalências entre parênteses
+      strictMode: false,           // NOVO: bloquear conflitos e pré-requisitos
+      completedCodes: [],
+      selectedClasses: [],
+      extras: [],
+      collapsedPeriods: []         // períodos recolhidos
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ifrj_bio_grade_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Erro ao carregar localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const status = document.getElementById('save-status');
+        if (status) {
+          status.innerHTML = '<span class="w-2 h-2 rounded-full bg-green-400"></span> Salvo automaticamente';
+        }
+      } catch (e) {
+        console.warn('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `grade-ifrj-biologia-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exportado com sucesso!', 'success');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          state = { ...state, ...imported };
+          saveState();
+          updateCurriculumUI();
+          updateStrictModeUI();
+          updateProgress();
+          renderExtrasList();
+          renderCatalog();
+          renderSchedule();
+          showToast('Backup restaurado com sucesso!', 'success');
+        } catch {
+          showToast('Arquivo inválido. Use um backup .json válido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* =========================================================================
+       5. TOAST / NOTIFICAÇÕES VISUAIS
+       ========================================================================= */
+    function showToast(message, type = 'warning') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        error: 'bg-red-600 text-white border-red-700',
+        warning: 'bg-amber-500 text-white border-amber-600',
+        success: 'bg-ifrj-main text-white border-ifrj-dark'
+      };
+      toast.className = `pointer-events-auto p-3.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.warning}`;
+      toast.innerHTML = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    /* =========================================================================
+       6. VERIFICAÇÃO DE PRÉ-REQUISITOS E CHOQUES
+       ========================================================================= */
+    function getCourseByCode(code) {
+      return COURSES.find(c => c.code === code);
+    }
+
+    function getMissingPrereqs(course) {
+      return (course.prereqs || []).filter(code => !state.completedCodes.includes(code));
+    }
+
+    function findTimeConflictsForClass(newCode, newClassId) {
+      const newCourse = getCourseByCode(newCode);
+      const newCl = newCourse?.classes.find(x => x.id === newClassId);
+      if (!newCl) return [];
+
+      const newSlots = parseSIGAA(newCl.sigaa).slots;
+      const conflicts = [];
+
+      // Compara com disciplinas já selecionadas
+      state.selectedClasses.forEach(sel => {
+        if (sel.code === newCode && sel.classId === newClassId) return;
+        const c = getCourseByCode(sel.code);
+        const cl = c?.classes.find(x => x.id === sel.classId);
+        if (!cl) return;
+        const existingSlots = parseSIGAA(cl.sigaa).slots;
+        const hasOverlap = newSlots.some(ns =>
+          existingSlots.some(es => es.day === ns.day && es.shift === ns.shift && es.block === ns.block)
+        );
+        if (hasOverlap) {
+          conflicts.push(`${c.name} (T${cl.id})`);
+        }
+      });
+
+      // Compara com atividades extras
+      state.extras.forEach(ex => {
+        const hasOverlap = newSlots.some(ns =>
+          ex.slots.some(es => es.day === ns.day && es.shift === ns.shift && es.block === ns.block)
+        );
+        if (hasOverlap) {
+          conflicts.push(`Atividade Extra: ${ex.name}`);
+        }
+      });
+
+      return [...new Set(conflicts)];
+    }
+
+    /* =========================================================================
+       7. CONTROLES DE UI (FLUXOGRAMA, MODO ESTRITO, PERÍODOS)
+       ========================================================================= */
+    function setCurriculum(mode) {
+      state.curriculum = mode;
+      saveState();
+      updateCurriculumUI();
+      renderCatalog();
+    }
+
+    function toggleShowOldInNew() {
+      state.showOldInNew = document.getElementById('toggle-show-old').checked;
+      saveState();
+      renderCatalog();
+    }
+
+    function toggleShowEquivalences() {
+      state.showEquivalences = document.getElementById('toggle-show-equiv').checked;
+      saveState();
+      renderCatalog();
+    }
+
+    function updateCurriculumUI() {
+      const tabNovo = document.getElementById('tab-novo');
+      const tabAntigo = document.getElementById('tab-antigo');
+      const toggleWrapper = document.getElementById('toggle-old-wrapper');
+      document.getElementById('toggle-show-old').checked = state.showOldInNew;
+      const equivToggle = document.getElementById('toggle-show-equiv');
+      if (equivToggle) equivToggle.checked = state.showEquivalences !== false;
+
+      if (state.curriculum === 'novo') {
+        tabNovo.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-ifrj-dark text-white shadow-sm';
+        tabAntigo.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-200/70';
+        toggleWrapper.classList.remove('hidden');
+      } else {
+        tabAntigo.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-ifrj-dark text-white shadow-sm';
+        tabNovo.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-200/70';
+        toggleWrapper.classList.add('hidden');
+      }
+    }
+
+    function toggleStrictMode() {
+      state.strictMode = document.getElementById('toggle-strict-mode').checked;
+      saveState();
+      updateStrictModeUI();
+      renderCatalog();
+      if (state.strictMode) {
+        showToast('🔒 Modo Estrito ATIVADO: conflitos de horário e pré-requisitos pendentes serão bloqueados.', 'warning');
+      } else {
+        showToast('Modo Livre ativado: você pode adicionar matérias mesmo com alertas.', 'success');
+      }
+    }
+
+    function updateStrictModeUI() {
+      const checkbox = document.getElementById('toggle-strict-mode');
+      const label = document.getElementById('strict-mode-label');
+      const desc = document.getElementById('strict-mode-desc');
+      checkbox.checked = state.strictMode;
+
+      if (state.strictMode) {
+        label.className = 'flex items-center gap-3 cursor-pointer p-2.5 rounded-xl border border-red-300 bg-red-50 transition w-full sm:w-auto';
+        desc.textContent = 'Ativado: impede adicionar matérias com choque de horário ou pré-requisito pendente.';
+        desc.className = 'text-[11px] text-red-700 font-medium';
+      } else {
+        label.className = 'flex items-center gap-3 cursor-pointer p-2.5 rounded-xl border border-slate-200 bg-slate-50 transition w-full sm:w-auto';
+        desc.textContent = 'Desativado: você pode montar a grade livremente, com avisos visuais de choque e pendências.';
+        desc.className = 'text-[11px] text-slate-500';
+      }
+    }
+
+    function togglePeriodCollapse(periodKey) {
+      const key = String(periodKey);
+      const idx = state.collapsedPeriods.indexOf(key);
+      if (idx >= 0) {
+        state.collapsedPeriods.splice(idx, 1);
+      } else {
+        state.collapsedPeriods.push(key);
+      }
+      saveState();
+      renderCatalog();
+    }
+
+    function expandAllPeriods(expand) {
+      if (expand) {
+        state.collapsedPeriods = [];
+      } else {
+        state.collapsedPeriods = ['1', '2', '3', '4', '5', '6', '7', '8', 'opt'];
+      }
+      saveState();
+      renderCatalog();
+    }
+
+    function toggleTimeline() {
+      const content = document.getElementById('timeline-content');
+      const chevron = document.getElementById('timeline-chevron');
+      content.classList.toggle('hidden');
+      chevron.style.transform = content.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function toggleCompleted(code) {
+      const idx = state.completedCodes.indexOf(code);
+      if (idx >= 0) {
+        state.completedCodes.splice(idx, 1);
+      } else {
+        state.completedCodes.push(code);
+      }
+      saveState();
+      updateProgress();
+      renderCatalog();
+    }
+
+    function toggleClassInSchedule(code, classId) {
+      const idx = state.selectedClasses.findIndex(item => item.code === code && item.classId === classId);
+      if (idx >= 0) {
+        state.selectedClasses.splice(idx, 1);
+        saveState();
+        updateProgress();
+        renderCatalog();
+        renderSchedule();
+        return;
+      }
+
+      const course = getCourseByCode(code);
+      const missingPrereqs = getMissingPrereqs(course);
+      const timeConflicts = findTimeConflictsForClass(code, classId);
+
+      // Se o MODO ESTRITO estiver ativado, bloqueia adição!
+      if (state.strictMode) {
+        if (missingPrereqs.length > 0) {
+          const names = missingPrereqs.map(c => getCourseByCode(c)?.name || c).join(', ');
+          showToast(`<strong>🚫 Bloqueado (Pré-requisito):</strong> Para fazer <em>${course.name}</em>, conclua primeiro: <strong>${names}</strong>.`, 'error');
+          return;
+        }
+        if (timeConflicts.length > 0) {
+          showToast(`<strong>🚫 Bloqueado (Choque de Horário):</strong> <em>${course.name}</em> coincide com: <strong>${timeConflicts.join(', ')}</strong>.`, 'error');
+          return;
+        }
+      } else {
+        if (missingPrereqs.length > 0) {
+          showToast(`<strong>⚠️ Aviso:</strong> Pré-requisito(s) pendente(s) em <em>${course.name}</em>. Adicionada no modo livre.`, 'warning');
+        }
+      }
+
+      state.selectedClasses.push({ code, classId });
+      saveState();
+      updateProgress();
+      renderCatalog();
+      renderSchedule();
+    }
+
+    function updateProgress() {
+      const total = COURSES.length;
+      const done = state.completedCodes.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      let totalHours = 0;
+      state.completedCodes.forEach(code => {
+        const course = getCourseByCode(code);
+        if (course && course.classes[0]) {
+          totalHours += parseSIGAA(course.classes[0].sigaa).slots.length * 13.5;
+        }
+      });
+
+      document.getElementById('progress-label').textContent = `${done} / ${total} disciplinas (${pct}%)`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-hours').textContent = `CH estimada concluída: ~${Math.round(totalHours)}h`;
+      document.getElementById('selected-count').textContent = `${state.selectedClasses.length + state.extras.length} itens na grade`;
+    }
+
+    /* =========================================================================
+       8. ATIVIDADES EXTRAS
+       ========================================================================= */
+    function updateExtraBlocksUI() {
+      const shift = document.getElementById('extra-shift').value;
+      const container = document.getElementById('extra-blocks-container');
+      container.innerHTML = Object.entries(TIME_SLOTS[shift]).map(([block, time]) => `
+        <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer">
+          <input type="checkbox" name="extra-blocks" value="${block}" class="rounded" />
+          <span>${shift}${block} (${time.split(' - ')[0]})</span>
+        </label>
+      `).join('');
+    }
+
+    function addExtraActivity(e) {
+      e.preventDefault();
+      const name = document.getElementById('extra-name').value.trim();
+      const category = document.getElementById('extra-category').value;
+      const shift = document.getElementById('extra-shift').value;
+      const days = Array.from(document.querySelectorAll('input[name="extra-days"]:checked')).map(el => el.value);
+      const blocks = Array.from(document.querySelectorAll('input[name="extra-blocks"]:checked')).map(el => el.value);
+
+      if (!name || days.length === 0 || blocks.length === 0) {
+        showToast('Preencha o nome, pelo menos 1 dia e 1 bloco de horário.', 'warning');
+        return;
+      }
+
+      const slots = [];
+      days.forEach(day => blocks.forEach(block => slots.push({ day, shift, block })));
+
+      state.extras.push({ id: 'ext_' + Date.now(), name, category, slots });
+      document.getElementById('extra-form').reset();
+      updateExtraBlocksUI();
+      saveState();
+      updateProgress();
+      renderExtrasList();
+      renderSchedule();
+      showToast(`Bloqueio "${name}" adicionado à grade!`, 'success');
+    }
+
+    function removeExtra(id) {
+      state.extras = state.extras.filter(x => x.id !== id);
+      saveState();
+      updateProgress();
+      renderExtrasList();
+      renderSchedule();
+    }
+
+    function renderExtrasList() {
+      const container = document.getElementById('extras-list');
+      if (state.extras.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 italic">Nenhum bloqueio adicionado ainda.</p>';
+        return;
+      }
+      container.innerHTML = state.extras.map(ex => {
+        const daysSet = [...new Set(ex.slots.map(s => DAYS_MAP[s.day]))].join('/');
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-amber-900 truncate">${ex.name}</p>
+              <p class="text-[11px] text-amber-700">${ex.category} • ${daysSet} (${ex.slots.length} bloco(s))</p>
+            </div>
+            <button onclick="removeExtra('${ex.id}')" class="text-xs text-red-600 hover:bg-red-100 px-2 py-1 rounded-lg font-semibold shrink-0">
+              Remover
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       9. RENDERIZAÇÃO DO CATÁLOGO AGRUPADO POR PERÍODOS
+       ========================================================================= */
+    function renderCatalog() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('filter-type').value;
+      const shiftFilter = document.getElementById('filter-shift').value;
+      const dayFilter = document.getElementById('filter-day').value;
+      const hideCompleted = document.getElementById('filter-hide-completed').checked;
+      const listEl = document.getElementById('catalog-list');
+
+      const filtered = COURSES.filter(c => {
+        const isOldOnly = OLD_ONLY_CODES.has(c.code);
+        const isDone = state.completedCodes.includes(c.code);
+
+        if (state.curriculum === 'novo' && !state.showOldInNew && isOldOnly) return false;
+        if (hideCompleted && isDone) return false;
+        if (typeFilter === 'obrigatoria' && c.type !== 'obrigatoria') return false;
+        if (typeFilter === 'optativa' && c.type !== 'optativa') return false;
+        if (typeFilter === 'antiga' && !isOldOnly) return false;
+        if (typeFilter === 'nova' && (isOldOnly || c.type === 'optativa')) return false;
+
+        const profs = c.classes.map(cl => cl.prof).join(' ').toLowerCase();
+        if (query && !c.name.toLowerCase().includes(query) && !c.code.toLowerCase().includes(query) && !profs.includes(query)) {
+          return false;
+        }
+
+        if (shiftFilter !== 'all' || dayFilter !== 'all') {
+          const matchesAnyClass = c.classes.some(cl =>
+            parseSIGAA(cl.sigaa).slots.some(s =>
+              (shiftFilter === 'all' || s.shift === shiftFilter) &&
+              (dayFilter === 'all' || s.day === dayFilter)
+            )
+          );
+          if (!matchesAnyClass) return false;
+        }
+
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-10 text-sm text-slate-400">Nenhuma disciplina encontrada com os filtros atuais.</div>';
+        return;
+      }
+
+      const periodOrder = [1, 2, 3, 4, 5, 6, 7, 8, 'opt'];
+      let finalHtml = '';
+
+      periodOrder.forEach(pKey => {
+        const periodCourses = filtered.filter(c => c.period === pKey);
+        if (periodCourses.length === 0) return;
+
+        const isCollapsed = state.collapsedPeriods.includes(String(pKey));
+        const doneInPeriod = periodCourses.filter(c => state.completedCodes.includes(c.code)).length;
+
+        const cardsHtml = periodCourses.map(c => {
+          const isDone = state.completedCodes.includes(c.code);
+          const isOldOnly = OLD_ONLY_CODES.has(c.code);
+          const lastOffer = LAST_OFFER_MAP[c.code];
+          const missingPrereqs = getMissingPrereqs(c);
+          const hasPendingPrereq = !isDone && missingPrereqs.length > 0;
+
+          const badgeType = c.type === 'optativa'
+            ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-700">Optativa</span>'
+            : '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-green-100 text-ifrj-dark">Obrigatória</span>';
+
+          const badgeOld = isOldOnly
+            ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">Grade Antiga${lastOffer ? ' • Última: ' + lastOffer : ''}</span>`
+            : '';
+
+          // NOVO: Texto de equivalência entre parênteses (Grade Nova <-> Antiga)
+          const eqInfo = EQUIVALENCES_MAP[c.code];
+          const equivHtml = (state.showEquivalences !== false && eqInfo && eqInfo.items.length > 0)
+            ? ` <span class="text-xs font-normal text-slate-500">(${eqInfo.label}: ${eqInfo.items.join(', ')})</span>`
+            : '';
+
+          // Pré-requisitos visuais
+          let prereqHtml = '';
+          if (c.prereqs && c.prereqs.length > 0) {
+            const tags = c.prereqs.map(prCode => {
+              const prCourse = getCourseByCode(prCode);
+              const prDone = state.completedCodes.includes(prCode);
+              const prName = prCourse ? prCourse.name : prCode;
+              return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${
+                prDone ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+              }">${prDone ? '✓' : '🔒'} ${prName}</span>`;
+            }).join(' ');
+            prereqHtml = `
+              <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+                <span class="font-bold text-slate-700">Prende / Requer:</span> ${tags}
+              </div>
+            `;
+          }
+
+          const classesHtml = c.classes.map(cl => {
+            const parsed = parseSIGAA(cl.sigaa);
+            const isSelected = state.selectedClasses.some(s => s.code === c.code && s.classId === cl.id);
+            const timeConflicts = isSelected ? [] : findTimeConflictsForClass(c.code, cl.id);
+            const blockedByStrict = !isSelected && state.strictMode && (hasPendingPrereq || timeConflicts.length > 0);
+
+            return `
+              <div class="mt-2 pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="text-xs text-slate-600 space-y-0.5">
+                  <p>
+                    <span class="font-bold text-slate-800">Turma ${cl.id}</span> •
+                    <span class="font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">${cl.sigaa}</span>
+                    <span class="text-slate-700 font-medium">(${parsed.summary})</span>
+                  </p>
+                  <p class="text-[11px] text-slate-500">Docente(s): ${cl.prof}</p>
+                </div>
+                <button onclick="toggleClassInSchedule('${c.code}', '${cl.id}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0 ${
+                    isSelected
+                      ? 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
+                      : blockedByStrict
+                        ? 'bg-slate-200 text-slate-500 border border-slate-300 cursor-not-allowed'
+                        : 'bg-ifrj-main text-white hover:bg-ifrj-dark shadow-sm'
+                  }">
+                  ${isSelected ? 'Remover da Grade' : blockedByStrict ? '🔒 Bloqueada' : '+ Adicionar à Grade'}
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <article class="rounded-xl border p-3.5 transition ${
+              isDone ? 'bg-slate-50 border-slate-200 opacity-80' :
+              hasPendingPrereq ? 'bg-amber-50/30 border-amber-200' : 'bg-white border-slate-200 hover:border-green-300'
+            }">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-mono font-bold text-slate-500">${c.code}</span>
+                    ${badgeType}
+                    ${badgeOld}
+                  </div>
+                  <h3 class="text-sm font-bold text-slate-800 ${isDone ? 'line-through text-slate-500' : ''}">${c.name}${equivHtml}</h3>
+                </div>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 px-2.5 py-1 rounded-lg border ${
+                  isDone ? 'bg-green-50 border-green-300 text-ifrj-dark' : 'bg-slate-50 border-slate-200 text-slate-600'
+                }">
+                  <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCompleted('${c.code}')" class="rounded text-ifrj-main focus:ring-ifrj-main" />
+                  Já realizada
+                </label>
+              </div>
+              ${prereqHtml}
+              ${classesHtml}
+            </article>
+          `;
+        }).join('');
+
+        finalHtml += `
+          <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/60">
+            <button onclick="togglePeriodCollapse('${pKey}')" class="w-full px-4 py-3 bg-slate-100/90 hover:bg-slate-200/70 flex items-center justify-between text-left transition">
+              <div class="flex items-center gap-2.5">
+                <span class="text-sm font-extrabold text-ifrj-dark">${PERIOD_LABELS[pKey]}</span>
+                <span class="text-xs font-medium text-slate-600 bg-white px-2 py-0.5 rounded-full border border-slate-200">
+                  ${doneInPeriod}/${periodCourses.length} realizadas
+                </span>
+              </div>
+              <span class="text-xs font-bold text-slate-600">${isCollapsed ? '▶ Mostrar' : '▼ Ocultar'}</span>
+            </button>
+            <div class="${isCollapsed ? 'hidden' : 'p-3 space-y-3'}">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      });
+
+      listEl.innerHTML = finalHtml;
+    }
+
+    /* =========================================================================
+       10. RENDERIZAÇÃO DA GRADE SEMANAL
+       ========================================================================= */
+    function renderSchedule() {
+      const cellMap = {};
+      const addEntry = (slot, entry) => {
+        const key = `${slot.day}-${slot.shift}-${slot.block}`;
+        if (!cellMap[key]) cellMap[key] = [];
+        cellMap[key].push(entry);
+      };
+
+      state.selectedClasses.forEach(sel => {
+        const course = getCourseByCode(sel.code);
+        const cl = course?.classes.find(x => x.id === sel.classId);
+        if (!cl) return;
+        parseSIGAA(cl.sigaa).slots.forEach(slot => {
+          addEntry(slot, {
+            kind: course.type === 'optativa' ? 'optativa' : 'obrigatoria',
+            title: course.name,
+            subtitle: `${course.code} • T${cl.id}`
+          });
+        });
+      });
+
+      state.extras.forEach(ex => {
+        ex.slots.forEach(slot => {
+          addEntry(slot, { kind: 'extra', title: ex.name, subtitle: ex.category });
+        });
+      });
+
+      const conflicts = [];
+      Object.entries(cellMap).forEach(([key, items]) => {
+        if (items.length > 1) {
+          const [day, shift, block] = key.split('-');
+          const names = [...new Set(items.map(i => i.title))].join('  ×  ');
+          conflicts.push(`${DAYS_MAP[day]} (${TIME_SLOTS[shift][block]}): ${names}`);
+        }
+      });
+
+      const banner = document.getElementById('conflict-banner');
+      const conflictList = document.getElementById('conflict-list');
+      if (conflicts.length > 0) {
+        banner.classList.remove('hidden');
+        conflictList.innerHTML = conflicts.map(c => `<li>${c}</li>`).join('');
+      } else {
+        banner.classList.add('hidden');
+        conflictList.innerHTML = '';
+      }
+
+      const tbody = document.getElementById('schedule-tbody');
+      const shiftsOrder = [
+        { code: 'M', label: 'MANHÃ' },
+        { code: 'T', label: 'TARDE' },
+        { code: 'N', label: 'NOITE' }
+      ];
+
+      let html = '';
+      shiftsOrder.forEach(({ code: shift, label }) => {
+        html += `<tr class="bg-slate-100"><td colspan="7" class="py-1.5 px-3 text-[11px] font-extrabold text-slate-600 tracking-wider">${label}</td></tr>`;
+        Object.entries(TIME_SLOTS[shift]).forEach(([block, timeLabel]) => {
+          html += `<tr class="divide-x divide-slate-200">`;
+          html += `<td class="py-2 px-2 font-mono text-[11px] font-semibold text-slate-600 bg-slate-50 whitespace-nowrap">${shift}${block}<br><span class="text-[10px] font-normal text-slate-500">${timeLabel}</span></td>`;
+
+          ['2', '3', '4', '5', '6', '7'].forEach(day => {
+            const items = cellMap[`${day}-${shift}-${block}`] || [];
+            const hasConflict = items.length > 1;
+            const cardsHtml = items.map(item => {
+              let cardClass = 'bg-green-100 border-green-400 text-ifrj-dark';
+              if (item.kind === 'optativa') cardClass = 'bg-indigo-100 border-indigo-400 text-indigo-900';
+              if (item.kind === 'extra') cardClass = 'bg-amber-100 border-amber-400 text-amber-900';
+              if (hasConflict) cardClass = 'bg-red-100 border-red-500 text-red-900';
+
+              return `
+                <div class="p-1.5 rounded-lg border text-[10px] leading-tight mb-1 last:mb-0 ${cardClass}">
+                  <p class="font-bold">${hasConflict ? '⚠️ ' : ''}${item.title}</p>
+                  <p class="opacity-80 text-[9px] mt-0.5">${item.subtitle}</p>
+                </div>
+              `;
+            }).join('');
+
+            html += `<td class="p-1 align-top ${hasConflict ? 'bg-red-50' : 'bg-white'}">${cardsHtml}</td>`;
+          });
+          html += `</tr>`;
+        });
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function clearSchedule() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmClearSchedule() {
+      state.selectedClasses = [];
+      state.extras = [];
+      saveState();
+      closeConfirmModal();
+      updateProgress();
+      renderExtrasList();
+      renderCatalog();
+      renderSchedule();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateCurriculumUI();
+      updateStrictModeUI();
+      updateExtraBlocksUI();
+      updateProgress();
+      renderExtrasList();
+      renderCatalog();
+      renderSchedule();
+    });
+  </script>
+
+<!-- BioPlay: voltar ao hub -->
+<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+</body>
+</html>
