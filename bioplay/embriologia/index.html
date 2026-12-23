@@ -57,6 +57,33 @@
     .blank-pill {
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
+
+    /* Jogo da Pré-Vida: identidade rosa em volta do tabuleiro original */
+    #view-previda{position:relative;isolation:isolate;overflow:hidden;padding:clamp(.75rem,2.5vw,1.5rem);border:2px solid #f472b6;border-radius:2rem;background:radial-gradient(circle at 8% 4%,rgba(255,255,255,.95) 0 5rem,transparent 5.2rem),radial-gradient(circle at 96% 12%,rgba(219,39,119,.22) 0 7rem,transparent 7.2rem),radial-gradient(circle at 88% 92%,rgba(255,255,255,.75) 0 6rem,transparent 6.2rem),linear-gradient(155deg,#fff0f7 0%,#ffd9ea 38%,#fbc2dd 72%,#f9a8d4 100%);box-shadow:0 24px 55px rgba(190,24,93,.20),inset 0 1px 0 rgba(255,255,255,.9)}
+    #view-previda::before{content:"♥  ♡  ♥";position:absolute;top:.35rem;right:1.1rem;z-index:0;color:rgba(190,24,93,.16);font-size:clamp(2.2rem,6vw,4.5rem);font-weight:900;letter-spacing:.35em;pointer-events:none}
+    #view-previda::after{content:"";position:absolute;inset:auto -12% -7rem -12%;height:11rem;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 0,rgba(255,255,255,.55),transparent 55%),radial-gradient(ellipse at 72% 0,rgba(219,39,119,.18),transparent 58%);border-radius:50%}
+    #view-previda>*{position:relative;z-index:1}
+    #view-previda .pv-hero{border:2px solid rgba(255,255,255,.85)!important;background:radial-gradient(circle at 92% 18%,rgba(255,255,255,.75) 0 3.2rem,transparent 3.35rem),linear-gradient(125deg,rgba(255,255,255,.82),rgba(252,231,243,.78) 48%,rgba(249,168,212,.82))!important;box-shadow:0 16px 36px rgba(157,23,77,.16)}
+    #view-previda .pv-hero h2{letter-spacing:-.035em;text-shadow:0 2px 0 rgba(255,255,255,.9)}
+    #view-previda .pv-panel{border:2px solid rgba(255,255,255,.9)!important;background:radial-gradient(circle,rgba(219,39,119,.10) 1.2px,transparent 1.3px) 0 0/22px 22px,linear-gradient(150deg,rgba(255,255,255,.88),rgba(253,242,248,.84) 52%,rgba(251,207,232,.86))!important;box-shadow:0 14px 32px rgba(157,23,77,.13)}
+    #view-previda .pv-title{color:#9d174d}
+    #view-previda .pv-title::after{content:"";display:block;width:4.5rem;height:.32rem;margin-top:.45rem;border-radius:999px;background:linear-gradient(90deg,#db2777,#f472b6,#fbbf24)}
+    #view-previda .pv-board-frame{border:3px solid #ec4899!important;background:linear-gradient(145deg,#be185d,#ec4899 48%,#f9a8d4)!important;box-shadow:0 20px 42px rgba(157,23,77,.28)}
+    #view-previda #pv-board-scroll{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 10px 24px rgba(131,24,67,.24)}
+    #view-previda #pv-status{min-height:1.5rem;margin-top:.65rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:rgba(131,24,67,.20);color:#fff;text-shadow:0 1px 2px rgba(131,24,67,.35)}
+    #view-previda #pv-status:empty{display:none}
+    #view-previda #pv-dice{background:linear-gradient(145deg,#ec4899,#be185d)!important;border:3px solid rgba(255,255,255,.9);box-shadow:0 10px 22px rgba(190,24,93,.28);transform:rotate(-3deg)}
+    #view-previda #pv-roll{background:linear-gradient(90deg,#db2777,#ec4899,#f472b6)!important;box-shadow:0 12px 24px rgba(190,24,93,.28)}
+    #view-previda #pv-roll:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+    #view-previda .pv-special-btn{box-shadow:0 8px 18px rgba(157,23,77,.10)}
+    #view-previda #pv-characters button{background:linear-gradient(155deg,#fff,#fdf2f8);box-shadow:0 7px 16px rgba(157,23,77,.09)}
+    #view-previda #pv-characters button:hover{transform:translateY(-2px)}
+    #view-previda #pv-characters button[aria-pressed="true"]{background:linear-gradient(155deg,#fff,#fce7f3);box-shadow:0 10px 22px rgba(219,39,119,.22)}
+    #view-previda #pv-card-front{background:linear-gradient(155deg,#fff,#fff7fb)!important;box-shadow:0 16px 34px rgba(157,23,77,.18)}
+    #view-previda details summary{color:#9d174d}
+    #view-previda button:focus-visible,#view-previda summary:focus-visible{outline:3px solid #7c3aed;outline-offset:3px}
+    @media (max-width:640px){#view-previda{border-radius:1.4rem;padding:.65rem}#view-previda::before{font-size:2rem;right:.4rem}}
+    @media (prefers-reduced-motion:reduce){#view-previda #pv-characters button:hover,#view-previda #pv-roll:hover:not(:disabled){transform:none}}
     /* Custom scrollbar clean */
     ::-webkit-scrollbar {
       width: 6px;
@@ -134,6 +161,9 @@
         </button>
         <button id="nav-lab" onclick="switchMode('lab')" class="mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
           <span>🔬</span> Laboratório Visual (Diagramas)
+        </button>
+        <button id="nav-previda" onclick="switchMode('previda')" class="mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+          <span>🎲</span> Jogo da Pré-Vida
         </button>
         <button id="nav-exam" onclick="switchMode('exam')" class="mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
           <span>📝</span> Espelho de Estudo (não oficial) & Gabarito Comentado
@@ -353,6 +383,121 @@
       <div id="exam-list" class="space-y-4">
         <!-- Lista completa das 10 questões via JS -->
       </div>
+    </section>
+
+<!-- ========================================================= -->
+    <!-- MODO 4: JOGO DA PRÉ-VIDA (tabuleiro digital solo)          -->
+    <!-- ========================================================= -->
+    <section id="view-previda" class="hidden space-y-6" aria-label="Jogo da Pré-Vida">
+      <div class="pv-hero rounded-3xl border border-pink-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-700 bg-white/80 px-2.5 py-1 rounded-lg mb-2">🎲 Jogo de tabuleiro digital · 1 jogador</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold" style="color:#be185d">JOGO DA <span style="font-style:italic">pré-vida</span></h2>
+            <p class="text-sm text-pink-900/80 mt-1 max-w-2xl">Percorra as cinco etapas do desenvolvimento humano, da fecundação ao nascimento. Lance o dado, responda à carta da etapa em que seu peão está e avance o número do dado ao acertar. Chegue à casa <strong>Fim</strong> e acerte a pergunta final sobre o nascimento para vencer!</p>
+            <p class="text-xs text-pink-900/60 mt-2">Jogo original de <strong>Anna Clara Bittencourt, Isadora Bispo, Karyn Lyra e Miguel Grijó</strong> · Professora Andrea Affonso · Graduação em Ciências Biológicas · Embriologia Humana. Versão digital individual adaptada do tabuleiro, das cartas e do manual originais.</p>
+          </div>
+          <div class="flex flex-col gap-2 shrink-0" role="group" aria-label="Modalidade de jogo">
+            <button id="pv-mode-aprendizagem" onclick="pvSetMode('aprendizagem')" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-pink-600 text-white shadow-sm transition">🌱 Modo Aprendizagem</button>
+            <button id="pv-mode-desafio" onclick="pvSetMode('desafio')" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-pink-700 border border-pink-200 transition">🔥 Modo Desafio</button>
+            <button onclick="pvRestart(true)" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/70 text-slate-600 border border-pink-200 transition">↺ Reiniciar partida</button>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 pb-5 flex flex-wrap gap-2 text-[11px] font-bold" aria-label="Legenda das etapas">
+          <span class="px-2.5 py-1 rounded-full text-white" style="background:#3730a3">1 · Fecundação</span>
+          <span class="px-2.5 py-1 rounded-full text-white" style="background:#0284c7">2 · Diferenciação</span>
+          <span class="px-2.5 py-1 rounded-full text-white" style="background:#15803d">3 · Crescimento</span>
+          <span class="px-2.5 py-1 rounded-full text-white" style="background:#ea580c">4 · Maturação</span>
+          <span class="px-2.5 py-1 rounded-full text-white" style="background:#dc2626">5 · Nascimento</span>
+        </div>
+      </div>
+
+
+      <!-- Cartas especiais: o que são e quando usar -->
+      <div class="pv-panel rounded-3xl border border-pink-200 shadow-sm p-4 sm:p-5">
+        <h3 class="pv-title font-extrabold text-base sm:text-lg">🃏 Cartas especiais — suas aliadas na jornada</h3>
+        <p class="text-sm text-slate-600 mt-1">Você começa a partida com <strong>uma de cada</strong> e ganha <strong>uma carta especial nova (sorteada)</strong> sempre que entra em uma nova etapa. Use no momento certo: elas podem salvar sua rodada!</p>
+        <div class="grid sm:grid-cols-3 gap-3 mt-4">
+          <div class="rounded-3xl border-2 border-sky-300 overflow-hidden shadow-sm" style="background:linear-gradient(160deg,#f0f9ff,#e0f2fe)">
+            <div class="px-4 py-3 text-white" style="background:linear-gradient(135deg,#0284c7,#0369a1)"><span class="text-2xl">🖥️</span> <span class="font-extrabold text-lg align-middle">Ultra</span><span class="block text-[11px] font-bold uppercase tracking-wider opacity-90">ultrassonografia · dica especial</span></div>
+            <div class="p-4 text-sm text-sky-950"><p>Como no exame de ultrassom, a Ultra <strong>revela a dica da carta</strong> de pergunta.</p><p class="mt-2 text-xs text-sky-800"><strong>Quando usar:</strong> durante uma pergunta, antes de responder — principalmente no <strong>Modo Desafio</strong>, em que a dica normalmente fica escondida.</p></div>
+          </div>
+          <div class="rounded-3xl border-2 border-emerald-300 overflow-hidden shadow-sm" style="background:linear-gradient(160deg,#ecfdf5,#d1fae5)">
+            <div class="px-4 py-3 text-white" style="background:linear-gradient(135deg,#059669,#047857)"><span class="text-2xl">🎧</span> <span class="font-extrabold text-lg align-middle">Dopp</span><span class="block text-[11px] font-bold uppercase tracking-wider opacity-90">doppler fetal · nova chance</span></div>
+            <div class="p-4 text-sm text-emerald-950"><p>Ouviu o coraçãozinho? A Dopp dá a você <strong>uma nova tentativa</strong> na mesma pergunta depois de errar.</p><p class="mt-2 text-xs text-emerald-800"><strong>Quando usar:</strong> logo após uma resposta errada, antes de lançar o dado — assim você escapa da penalidade da modalidade.</p></div>
+          </div>
+          <div class="rounded-3xl border-2 border-amber-300 overflow-hidden shadow-sm" style="background:linear-gradient(160deg,#fffbeb,#fef3c7)">
+            <div class="px-4 py-3 text-white" style="background:linear-gradient(135deg,#d97706,#b45309)"><span class="text-2xl">🎗️</span> <span class="font-extrabold text-lg align-middle">Fitinha</span><span class="block text-[11px] font-bold uppercase tracking-wider opacity-90">fitinha da sorte · elimina 2</span></div>
+            <div class="p-4 text-sm text-amber-950"><p>A Fitinha <strong>elimina duas alternativas incorretas</strong>, deixando só a correta e uma outra opção.</p><p class="mt-2 text-xs text-amber-800"><strong>Quando usar:</strong> durante uma pergunta em que você está em dúvida entre várias alternativas — vira um cara ou coroa consciente!</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Escolha do personagem (peão) -->
+      <div class="pv-panel rounded-3xl border border-pink-200 shadow-sm p-4 sm:p-5">
+        <h3 class="pv-title font-extrabold text-base sm:text-lg">🎭 Escolha seu personagem</h3>
+        <p class="text-sm text-slate-600 mt-1">Quem vai percorrer o tabuleiro com você? Pode trocar quando quiser, mesmo no meio da partida — sua escolha fica salva.</p>
+        <div id="pv-characters" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mt-4" role="group" aria-label="Escolha do personagem"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-5 gap-5 items-start">
+        <!-- Tabuleiro -->
+        <div class="pv-board-frame lg:col-span-3 rounded-3xl border border-pink-200 shadow-sm p-2.5 sm:p-3.5">
+          <div id="pv-board" role="group" aria-label="Tabuleiro do Jogo da Pré-Vida"></div>
+          <p id="pv-status" class="text-sm font-semibold text-slate-700 mt-2 px-1" aria-live="polite"></p>
+        </div>
+
+        <!-- Painel de jogo -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="pv-panel rounded-3xl border border-pink-200 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Rodada <span id="pv-round">1</span> · Acertos <span id="pv-hits">0</span> · Erros <span id="pv-misses">0</span></p>
+                <p id="pv-stage" class="text-sm font-extrabold text-slate-900">Etapa 1 · Fecundação</p>
+              </div>
+              <div id="pv-dice" class="w-16 h-16 rounded-2xl bg-pink-600 text-white flex items-center justify-center text-3xl font-extrabold shadow-md shrink-0" aria-label="Dado">🎲</div>
+            </div>
+            <button id="pv-roll" onclick="pvRoll()" class="w-full mt-4 px-4 py-3.5 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white font-extrabold text-base shadow-md transition">🎲 Lançar o dado e comprar carta</button>
+            <div class="mt-4">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Suas cartas especiais</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button id="pv-card-ultra" onclick="pvUseUltra()" class="pv-special-btn rounded-2xl border-2 border-sky-300 bg-sky-50 px-2 py-2.5 text-center transition disabled:opacity-40" aria-label="Usar carta Ultra, dica especial">
+                  <span class="block text-xl">🖥️</span><span class="block text-xs font-extrabold text-sky-800">Ultra</span><span class="block text-[10px] text-sky-700">dica especial · <span id="pv-n-ultra">1</span></span>
+                </button>
+                <button id="pv-card-dopp" onclick="pvUseDopp()" class="pv-special-btn rounded-2xl border-2 border-emerald-300 bg-emerald-50 px-2 py-2.5 text-center transition disabled:opacity-40" aria-label="Usar carta Dopp, nova chance">
+                  <span class="block text-xl">🎧</span><span class="block text-xs font-extrabold text-emerald-800">Dopp</span><span class="block text-[10px] text-emerald-700">nova chance · <span id="pv-n-dopp">1</span></span>
+                </button>
+                <button id="pv-card-fitinha" onclick="pvUseFitinha()" class="pv-special-btn rounded-2xl border-2 border-amber-300 bg-amber-50 px-2 py-2.5 text-center transition disabled:opacity-40" aria-label="Usar carta Fitinha, eliminação">
+                  <span class="block text-xl">🎗️</span><span class="block text-xs font-extrabold text-amber-800">Fitinha</span><span class="block text-[10px] text-amber-700">elimina 2 · <span id="pv-n-fitinha">1</span></span>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-2">Você começa com uma de cada e ganha uma carta especial nova ao entrar em uma nova etapa.</p>
+            </div>
+          </div>
+
+          <!-- Carta de pergunta (frente/verso) -->
+          <div id="pv-card-wrap" class="hidden" style="perspective:1200px">
+            <div id="pv-card" class="relative transition-transform duration-500" style="transform-style:preserve-3d">
+              <div id="pv-card-back" class="rounded-3xl shadow-md flex flex-col items-center justify-center text-white py-14 px-6 text-center" style="background:#3730a3;backface-visibility:hidden">
+                <p class="text-2xl font-extrabold tracking-wide">JOGO DA</p>
+                <p class="text-3xl" style="font-style:italic">pré-vida</p>
+                <p id="pv-card-back-num" class="text-6xl font-extrabold opacity-40 mt-3">1</p>
+              </div>
+              <div id="pv-card-front" class="absolute inset-0 rounded-3xl shadow-md bg-white border-4 p-4 sm:p-5 overflow-y-auto" style="border-color:#3730a3;backface-visibility:hidden;transform:rotateY(180deg)"></div>
+            </div>
+          </div>
+          <div id="pv-feedback" class="hidden rounded-3xl border p-4 sm:p-5 text-sm" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <details class="pv-panel rounded-3xl border border-pink-200 shadow-sm p-4 sm:p-5">
+        <summary class="font-extrabold text-slate-900 cursor-pointer">📖 Como jogar (resumo do manual)</summary>
+        <div class="text-sm text-slate-600 mt-3 space-y-2">
+          <p><strong>1.</strong> Lance o dado — o resultado indica quantas casas você avança se acertar. <strong>2.</strong> Compre uma carta de pergunta da etapa em que seu peão está. <strong>3.</strong> Responda escolhendo uma alternativa. <strong>4.</strong> Acertou: avance o número do dado. Errou: vale a regra da modalidade. <strong>5.</strong> Cumpra a instrução da casa onde parou (avanços, retornos).</p>
+          <p><strong>Modo Aprendizagem:</strong> pode usar a dica da carta; ao errar, permanece na mesma casa. <strong>Modo Desafio:</strong> sem dica; ao errar, volta duas casas (sem passar do Início). Nos dois modos, a explicação aparece após a resposta e as cartas especiais podem ser usadas: <strong>Ultra</strong> revela a dica, <strong>Fitinha</strong> elimina duas alternativas incorretas e <strong>Dopp</strong> dá uma nova tentativa após errar.</p>
+          <p><strong>Para vencer:</strong> chegue à casa Fim e acerte a pergunta final sobre o nascimento. Se errar, aplica a penalidade da modalidade e tenta de novo na próxima rodada.</p>
+        </div>
+      </details>
     </section>
 
   </main>
@@ -861,7 +1006,7 @@
     };
 
     function switchMode(mode) {
-      ["mission", "lab", "exam"].forEach(m => {
+      ["mission", "lab", "exam", "previda"].forEach(m => {
         document.getElementById(`view-${m}`).classList.add("hidden");
         const btn = document.getElementById(`nav-${m}`);
         btn.classList.remove("bg-teal-600", "text-white", "shadow-sm");
@@ -1663,9 +1808,468 @@ function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
+<script>
+/* Jogo da Pré-Vida — versão digital individual (1 jogador)
+   Baseado no tabuleiro, nas cartas e no manual originais de
+   Anna Clara Bittencourt, Isadora Bispo, Karyn Lyra e Miguel Grijó
+   (professora Andrea Affonso — Embriologia Humana). */
+(function () {
+  'use strict';
+  var STAGES = [
+    { name: 'Fecundação', color: '#3730a3', light: '#e0e7ff' },
+    { name: 'Diferenciação', color: '#0284c7', light: '#e0f2fe' },
+    { name: 'Crescimento', color: '#15803d', light: '#dcfce7' },
+    { name: 'Maturação', color: '#ea580c', light: '#ffedd5' },
+    { name: 'Nascimento', color: '#dc2626', light: '#fee2e2' }
+  ];
+  // Casas 1..28 (28 casas + Início + Fim), etapas como no tabuleiro original
+  var HOUSE_STAGE = [0,0,0,0,0, 1,1,1,1,1,1, 2,2,2,2,2,2, 3,3,3,3,3,3, 4,4,4,4,4];
+  var SPECIALS = {
+    3:  { delta: -2, text: 'OPS! As primeiras divisões celulares ainda estão acontecendo! VOLTE 2 CASAS' },
+    7:  { delta: 1,  text: 'BOA! A mórula está formada e o desenvolvimento continua. AVANCE 1 CASA' },
+    14: { delta: -3, text: 'OPS! A implantação do blastocisto ainda está em andamento. VOLTE 3 CASAS' },
+    21: { delta: 1,  text: 'BOA! Novas estruturas estão se formando durante a organogênese. AVANCE 1 CASA' },
+    28: { delta: -2, text: 'OPS! Sua bolsa não estourou. VOLTE 2 CASAS' }
+  };
+  var FIM = 29;
+  var CARDS = [
+{"etapa":"Fecundação","numero":1,"pergunta":"Em qual estrutura do sistema reprodutor feminino ocorre, geralmente, a fecundação?","alternativas":{"A":"Ovário","B":"Tuba Uterina","C":"Cavidade uterina","D":"Colo do útero"},"dica":"Pense no caminho percorrido pelo ovócito após sua liberação pelo ovário. Em qual região ele costuma encontrar o espermatozoide?","explicacao":"A fecundação ocorre geralmente na ampola da tuba uterina, região mais ampla da tuba, onde o espermatozoide encontra o ovócito.","correta":"B"},
+{"etapa":"Fecundação","numero":2,"pergunta":"Qual é o nome da primeira célula formada após a união das gametas?","alternativas":{"A":"Mórula","B":"Blastocisto","C":"Zigoto","D":"Embrioblasto"},"dica":"É o nome dado à célula resultante da fecundação, antes de começar a sequência de divisões celulares.","explicacao":"O zigoto é formado pela união do ovócito com o espermatozoide e representa a primeira célula do novo organismo.","correta":"C"},
+{"etapa":"Fecundação","numero":3,"pergunta":"Como são chamadas as primeiras divisões celulares que ocorrem após a formação do zigoto?","alternativas":{"A":"Gastrulação","B":"Neurulação","C":"Organogênese","D":"Clivagem"},"dica":"Lembre-se de que esse processo acontece logo após a fecundação e envolve divisões celulares sucessivas.","explicacao":"A clivagem corresponde às sucessivas divisões mitóticas do zigoto, que aumentam o número de células, chamadas blastômeros, sem aumento significativo do volume total do embrião.","correta":"D"},
+{"etapa":"Fecundação","numero":4,"pergunta":"Qual estrutura embrionária é formada por um conjunto compacto de blastômeros, apresentando aspecto semelhante a uma pequena esfera de células?","alternativas":{"A":"Mórula","B":"Blastocisto","C":"Gástrula","D":"Disco embrionário"},"dica":"Seu nome lembra uma pequena fruta. Ela aparece antes da formação do blastocisto.","explicacao":"A mórula é uma estrutura compacta formada por blastômeros após as primeiras divisões do zigoto. Posteriormente, ela evolui para o blastocisto.","correta":"A"},
+{"etapa":"Fecundação","numero":5,"pergunta":"Em qual estrutura do útero ocorre a implantação do blastocisto?","alternativas":{"A":"Miométrio","B":"Endométrio","C":"Perimétrio","D":"Colo uterino"},"dica":"É a camada mais interna do útero, que sofre modificações durante o ciclo menstrual para possibilitar uma possível gestação.","explicacao":"A implantação, também chamada nidação, ocorre quando o blastocisto se fixa e começa a penetrar no endométrio, revestimento interno do útero.","correta":"B"},
+{"etapa":"Fecundação","numero":6,"pergunta":"Qual processo estabelece os três folhetos germinativos que darão origem aos diferentes tecidos e órgãos do organismo?","alternativas":{"A":"Fecundação","B":"Clivagem","C":"Gastrulação","D":"Implantação"},"dica":"É o processo responsável pela formação das três camadas embrionárias fundamentais.","explicacao":"Durante a gastrulação são estabelecidos os três folhetos germinativos: ectoderma, mesoderma e endoderma, que originarão diferentes tecidos e estruturas do corpo.","correta":"C"},
+{"etapa":"Diferenciação","numero":1,"pergunta":"Após o término do período embrionário, como é denominado o estágio de desenvolvimento que se inicia e prossegue até o nascimento?","alternativas":{"A":"Período germinativo","B":"Período fetal","C":"Período de clivagem","D":"Período de implantação"},"dica":"É a fase que sucede o período embrionário e se estende até o nascimento.","explicacao":"O período fetal começa na nona semana após a fecundação, correspondendo aproximadamente à 11ª semana gestacional. É caracterizado principalmente pelo crescimento corporal e pela maturação progressiva dos órgãos.","correta":"B"},
+{"etapa":"Diferenciação","numero":2,"pergunta":"Qual sistema passa pelo processo de diferenciação sexual durante o desenvolvimento fetal?","alternativas":{"A":"Sistema respiratório","B":"Sistema digestório","C":"Sistema reprodutor","D":"Sistema tegumentar"},"dica":"Pense no sistema responsável pela formação dos órgãos genitais internos e externos.","explicacao":"Durante o desenvolvimento fetal, o sistema reprodutor passa por diferenciação, formando os órgãos genitais internos e externos e adquirindo características sexuais específicas.","correta":"C"},
+{"etapa":"Diferenciação","numero":3,"pergunta":"Qual órgão começa a produzir urina durante o desenvolvimento fetal inicial?","alternativas":{"A":"Pulmão","B":"Rim","C":"Fígado","D":"Baço"},"dica":"É o órgão responsável pela filtração do sangue e pela produção de urina após o nascimento.","explicacao":"Os rins fetais começam a produzir urina durante o desenvolvimento pré-natal. Essa urina passa a contribuir para a composição do líquido amniótico.","correta":"B"},
+{"etapa":"Diferenciação","numero":4,"pergunta":"O que acontece com os ossos durante esse período?","alternativas":{"A":"Inicia-se a ossificação de várias estruturas.","B":"Ossificação ocorre somente após o nascimento.","C":"O esqueleto é substituído por músculos.","D":"Os ossos param de crescer."},"dica":"Pense no início da formação do tecido ósseo.","explicacao":"O esqueleto passa por ossificação progressiva, que continua após o nascimento.","correta":"A"},
+{"etapa":"Diferenciação","numero":5,"pergunta":"O que acontece com os membros durante esse período?","alternativas":{"A":"Desaparecem temporariamente.","B":"Param de crescer e começam a ossificar.","C":"Crescem e mudam de proporção.","D":"Perdem suas articulações."},"dica":"Pense nas mudanças de tamanho e proporção dos membros.","explicacao":"Os membros continuam crescendo, enquanto ossos, músculos e articulações amadurecem.","correta":"C"},
+{"etapa":"Diferenciação","numero":6,"pergunta":"Qual é uma das principais características do período fetal?","alternativas":{"A":"Formação do zigoto.","B":"Realização da fecundação.","C":"Formação da mórula e do blastocisto.","D":"Crescimento corporal e maturação dos órgãos."},"dica":"O organismo passa por mudanças relacionadas ao aumento de tamanho e à complexidade funcional.","explicacao":"O período fetal é marcado pelo crescimento corporal e maturação dos órgãos já formados.","correta":"D"},
+{"etapa":"Crescimento","numero":1,"pergunta":"O que pode ser percebido durante o segundo trimestre?","alternativas":{"A":"As primeiras divisões do zigoto.","B":"Os movimentos fetais.","C":"A implantação do blastocisto.","D":"A formação das estruturas placentárias."},"dica":"Pode ser notado pela própria gestante e reflete o desenvolvimento da coordenação entre músculos e sistema nervoso.","explicacao":"Os movimentos tornam-se mais perceptíveis à medida que o sistema nervoso e muscular se desenvolve.","correta":"B"},
+{"etapa":"Crescimento","numero":2,"pergunta":"Qual capacidade sensorial apresenta desenvolvimento importante durante esse período?","alternativas":{"A":"Audição","B":"Visão","C":"Olfato","D":"Paladar"},"dica":"Considere uma das capacidades que permite ao feto reconhecer estímulos do ambiente externo.","explicacao":"Durante o desenvolvimento fetal, as estruturas auditivas amadurecem progressivamente, permitindo que o feto responda a estímulos sonoros, especialmente nas etapas mais avançadas da gestação.","correta":"A"},
+{"etapa":"Crescimento","numero":3,"pergunta":"O que é o vérnix caseoso, que recobre a pele fetal?","alternativas":{"A":"Camada óssea que protege o esqueleto.","B":"Secreção produzida pelos pulmões.","C":"Substância que ajuda a proteger a pele.","D":"Membrana que substitui a placenta."},"dica":"É uma cobertura protetora que pode ser observada em muitos recém-nascidos.","explicacao":"O vérnix caseoso é uma substância esbranquiçada e de aspecto cremoso que recobre a pele fetal, contribuindo para sua proteção durante a permanência no líquido amniótico.","correta":"C"},
+{"etapa":"Crescimento","numero":4,"pergunta":"Qual é uma das funções do líquido amniótico durante o desenvolvimento fetal?","alternativas":{"A":"Impedir qualquer movimentação do feto.","B":"Substituir a circulação sanguínea fetal.","C":"Produzir os hormônios da placenta.","D":"Amortecer impactos e permitir a movimentação."},"dica":"Pense no líquido que envolve o feto dentro da bolsa amniótica.","explicacao":"O líquido amniótico envolve o feto, oferecendo proteção contra impactos, permitindo movimentos e contribuindo para a manutenção de um ambiente adequado.","correta":"D"},
+{"etapa":"Crescimento","numero":5,"pergunta":"Qual estrutura realiza as trocas de oxigênio, nutrientes e resíduos entre a circulação materna e a fetal?","alternativas":{"A":"Placenta","B":"Ovário","C":"Colo uterino","D":"Endométrio isoladamente"},"dica":"É um órgão temporário da gestação que conecta funcionalmente a circulação materna à fetal.","explicacao":"A placenta é responsável pelas trocas de gases, nutrientes e resíduos entre a mãe e o feto, além de exercer funções hormonais importantes durante a gestação.","correta":"A"},
+{"etapa":"Crescimento","numero":6,"pergunta":"Por que os movimentos fetais são importantes?","alternativas":{"A":"Interrompem o crescimento dos membros.","B":"Auxiliam no desenvolvimento muscular e ósseo.","C":"Substituem a função da placenta.","D":"Iniciam a formação do zigoto."},"dica":"Pense na importância dos movimentos para o desenvolvimento corporal.","explicacao":"Os movimentos contribuem para o desenvolvimento dos músculos, ossos e articulações, além da coordenação motora.","correta":"B"},
+{"etapa":"Maturação","numero":1,"pergunta":"Qual estrutura apresenta crescimento e desenvolvimento importantes durante o terceiro trimestre?","alternativas":{"A":"Mórula","B":"Blastocisto","C":"Encéfalo","D":"Zigoto"},"dica":"É a estrutura que engloba o cérebro e outras regiões do sistema nervoso central localizadas no crânio.","explicacao":"O encéfalo continua crescendo e amadurecendo durante a gestação, com desenvolvimento de conexões nervosas e maior organização das funções cerebrais.","correta":"C"},
+{"etapa":"Maturação","numero":2,"pergunta":"Durante essa fase, o feto pode apresentar respostas a estímulos luminosos. Qual estrutura está relacionada à percepção da luz?","alternativas":{"A":"Retina","B":"Tuba uterina","C":"Placenta","D":"Cordão umbilical"},"dica":"É uma estrutura localizada na parte interna do olho, responsável por receber a luz.","explicacao":"A retina é uma estrutura do olho responsável por captar estímulos luminosos e convertê-los em sinais nervosos, participando do desenvolvimento da visão.","correta":"A"},
+{"etapa":"Maturação","numero":3,"pergunta":"O que prepara os pulmões para a respiração após o nascimento?","alternativas":{"A":"Formação da mórula.","B":"Implantação do blastocisto.","C":"Desenvolvimento e maturação pulmonar.","D":"Formação dos folhetos germinativos."},"dica":"Pense no órgão responsável pelas trocas gasosas.","explicacao":"Os pulmões amadurecem e aumentam a produção de surfactante, importante para a respiração após o nascimento.","correta":"C"},
+{"etapa":"Maturação","numero":4,"pergunta":"O que acontece com o cérebro durante essa fase?","alternativas":{"A":"Seu desenvolvimento é interrompido.","B":"Cresce e desenvolve maior complexidade funcional.","C":"Começa a se formar após o nascimento.","D":"É substituído por tecido cartilaginoso."},"dica":"Lembre-se de que o cérebro continua amadurecendo durante toda a gestação.","explicacao":"O cérebro cresce e desenvolve conexões entre neurônios, aprimorando as funções do sistema nervoso.","correta":"B"},
+{"etapa":"Maturação","numero":5,"pergunta":"Qual mudança ocorre no comportamento fetal com o avanço da maturação do sistema nervoso?","alternativas":{"A":"Os movimentos desaparecem.","B":"As respostas sensoriais são interrompidas.","C":"Não existem períodos de repouso.","D":"Tornam-se mais organizados."},"dica":"Pense na organização dos momentos de movimento e descanso do feto.","explicacao":"A maturação do sistema nervoso organiza os períodos de atividade e repouso fetal.","correta":"D"},
+{"etapa":"Maturação","numero":6,"pergunta":"Qual é uma característica geral do crescimento fetal durante essa etapa?","alternativas":{"A":"Aumenta o tamanho e a massa corporal.","B":"O tamanho corporal diminui continuamente.","C":"O desenvolvimento dos órgãos é interrompido.","D":"O feto deixa de receber nutrientes pela placenta."},"dica":"Pense no aumento do peso e do tamanho do feto durante a gestação.","explicacao":"Nessa etapa, o feto continua crescendo, ganhando tecido adiposo, enquanto seus órgãos amadurecem.","correta":"A"},
+{"etapa":"Nascimento","numero":1,"pergunta":"Qual é uma das principais mudanças que ocorrem nas últimas semanas da gestação?","alternativas":{"A":"Retorno ao estágio embrionário.","B":"Interrupção do crescimento.","C":"Maturação progressiva dos órgãos e sistemas.","D":"Desaparecimento da circulação fetal."},"dica":"Pense nas adaptações necessárias para que o recém-nascido consiga viver fora do útero.","explicacao":"Nas últimas semanas, os órgãos e sistemas continuam amadurecendo e se preparando para funcionar fora do ambiente uterino, após o nascimento.","correta":"C"},
+{"etapa":"Nascimento","numero":2,"pergunta":"Qual substância produzida pelos pulmões ajuda a reduzir a tensão superficial nos alvéolos, contribuindo para sua expansão após o nascimento?","alternativas":{"A":"Insulina","B":"Surfactante pulmonar","C":"Hemoglobina","D":"Melatonina"},"dica":"É uma substância essencial para evitar que os alvéolos pulmonares se fechem com facilidade.","explicacao":"O surfactante pulmonar é uma substância que reduz a tensão superficial nos alvéolos, evitando seu colapso e facilitando a expansão pulmonar durante a respiração.","correta":"B"},
+{"etapa":"Nascimento","numero":3,"pergunta":"Qual é a composição habitual dos vasos sanguíneos do cordão umbilical?","alternativas":{"A":"Duas veias e uma artéria.","B":"Uma artéria e uma veia.","C":"Três artérias.","D":"Duas artérias e uma veia."},"dica":"Lembre-se de que o cordão possui três vasos sanguíneos ao todo, sendo dois de um tipo e apenas um do outro.","explicacao":"O cordão umbilical normalmente possui duas artérias, que transportam sangue do feto para a placenta, e uma veia, que leva sangue da placenta para o feto.","correta":"D"},
+{"etapa":"Nascimento","numero":4,"pergunta":"Qual é a principal função do cordão umbilical?","alternativas":{"A":"Conectar o feto à placenta, permitindo o transporte de sangue.","B":"Realizar a digestão dos nutrientes.","C":"Produzir o líquido amniótico.","D":"Substituir os pulmões durante toda a vida."},"dica":"É a estrutura que mantém a ligação física entre o bebê e a placenta durante a gestação.","explicacao":"O cordão umbilical conecta o feto à placenta e é responsável pelo transporte de sangue, permitindo que ocorram as trocas necessárias ao desenvolvimento fetal.","correta":"A"},
+{"etapa":"Nascimento","numero":5,"pergunta":"Qual é a posição mais comum do feto ao se aproximar do nascimento?","alternativas":{"A":"Transversal","B":"Pélvica","C":"Cefálica","D":"Oblíqua"},"dica":"Pense em qual região do corpo do bebê costuma se apresentar primeiro durante o parto vaginal.","explicacao":"Nas últimas semanas da gestação, a maioria dos fetos assume a apresentação cefálica, posicionando a cabeça em direção à pelve materna.","correta":"C"},
+{"etapa":"Nascimento","numero":6,"pergunta":"Qual é a duração aproximada de uma gestação humana calculada a partir do primeiro dia da última menstruação?","alternativas":{"A":"24 semanas","B":"32 semanas","C":"36 semanas","D":"40 semanas"},"dica":"É o período equivalente a aproximadamente nove meses de gestação, utilizado na contagem obstétrica.","explicacao":"A duração média da gestação é de aproximadamente 40 semanas, quando calculada a partir do primeiro dia da última menstruação. Essa contagem corresponde a cerca de 38 semanas após a fecundação.","correta":"D"},
+{"etapa":"Fecundação","numero":7,"nova":true,"pergunta":"Antes de fecundar o ovócito, o espermatozoide precisa passar por um processo de maturação funcional no trato reprodutor feminino. Como ele é chamado?","alternativas":{"A":"Capacitação","B":"Clivagem","C":"Gastrulação","D":"Implantação"},"dica":"Esse processo remove proteínas da superfície do espermatozoide e o torna capaz de atravessar as barreiras do ovócito.","explicacao":"A capacitação ocorre no trato reprodutor feminino e prepara o espermatozoide para a reação acrossômica e para a fusão com o ovócito.","correta":"A"},
+{"etapa":"Fecundação","numero":8,"nova":true,"pergunta":"Qual estrutura, liberada pelas enzimas do acrossoma, ajuda o espermatozoide a atravessar a zona pelúcida do ovócito?","alternativas":{"A":"Hialuronidase e acrosina","B":"Insulina","C":"Surfactante","D":"Ocitocina"},"dica":"São enzimas digestivas guardadas na 'cabeça' do espermatozoide.","explicacao":"Na reação acrossômica, enzimas como a acrosina digerem a zona pelúcida, permitindo que o espermatozoide alcance a membrana do ovócito.","correta":"A"},
+{"etapa":"Fecundação","numero":9,"nova":true,"pergunta":"Após a entrada do primeiro espermatozoide, o que impede a entrada de outros espermatozoides no ovócito (bloqueio à polispermia)?","alternativas":{"A":"A zona pelúcida se torna impermeável (reação cortical/zona)","B":"O ovócito se divide em dois","C":"A tuba uterina se fecha","D":"O zigoto migra para o ovário"},"dica":"Grânulos corticais liberam enzimas que modificam a zona pelúcida.","explicacao":"A reação cortical altera a zona pelúcida e a torna impermeável a outros espermatozoides, garantindo que só um núcleo masculino participe da fecundação.","correta":"A"},
+{"etapa":"Fecundação","numero":10,"nova":true,"pergunta":"No blastocisto, qual parte dará origem principalmente ao embrião propriamente dito?","alternativas":{"A":"Trofoblasto","B":"Embrioblasto (massa celular interna)","C":"Zona pelúcida","D":"Corpo lúteo"},"dica":"É o grupinho de células no interior da cavidade do blastocisto.","explicacao":"O embrioblasto (massa celular interna) origina o embrião, enquanto o trofoblasto forma a parte fetal da placenta.","correta":"B"},
+{"etapa":"Fecundação","numero":11,"nova":true,"pergunta":"Qual hormônio, produzido pelo sinciciotrofoblasto, mantém o corpo lúteo no início da gestação e é detectado no teste de gravidez?","alternativas":{"A":"Progesterona ovariana","B":"hCG (gonadotrofina coriônica humana)","C":"Testosterona","D":"Prolactina"},"dica":"É o hormônio que o teste de farmácia procura na urina.","explicacao":"O hCG, produzido pelo sinciciotrofoblasto, mantém o corpo lúteo produzindo progesterona nas primeiras semanas e é a base dos testes de gravidez.","correta":"B"},
+{"etapa":"Fecundação","numero":12,"nova":true,"pergunta":"Na terceira semana, qual estrutura marca o início da gastrulação e define o eixo corporal do embrião?","alternativas":{"A":"Linha primitiva","B":"Tubo neural","C":"Placenta","D":"Cordão umbilical"},"dica":"É uma faixa de células na superfície do disco embrionário bilaminar.","explicacao":"A linha primitiva surge no início da gastrulação; por ela as células migram para formar mesoderma e endoderma, estabelecendo os eixos do corpo.","correta":"A"},
+{"etapa":"Diferenciação","numero":7,"nova":true,"pergunta":"Qual gene, localizado no cromossomo Y, comanda o início da diferenciação do testículo?","alternativas":{"A":"SRY","B":"Insulina","C":"Colágeno","D":"Hemoglobina"},"dica":"É um gene curtinho, mas decisivo para a gônada virar testículo.","explicacao":"O gene SRY ativa a diferenciação da gônada indiferenciada em testículo; sem ele, a gônada segue o caminho ovariano.","correta":"A"},
+{"etapa":"Diferenciação","numero":8,"nova":true,"pergunta":"Por volta de qual semana o coração embrionário começa a bater?","alternativas":{"A":"Na 2ª semana","B":"Na 4ª semana (cerca de 22–23 dias)","C":"Na 12ª semana","D":"Somente após o nascimento"},"dica":"É bem cedinho, ainda no primeiro mês após a fecundação.","explicacao":"O tubo cardíaco começa a bater por volta do 22º–23º dia (4ª semana), sendo um dos primeiros sinais de vida detectáveis.","correta":"B"},
+{"etapa":"Diferenciação","numero":9,"nova":true,"pergunta":"Qual é o rim definitivo, que assume a produção de urina durante o período fetal?","alternativas":{"A":"Pronefro","B":"Mesonefro","C":"Metanefro","D":"Rim pélvico"},"dica":"É o terceiro rim a se formar na sequência do desenvolvimento.","explicacao":"O metanefro é o rim definitivo; ele se forma a partir do broto uretérico e do blastema metanefrogênico e produz urina já na vida fetal.","correta":"C"},
+{"etapa":"Diferenciação","numero":10,"nova":true,"pergunta":"Os brotos dos membros superiores e inferiores surgem em qual período do desenvolvimento?","alternativas":{"A":"Na 4ª semana do período embrionário","B":"No 3º trimestre","C":"Somente após o nascimento","D":"Na fase de mórula"},"dica":"São pequenas protuberâncias nas laterais do tronco do embrião.","explicacao":"Os brotos dos membros aparecem na 4ª semana; os superiores surgem um pouco antes dos inferiores e depois se alongam e formam dedos.","correta":"A"},
+{"etapa":"Diferenciação","numero":11,"nova":true,"pergunta":"O fechamento do tubo neural, que forma cérebro e medula espinal, ocorre em qual fase?","alternativas":{"A":"Neurulação (3ª–4ª semana)","B":"Clivagem","C":"Implantação","D":"Trabalho de parto"},"dica":"É quando a placa neural se dobra e se fecha como um zíper.","explicacao":"Na neurulação, a placa neural se dobra e fecha formando o tubo neural, precursor do sistema nervoso central; falhas geram defeitos como anencefalia e espinha bífida.","correta":"A"},
+{"etapa":"Diferenciação","numero":12,"nova":true,"pergunta":"Qual vitamina, tomada antes e no início da gestação, reduz o risco de defeitos do tubo neural?","alternativas":{"A":"Vitamina C","B":"Ácido fólico (vitamina B9)","C":"Vitamina D","D":"Vitamina K"},"dica":"É o suplemento clássico recomendado para quem planeja engravidar.","explicacao":"A suplementação com ácido fólico antes da concepção e nas primeiras semanas reduz significativamente defeitos de fechamento do tubo neural.","correta":"B"},
+{"etapa":"Crescimento","numero":7,"nova":true,"pergunta":"Como se chama a penugem fina que recobre o corpo do feto e ajuda a fixar o vérnix caseoso à pele?","alternativas":{"A":"Lanugo","B":"Mecônio","C":"Âmnio","D":"Cório"},"dica":"É um pelinho bem fininho e macio.","explicacao":"O lanugo é a penugem fetal que ajuda a reter o vérnix caseoso sobre a pele; grande parte se desprende antes do nascimento.","correta":"A"},
+{"etapa":"Crescimento","numero":8,"nova":true,"pergunta":"O que o feto faz com o líquido amniótico durante a gestação, ajudando a regular seu volume?","alternativas":{"A":"Ele o deglute (engole) e urina","B":"Ele o transforma em sangue","C":"Ele o armazena nos pulmões para sempre","D":"Nada, o volume é fixo"},"dica":"Pense no ciclo: entra pela boca, sai pela urina.","explicacao":"O feto deglute líquido amniótico e produz urina, mantendo o equilíbrio do volume; a deglutição também ajuda no desenvolvimento do trato digestório.","correta":"A"},
+{"etapa":"Crescimento","numero":9,"nova":true,"pergunta":"Qual substância gelatinosa protege os vasos do cordão umbilical contra compressão?","alternativas":{"A":"Geleia de Wharton","B":"Vérnix caseoso","C":"Lanugo","D":"Mecônio"},"dica":"É um tecido gelatinoso que envolve as artérias e a veia umbilicais.","explicacao":"A geleia de Wharton é um tecido conjuntivo gelatinoso que protege os vasos umbilicais de compressões e torções.","correta":"A"},
+{"etapa":"Crescimento","numero":10,"nova":true,"pergunta":"Por volta de qual semana as pálpebras do feto, que estavam fundidas, começam a se abrir?","alternativas":{"A":"Na 8ª semana","B":"Por volta da 26ª semana","C":"Somente após o nascimento","D":"Na 40ª semana"},"dica":"É no fim do segundo trimestre, junto com o amadurecimento dos olhos.","explicacao":"As pálpebras permanecem fundidas por semanas e se abrem por volta da 26ª semana, quando os olhos já estão mais desenvolvidos.","correta":"B"},
+{"etapa":"Crescimento","numero":11,"nova":true,"pergunta":"Qual tipo de gordura, importante para produzir calor no recém-nascido, se acumula no feto?","alternativas":{"A":"Gordura marrom","B":"Gordura visceral","C":"Colesterol placentário","D":"Geleia de Wharton"},"dica":"Ela fica em regiões como pescoço e entre as escápulas e 'queima' para gerar calor.","explicacao":"A gordura marrom gera calor sem tremor (termogênese), ajudando o recém-nascido a manter a temperatura corporal.","correta":"A"},
+{"etapa":"Crescimento","numero":12,"nova":true,"pergunta":"A partir de aproximadamente qual semana o feto pode responder a sons, como a voz da mãe?","alternativas":{"A":"Da 6ª semana","B":"Por volta da 24ª–25ª semana","C":"Somente após o nascimento","D":"Da 40ª semana"},"dica":"É quando as vias auditivas já estão funcionais, no segundo trimestre.","explicacao":"Por volta da 24ª–25ª semana o sistema auditivo já responde a sons, e o feto reage à voz materna e a ruídos do ambiente.","correta":"B"},
+{"etapa":"Maturação","numero":7,"nova":true,"pergunta":"Como se chama a descida dos testículos para a bolsa escrotal, que geralmente se completa perto do nascimento?","alternativas":{"A":"Descida testicular (migração para o escroto)","B":"Ovulação","C":"Implantação","D":"Dequitação"},"dica":"Eles se formam no abdome e 'viajam' até o escroto.","explicacao":"Os testículos se desenvolvem na cavidade abdominal e descem para o escroto no fim da gestação; a não descida é chamada criptorquidia.","correta":"A"},
+{"etapa":"Maturação","numero":8,"nova":true,"pergunta":"Qual anticorpo materno atravessa a placenta e protege o bebê nos primeiros meses de vida?","alternativas":{"A":"IgM","B":"IgG","C":"IgA do leite apenas","D":"IgE"},"dica":"É o anticorpo mais abundante no sangue e o único que cruza a placenta em grande quantidade.","explicacao":"A IgG materna atravessa a placenta e confere imunidade passiva ao recém-nascido nos primeiros meses.","correta":"B"},
+{"etapa":"Maturação","numero":9,"nova":true,"pergunta":"Como se chama a primeira evacuação do recém-nascido, de cor verde-escura?","alternativas":{"A":"Mecônio","B":"Lanugo","C":"Vérnix","D":"Colostro"},"dica":"É formado por células descamadas, muco e bile acumulados no intestino fetal.","explicacao":"O mecônio é o conteúdo intestinal acumulado durante a vida fetal, eliminado normalmente nas primeiras horas após o nascimento.","correta":"A"},
+{"etapa":"Maturação","numero":10,"nova":true,"pergunta":"O processo de mielinização dos nervos, que acelera a condução dos impulsos, começa quando?","alternativas":{"A":"Somente na adolescência","B":"Ainda na vida fetal e continua após o nascimento","C":"Na fase de blastocisto","D":"Nunca ocorre"},"dica":"Ele começa antes de nascer, mas leva anos para se completar.","explicacao":"A mielinização inicia-se na vida fetal (primeiro na medula) e prossegue por anos após o nascimento, amadurecendo o sistema nervoso.","correta":"B"},
+{"etapa":"Maturação","numero":11,"nova":true,"pergunta":"Nas últimas semanas, o que acontece com a quantidade de líquido amniótico em relação ao tamanho do feto?","alternativas":{"A":"Aumenta sem parar","B":"Diminui proporcionalmente, pois o feto cresce e ocupa mais espaço","C":"Desaparece por completo no 2º trimestre","D":"Vira sangue"},"dica":"O bebê cresce mais rápido do que o volume do líquido.","explicacao":"No fim da gestação o feto ocupa proporcionalmente mais espaço e o volume relativo de líquido amniótico diminui, reduzindo seus movimentos amplos.","correta":"B"},
+{"etapa":"Maturação","numero":12,"nova":true,"pergunta":"Qual exame avalia a maturidade pulmonar fetal medindo substâncias do surfactante no líquido amniótico?","alternativas":{"A":"Relação lecitina/esfingomielina (L/E)","B":"Teste de gravidez","C":"Ultrassom morfológico apenas","D":"Hemograma materno"},"dica":"Compara dois componentes do surfactante que mudam com a idade gestacional.","explicacao":"A relação lecitina/esfingomielina no líquido amniótico indica maturidade pulmonar: valores altos sugerem pulmões prontos para respirar.","correta":"A"},
+{"etapa":"Nascimento","numero":7,"nova":true,"pergunta":"Qual hormônio, liberado pela hipófise posterior, estimula as contrações uterinas no trabalho de parto?","alternativas":{"A":"Ocitocina","B":"Insulina","C":"Adrenalina apenas","D":"Progesterona"},"dica":"É o mesmo hormônio do vínculo e da ejeção do leite.","explicacao":"A ocitocina provoca contrações do miométrio e é liberada em pulsos crescentes durante o trabalho de parto.","correta":"A"},
+{"etapa":"Nascimento","numero":8,"nova":true,"pergunta":"Após o nascimento, o ducto arterioso (que desviava sangue dos pulmões fetais) normalmente se fecha. O que estimula esse fechamento?","alternativas":{"A":"O aumento do oxigênio no sangue","B":"A queda da temperatura ambiente apenas","C":"O leite materno","D":"O choro apenas"},"dica":"Ao respirar, o sangue do bebê fica mais oxigenado.","explicacao":"Com a respiração, o aumento da pressão parcial de oxigênio promove a contração e o fechamento do ducto arterioso.","correta":"A"},
+{"etapa":"Nascimento","numero":9,"nova":true,"pergunta":"Qual abertura entre os átrios do coração fetal se fecha funcionalmente após o nascimento?","alternativas":{"A":"Forame oval","B":"Ducto venoso","C":"Válvula ileocecal","D":"Fontanela"},"dica":"Ela permitia que o sangue passasse do átrio direito ao esquerdo sem ir aos pulmões.","explicacao":"O forame oval se fecha quando a pressão no átrio esquerdo supera a do direito após o início da respiração.","correta":"A"},
+{"etapa":"Nascimento","numero":10,"nova":true,"pergunta":"Como se chama a saída da placenta após o nascimento do bebê?","alternativas":{"A":"Dequitação (terceiro período do parto)","B":"Implantação","C":"Ovulação","D":"Clivagem"},"dica":"É o último período do trabalho de parto.","explicacao":"A dequitação é o descolamento e a expulsão da placenta, que ocorre minutos após o nascimento do bebê.","correta":"A"},
+{"etapa":"Nascimento","numero":11,"nova":true,"pergunta":"Qual escala, aplicada no 1º e no 5º minuto de vida, avalia a vitalidade do recém-nascido?","alternativas":{"A":"Escala de Apgar","B":"Escala de Glasgow apenas","C":"Índice de massa corporal","D":"Teste do pezinho"},"dica":"Avalia frequência cardíaca, respiração, tônus, reflexos e cor.","explicacao":"O índice de Apgar soma cinco sinais (0–10) e ajuda a avaliar a adaptação do recém-nascido à vida extrauterina.","correta":"A"},
+{"etapa":"Nascimento","numero":12,"nova":true,"pergunta":"Por que o colostro, primeiro leite, é tão importante para o recém-nascido?","alternativas":{"A":"É rico em anticorpos (IgA) e nutrientes concentrados","B":"Substitui a respiração","C":"Impede o fechamento do forame oval","D":"É apenas água"},"dica":"Pense na proteção imunológica que ele oferece ao intestino do bebê.","explicacao":"O colostro é concentrado em proteínas e anticorpos, sobretudo IgA secretora, protegendo o trato digestório do recém-nascido.","correta":"A"}
+];
+
+  /* ---------- personagens (peões) desenhados em SVG próprio, caixa 64x64 ---------- */
+  var CHARACTERS = [
+    { id: 'bebe', name: 'Bebê', desc: 'o bebê a caminho do nascimento', art:
+      '<g transform="translate(-9,-8) scale(1.28)"><path d="M14 58c2-9 9-14 18-14s16 5 18 14z" fill="#f9a8d4"/><path d="M14 58c6-4 12-6 18-6s12 2 18 6" fill="none" stroke="#ec4899" stroke-width="2.5"/>'
+      + '<circle cx="32" cy="30" r="17" fill="#ffd9b3" stroke="#d97706" stroke-width="2"/><circle cx="21" cy="35" r="3.4" fill="#fda4af" opacity=".8"/><circle cx="43" cy="35" r="3.4" fill="#fda4af" opacity=".8"/>'
+      + '<path d="M32 13c-1-5 6-7 8-3" fill="none" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>'
+      + '<circle cx="26" cy="29" r="2.2" fill="#1f2937"/><circle cx="38" cy="29" r="2.2" fill="#1f2937"/>'
+      + '<circle cx="32" cy="37" r="4.6" fill="#38bdf8"/><circle cx="32" cy="37" r="2" fill="#e0f2fe"/></g>' },
+    { id: 'espermatozoide', name: 'Espermatozoide', desc: 'o espermatozoide nadador', art:
+      '<g transform="translate(-7,-7) scale(1.22)"><path d="M38 38c8 4 4 10 10 13 5 2.6 9-1 8-6" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/>'
+      + '<ellipse cx="27" cy="27" rx="15" ry="18" transform="rotate(-32 27 27)" fill="#c4b5fd"/>'
+      + '<ellipse cx="25" cy="24" rx="8.5" ry="11" transform="rotate(-32 25 24)" fill="#7c3aed"/>'
+      + '<circle cx="22" cy="20" r="2.4" fill="#fff"/><circle cx="22.6" cy="20.6" r="1.2" fill="#1f2937"/>'
+      + '<path d="M17 30c2.4 2.2 5.6 2.4 8 .6" fill="none" stroke="#4c1d95" stroke-width="2.4" stroke-linecap="round"/></g>' },
+    { id: 'ovulo', name: 'Óvulo', desc: 'o óvulo cercado pela corona radiata', art:
+      '<g fill="#fbbf24"><circle cx="32" cy="7" r="4"/><circle cx="47" cy="12" r="4"/><circle cx="56" cy="25" r="4"/><circle cx="56" cy="41" r="4"/><circle cx="46" cy="53" r="4"/><circle cx="32" cy="57" r="4"/><circle cx="18" cy="53" r="4"/><circle cx="8" cy="41" r="4"/><circle cx="8" cy="25" r="4"/><circle cx="17" cy="12" r="4"/></g>'
+      + '<circle cx="32" cy="32" r="21" fill="#fde68a"/><circle cx="32" cy="32" r="21" fill="none" stroke="#f59e0b" stroke-width="3"/>'
+      + '<circle cx="32" cy="32" r="11" fill="#fff7ed"/><circle cx="32" cy="32" r="5" fill="#fb923c"/>'
+      + '<circle cx="24" cy="26" r="1.9" fill="#92400e"/><circle cx="40" cy="26" r="1.9" fill="#92400e"/>'
+      + '<path d="M27 38c3 2.6 7 2.6 10 0" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>' },
+    { id: 'ultrassom', name: 'Ultrassom', desc: 'o aparelho de ultrassonografia', art:
+      '<rect x="8" y="7" width="40" height="34" rx="5" fill="#334155"/><rect x="13" y="12" width="30" height="24" rx="3" fill="#0f172a"/>'
+      + '<path d="M28 15l14 21H14z" fill="#164e63"/>'
+      + '<path d="M27 24c4-3 9 0 8 5-.8 4-6 6-9 3-2.6-2.6-1.6-6.4 1-8z" fill="#e2e8f0"/><circle cx="30" cy="23" r="2.6" fill="#fda4af"/>'
+      + '<rect x="24" y="43" width="8" height="5" fill="#64748b"/><rect x="14" y="48" width="28" height="5" rx="2.5" fill="#475569"/>'
+      + '<path d="M48 30c7 2 8 9 4 14" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>'
+      + '<rect x="47" y="42" width="9" height="15" rx="4" transform="rotate(24 51 49)" fill="#f472b6"/>' },
+    { id: 'doppler', name: 'Doppler fetal', desc: 'o doppler que ouve o coração do bebê', art:
+      '<path d="M40 18c9-6 17 1 15 9" fill="none" stroke="#059669" stroke-width="3.4" stroke-linecap="round"/>'
+      + '<path d="M44 25c5-3.4 10 .4 9 5.4" fill="none" stroke="#34d399" stroke-width="3.2" stroke-linecap="round"/>'
+      + '<rect x="10" y="14" width="27" height="42" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="3"/>'
+      + '<rect x="16" y="20" width="15" height="10" rx="2.5" fill="#064e3b"/>'
+      + '<path d="M23.5 28.6l-3-2.8c-1.8-1.7-.4-4.6 1.8-4 1 .3 1.2 1 1.2 1s.2-.7 1.2-1c2.2-.6 3.6 2.3 1.8 4z" fill="#f87171"/>'
+      + '<circle cx="23.5" cy="41" r="6.5" fill="#a7f3d0"/><circle cx="23.5" cy="41" r="2.6" fill="#059669"/>'
+      + '<path d="M37 40c8 3 10 9 7 15" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>'
+      + '<rect x="40" y="50" width="8" height="13" rx="4" transform="rotate(-28 44 56)" fill="#0ea5e9"/>' },
+    { id: 'pinard', name: 'Pinard', desc: 'o estetoscópio de Pinard', art:
+      '<path d="M18 52L44 18l7 6L30 56z" fill="#d97706"/>'
+      + '<path d="M18 52L44 18" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>'
+      + '<ellipse cx="49" cy="18" rx="11" ry="7" transform="rotate(38 49 18)" fill="#fbbf24"/>'
+      + '<ellipse cx="49" cy="18" rx="6.5" ry="3.8" transform="rotate(38 49 18)" fill="#92400e"/>'
+      + '<ellipse cx="19" cy="53" rx="12" ry="8" transform="rotate(38 19 53)" fill="#f59e0b"/>'
+      + '<ellipse cx="19" cy="53" rx="7" ry="4.2" transform="rotate(38 19 53)" fill="#78350f"/>'
+      + '<path d="M8 22c-2 6 1 11 6 13M14 15c-3 7 0 14 6 17" fill="none" stroke="#f472b6" stroke-width="3.2" stroke-linecap="round"/>' }
+  ];
+  function characterOf(id) {
+    for (var i = 0; i < CHARACTERS.length; i++) if (CHARACTERS[i].id === id) return CHARACTERS[i];
+    return CHARACTERS[0];
+  }
+  var KEY = 'embriologia_previda_v1';
+  var state = null;
+  var current = null; // {card, dice, eliminated:[], hintShown, answered, finalRound}
+
+  function freshState(mode) {
+    return { mode: mode || 'aprendizagem', pos: 0, round: 1, hits: 0, misses: 0,
+      specials: { ultra: 1, dopp: 1, fitinha: 1 }, used: {}, wins: 0, bestRounds: null, finished: false, character: 'bebe' };
+  }
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.pos === 'number') { s.character = characterOf(s.character).id; return s; } } catch (e) {}
+    return freshState();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function stageOf(pos) { if (pos <= 0) return 0; if (pos >= FIM) return 4; return HOUSE_STAGE[pos - 1]; }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  /* ---------- tabuleiro: arte original do grupo (PDF) + casas interativas ---------- */
+  // Centros das casas impressas (fração da largura/altura da arte recortada)
+  var COORDS = [null,
+    [0.087,0.196],[0.130,0.113],[0.201,0.094],[0.268,0.128],[0.326,0.191],
+    [0.396,0.190],[0.462,0.154],[0.530,0.127],[0.601,0.119],[0.669,0.152],[0.706,0.242],
+    [0.677,0.336],[0.606,0.359],[0.535,0.357],[0.464,0.355],[0.394,0.372],[0.332,0.423],
+    [0.289,0.505],[0.300,0.608],[0.370,0.633],[0.427,0.568],[0.487,0.515],[0.556,0.489],
+    [0.628,0.504],[0.672,0.590],[0.626,0.669],[0.553,0.685],[0.504,0.744]];
+  var INI = [0.132, 0.346], FIMC = [0.500, 0.878];
+  var pvZoomed = false;
+  function pvToggleZoom() {
+    pvZoomed = !pvZoomed;
+    render();
+    if (pvZoomed) {
+      var box = $('pv-board-scroll'), pawn = $('pv-pawn');
+      if (box && pawn) {
+        var br = box.getBoundingClientRect(), pr = pawn.getBoundingClientRect();
+        box.scrollLeft += (pr.left + pr.width / 2) - (br.left + br.width / 2);
+        box.scrollTop += (pr.top + pr.height / 2) - (br.top + br.height / 2);
+      }
+    }
+  }
+  window.pvToggleZoom = pvToggleZoom;
+  function boardSVG() {
+    var W = 1000, H = 703;
+    function X(f) { return Math.round(f * W); }
+    function Y(f) { return Math.round(f * H); }
+    var pos = state.pos;
+    var next = pos >= FIM ? null : Math.min(pos + 1, FIM);
+    var s = '<div id="pv-board-scroll" style="overflow:auto;border-radius:1rem;' + (pvZoomed ? 'max-height:75vh;' : '') + '">'
+      + '<div style="position:relative;' + (pvZoomed ? 'width:230%;' : 'width:100%;') + '">'
+      + '<img src="assets/tabuleiro-previda.webp" alt="Tabuleiro original do Jogo da Pré-Vida, feito pelo grupo: caminho colorido em cinco etapas dentro da silhueta do útero, da casa Início à casa Fim" style="display:block;width:100%;height:auto;border-radius:1rem" draggable="false">'
+      + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="position:absolute;inset:0;width:100%;height:100%" role="group" aria-label="Casas do tabuleiro: você está ' + (pos <= 0 ? 'na casa Início' : pos >= FIM ? 'na casa Fim' : 'na casa ' + pos + ' de 28, etapa ' + STAGES[stageOf(pos)].name) + '">'
+      + '<style>.pv-house{cursor:default}.pv-house:focus{outline:none}.pv-house:focus .pv-focus{stroke:#7c3aed;stroke-width:4;opacity:1}@keyframes pvPulse{0%,100%{opacity:1}50%{opacity:.35}}.pv-pulse{animation:pvPulse 1.6s ease-in-out infinite}</style>';
+    // casas 1..28 + Início + Fim (focáveis, sem esconder a arte)
+    var all = [{ n: 0, c: INI, label: 'Casa Início' }];
+    for (var h = 1; h <= 28; h++) {
+      var sp = SPECIALS[h];
+      all.push({ n: h, c: COORDS[h], label: 'Casa ' + h + ' de 28, etapa ' + (HOUSE_STAGE[h - 1] + 1) + ' ' + STAGES[HOUSE_STAGE[h - 1]].name + (sp ? '. Casa especial: ' + sp.text : '') });
+    }
+    all.push({ n: FIM, c: FIMC, label: 'Casa Fim: nascimento' });
+    all.forEach(function (house) {
+      var cx = X(house.c[0]), cy = Y(house.c[1]);
+      var isCur = pos === house.n || (house.n === FIM && pos >= FIM);
+      var isNext = next === house.n;
+      var visited = house.n > 0 && house.n < FIM && pos > house.n;
+      var estado = isCur ? ' — você está aqui' : isNext ? ' — próxima casa' : visited ? ' — já visitada' : '';
+      s += '<g class="pv-house" tabindex="0" role="button" aria-label="' + esc(house.label + estado) + '">';
+      s += '<ellipse class="pv-focus" cx="' + cx + '" cy="' + cy + '" rx="38" ry="40" fill="none" stroke="transparent" opacity="0"/>';
+      if (isNext) s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="34" ry="37" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-dasharray="7 6" opacity="0.9"><title>Próxima casa</title></ellipse>';
+      s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="36" ry="39" fill="transparent"/></g>';
+    });
+    // peão sobre a casa atual
+    var pc = pos <= 0 ? INI : pos >= FIM ? FIMC : COORDS[pos];
+    var px = X(pc[0]), py = Y(pc[1]);
+    s += '<ellipse class="pv-pulse" cx="' + px + '" cy="' + py + '" rx="37" ry="40" fill="none" stroke="#f59e0b" stroke-width="5" pointer-events="none"/>';
+    var ch = characterOf(state.character);
+    s += '<g id="pv-pawn" pointer-events="none" aria-hidden="true">'
+      + '<circle cx="' + px + '" cy="' + (py - 46) + '" r="24" fill="#fff" stroke="#be185d" stroke-width="4"/>'
+      + '<g transform="translate(' + (px - 21) + ',' + (py - 67) + ') scale(0.656)">' + ch.art + '</g>'
+      + '<path d="M' + (px - 9) + ',' + (py - 25) + ' L' + px + ',' + (py - 10) + ' L' + (px + 9) + ',' + (py - 25) + ' Z" fill="#be185d"/></g>';
+    s += '</svg></div></div>';
+    s += '<div class="flex flex-wrap items-center gap-2 mt-2 px-1">'
+      + '<button type="button" onclick="pvToggleZoom()" aria-pressed="' + pvZoomed + '" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/90 text-pink-800 border border-white shadow-sm hover:bg-white transition">' + (pvZoomed ? '🔍 Ver tabuleiro inteiro' : '🔍 Ampliar tabuleiro') + '</button>'
+      + '<span class="text-[11px] text-white font-bold" style="text-shadow:0 1px 2px rgba(131,24,67,.45)">Tabuleiro original do grupo · anel dourado = você está aqui · tracejado roxo = próxima casa</span></div>';
+    return s;
+  }
+
+  function renderCharacters() {
+    var box = $('pv-characters'); if (!box) return;
+    box.innerHTML = CHARACTERS.map(function (c) {
+      var on = state.character === c.id;
+      return '<button type="button" onclick="pvSetCharacter(\'' + c.id + '\')" aria-pressed="' + on + '" '
+        + 'aria-label="Jogar como ' + esc(c.name) + ' — ' + esc(c.desc) + (on ? ' (personagem atual)' : '') + '" '
+        + 'class="rounded-2xl border-2 px-2 py-2.5 text-center transition ' + (on ? 'border-pink-600 bg-pink-50 shadow-md' : 'border-slate-200 bg-white hover:border-pink-300') + '">'
+        + '<svg viewBox="0 0 64 64" class="w-12 h-12 sm:w-14 sm:h-14 mx-auto" style="width:56px;height:56px;display:block;margin:0 auto" aria-hidden="true">' + c.art + '</svg>'
+        + '<span class="block text-[11px] sm:text-xs font-extrabold mt-1 ' + (on ? 'text-pink-700' : 'text-slate-700') + '">' + esc(c.name) + (on ? ' ✓' : '') + '</span></button>';
+    }).join('');
+  }
+  window.pvSetCharacter = function (id) {
+    var c = characterOf(id);
+    if (state.character === c.id) return;
+    state.character = c.id; save(); render();
+    status('Personagem trocado: agora você joga como ' + c.name + '!');
+  };
+
+  function render() {
+    renderCharacters();
+    $('pv-board').innerHTML = boardSVG();
+    var st = STAGES[stageOf(state.pos)];
+    $('pv-stage').textContent = 'Etapa ' + (stageOf(state.pos) + 1) + ' · ' + st.name +
+      (state.pos === 0 ? ' (casa Início)' : state.pos >= FIM ? ' (casa Fim)' : ' (casa ' + state.pos + ' de 28)');
+    $('pv-round').textContent = state.round;
+    $('pv-hits').textContent = state.hits;
+    $('pv-misses').textContent = state.misses;
+    $('pv-n-ultra').textContent = state.specials.ultra;
+    $('pv-n-dopp').textContent = state.specials.dopp;
+    $('pv-n-fitinha').textContent = state.specials.fitinha;
+    var busy = !!current && !current.answered;
+    $('pv-roll').disabled = busy || state.finished;
+    $('pv-roll').style.opacity = (busy || state.finished) ? .45 : 1;
+    $('pv-card-ultra').disabled = !(busy && state.specials.ultra > 0 && !current.hintShown);
+    $('pv-card-fitinha').disabled = !(busy && state.specials.fitinha > 0 && !current.eliminated.length);
+    $('pv-card-dopp').disabled = !(current && current.awaitingDopp && state.specials.dopp > 0);
+    ['aprendizagem', 'desafio'].forEach(function (m) {
+      var b = $('pv-mode-' + m), on = state.mode === m;
+      b.className = 'px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm transition ' + (on ? 'bg-pink-600 text-white' : 'bg-white text-pink-700 border border-pink-200');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function status(msg) { $('pv-status').textContent = msg; }
+  function feedback(html, ok) {
+    var f = $('pv-feedback');
+    f.className = 'rounded-3xl border p-4 sm:p-5 text-sm ' + (ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900');
+    f.innerHTML = html;
+  }
+
+  function drawCard(stage) {
+    var pool = CARDS.filter(function (c) { return c.etapa === STAGES[stage].name; });
+    var fresh = pool.filter(function (c) { return !state.used[c.etapa + '-' + c.numero]; });
+    var from = fresh.length ? fresh : pool;
+    if (!fresh.length) pool.forEach(function (c) { delete state.used[c.etapa + '-' + c.numero]; });
+    var card = from[Math.floor(Math.random() * from.length)];
+    state.used[card.etapa + '-' + card.numero] = 1;
+    return card;
+  }
+
+  function showCard() {
+    var card = current.card, st = STAGES[stageOf(state.pos)];
+    var wrap = $('pv-card-wrap'); wrap.classList.remove('hidden');
+    var back = $('pv-card-back'); back.style.background = st.color;
+    $('pv-card-back-num').textContent = card.numero;
+    var front = $('pv-card-front'); front.style.borderColor = st.color;
+    var letters = ['A', 'B', 'C', 'D'];
+    var html = '<p class="text-[11px] font-extrabold uppercase tracking-wider" style="color:' + st.color + '">' + esc(card.etapa) + ' · carta ' + card.numero + (current.finalRound ? ' · pergunta final' : '') + '</p>';
+    if (card.nova) html += ' <span class="inline-block align-middle text-[10px] font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-300 rounded-full px-2 py-0.5">✨ nova</span>';
+    html += '<p class="font-bold text-slate-900 mt-1.5">' + esc(card.pergunta) + '</p>';
+    if (state.mode === 'aprendizagem' || current.hintShown)
+      html += '<p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 mt-3"><strong>Dica:</strong> ' + esc(card.dica) + '</p>';
+    html += '<div class="space-y-2 mt-3" role="group" aria-label="Alternativas">';
+    letters.forEach(function (L) {
+      var elim = current.eliminated.indexOf(L) !== -1;
+      var picked = current.picked === L;
+      var cls = 'w-full text-left px-3.5 py-2.5 rounded-xl border-2 text-sm font-semibold transition ';
+      if (elim) cls += 'border-slate-200 bg-slate-100 text-slate-400 line-through';
+      else if (current.answered && L === card.correta) cls += 'border-emerald-500 bg-emerald-50 text-emerald-900';
+      else if (current.answered && picked) cls += 'border-rose-500 bg-rose-50 text-rose-900';
+      else cls += 'border-slate-200 bg-white hover:border-pink-400 text-slate-800';
+      html += '<button class="' + cls + '" ' + (elim || current.answered ? 'disabled' : '') +
+        ' onclick="pvAnswer(\'' + L + '\')" aria-label="Alternativa ' + L + ': ' + esc(card.alternativas[L]) + '"><strong>' + L + ')</strong> ' + esc(card.alternativas[L]) + '</button>';
+    });
+    html += '</div>';
+    front.innerHTML = html;
+    var el = $('pv-card');
+    el.style.transform = 'rotateY(0deg)';
+    // altura do verso acompanha a frente
+    requestAnimationFrame(function () {
+      wrap.style.height = Math.max(front.scrollHeight, 300) + 'px';
+      el.style.height = wrap.style.height;
+      setTimeout(function () { el.style.transform = 'rotateY(180deg)'; }, 450);
+    });
+  }
+
+  window.pvSetMode = function (mode) {
+    if (state.mode === mode) return;
+    state.mode = mode; save(); render();
+    status(mode === 'desafio' ? 'Modo Desafio: sem dicas e erro volta 2 casas. Boa sorte!' : 'Modo Aprendizagem: dicas liberadas e erro mantém você na casa.');
+  };
+  window.pvRestart = function (confirmFirst) {
+    if (confirmFirst && (state.pos > 0 || state.hits + state.misses > 0) && !window.confirm('Reiniciar a partida do Jogo da Pré-Vida? Seu progresso nesta partida será apagado.')) return;
+    var wins = state.wins, best = state.bestRounds, mode = state.mode, character = state.character;
+    state = freshState(mode); state.wins = wins; state.bestRounds = best; state.character = character;
+    current = null;
+    $('pv-card-wrap').classList.add('hidden');
+    $('pv-feedback').classList.add('hidden');
+    $('pv-dice').textContent = '🎲';
+    save(); render();
+    status('Nova partida! Peão na casa Início. Lance o dado para começar.' + (wins ? ' Vitórias até aqui: ' + wins + (best ? ' · recorde: ' + best + ' rodadas.' : '.') : ''));
+  };
+
+  window.pvRoll = function () {
+    if (current && !current.answered) return;
+    var dice = 1 + Math.floor(Math.random() * 6);
+    $('pv-dice').textContent = ['⚀','⚁','⚂','⚃','⚄','⚅'][dice - 1];
+    $('pv-dice').setAttribute('aria-label', 'Dado: ' + dice);
+    var finalRound = state.pos >= FIM;
+    current = { card: drawCard(stageOf(state.pos)), dice: dice, eliminated: [], hintShown: false,
+      answered: false, picked: null, awaitingDopp: false, doppUsed: false, finalRound: finalRound };
+    $('pv-feedback').classList.add('hidden');
+    save(); render(); showCard();
+    status(finalRound ? 'Pergunta final sobre o nascimento: acerte para vencer!' :
+      'Você tirou ' + dice + ' no dado. Acerte a carta de ' + STAGES[stageOf(state.pos)].name + ' para avançar ' + dice + (dice === 1 ? ' casa.' : ' casas.'));
+  };
+
+  window.pvUseUltra = function () {
+    if (!current || current.answered || state.specials.ultra <= 0 || current.hintShown) return;
+    state.specials.ultra--; current.hintShown = true; save(); render(); showCard();
+    status('Carta Ultra usada: dica revelada!');
+  };
+  window.pvUseFitinha = function () {
+    if (!current || current.answered || state.specials.fitinha <= 0 || current.eliminated.length) return;
+    var wrong = ['A','B','C','D'].filter(function (L) { return L !== current.card.correta; });
+    wrong.sort(function () { return Math.random() - .5; });
+    current.eliminated = wrong.slice(0, 2);
+    state.specials.fitinha--; save(); render(); showCard();
+    status('Carta Fitinha usada: duas alternativas incorretas eliminadas.');
+  };
+  window.pvUseDopp = function () {
+    if (!current || !current.awaitingDopp || state.specials.dopp <= 0) return;
+    state.specials.dopp--; current.awaitingDopp = false; current.doppUsed = true;
+    current.answered = false; current.picked = null;
+    save(); render(); showCard();
+    status('Carta Dopp usada: nova chance! Responda de novo.');
+  };
+
+  function moveTo(newPos, msgs) {
+    var oldStage = stageOf(state.pos);
+    state.pos = Math.max(0, Math.min(FIM, newPos));
+    var sp = SPECIALS[state.pos];
+    if (sp && state.pos < FIM) {
+      msgs.push(sp.text);
+      state.pos = Math.max(0, Math.min(FIM, state.pos + sp.delta));
+    }
+    var newStage = stageOf(state.pos);
+    if (newStage > oldStage && state.pos < FIM) {
+      var kinds = ['ultra', 'dopp', 'fitinha'];
+      var gain = kinds[Math.floor(Math.random() * 3)];
+      state.specials[gain]++;
+      msgs.push('Você entrou na etapa ' + (newStage + 1) + ' · ' + STAGES[newStage].name + ' e ganhou uma carta especial: ' +
+        (gain === 'ultra' ? 'Ultra 🖥️' : gain === 'dopp' ? 'Dopp 🎧' : 'Fitinha 🎗️') + '!');
+    }
+  }
+
+  window.pvAnswer = function (letter) {
+    if (!current || current.answered || current.eliminated.indexOf(letter) !== -1) return;
+    var card = current.card, ok = letter === card.correta;
+    current.picked = letter;
+    if (window.BioPlayDesempenho)
+      BioPlayDesempenho.registrar('embriologia', 'Jogo da Pré-Vida · ' + card.etapa, ok, 'previda-' + card.etapa + '-' + card.numero);
+    if (ok) {
+      current.answered = true; state.hits++;
+      var msgs = [];
+      if (current.finalRound) {
+        state.finished = true; state.wins++;
+        if (!state.bestRounds || state.round < state.bestRounds) state.bestRounds = state.round;
+        feedback('<p class="font-extrabold text-lg">🎉 Você venceu o Jogo da Pré-Vida!</p><p class="mt-1">O bebê nasceu! Você completou o percurso em <strong>' + state.round + ' rodadas</strong>, com ' + state.hits + ' acertos e ' + state.misses + ' erros.</p><p class="mt-2"><strong>Explicação:</strong> ' + esc(card.explicacao) + '</p><button onclick="pvRestart(false)" class="mt-3 px-4 py-2.5 rounded-xl bg-pink-600 text-white font-bold">Jogar de novo</button>', true);
+        status('Vitória! Casa Fim alcançada e pergunta final respondida corretamente.');
+      } else {
+        moveTo(state.pos + current.dice, msgs);
+        feedback('<p class="font-extrabold">✅ Resposta correta! Você avançou ' + current.dice + (current.dice === 1 ? ' casa' : ' casas') + '.</p>' +
+          (msgs.length ? '<p class="mt-1">' + msgs.map(esc).join('<br>') + '</p>' : '') +
+          '<p class="mt-2"><strong>Explicação:</strong> ' + esc(card.explicacao) + '</p>' +
+          (state.pos >= FIM ? '<p class="mt-2 font-bold">Você chegou à casa Fim! Lance o dado para a pergunta final sobre o nascimento.</p>' : ''), true);
+        status(state.pos >= FIM ? 'Casa Fim! Falta a pergunta final.' : 'Peão na casa ' + state.pos + ' de 28. Lance o dado para a próxima rodada.');
+        state.round++;
+      }
+    } else {
+      state.misses++;
+      if (state.specials.dopp > 0 && !current.doppUsed) {
+        current.answered = true; current.awaitingDopp = true;
+        feedback('<p class="font-extrabold">❌ Não foi dessa vez.</p><p class="mt-1">Você tem a carta <strong>Dopp 🎧</strong>: use-a para uma nova tentativa, ou lance o dado para aceitar a penalidade e seguir.</p>', false);
+        status('Resposta errada. Use a Dopp para tentar de novo ou lance o dado para continuar.');
+        // permite seguir sem usar a Dopp: próximo lançamento aplica a penalidade
+        current.pendingPenalty = true;
+      } else {
+        applyPenalty(card);
+      }
+    }
+    save(); render(); showCard();
+  };
+
+  function applyPenalty(card) {
+    current.answered = true; current.awaitingDopp = false; current.pendingPenalty = false;
+    var msgs = [];
+    if (state.mode === 'desafio') {
+      moveTo(state.pos - 2, msgs);
+      feedback('<p class="font-extrabold">❌ Resposta errada — Modo Desafio: volte 2 casas.</p>' +
+        (msgs.length ? '<p class="mt-1">' + msgs.map(esc).join('<br>') + '</p>' : '') +
+        '<p class="mt-2">A resposta correta era <strong>' + card.correta + ') ' + esc(card.alternativas[card.correta]) + '</strong>.</p>' +
+        '<p class="mt-1"><strong>Explicação:</strong> ' + esc(card.explicacao) + '</p>', false);
+    } else {
+      feedback('<p class="font-extrabold">❌ Resposta errada — Modo Aprendizagem: você permanece na mesma casa.</p>' +
+        '<p class="mt-2">A resposta correta era <strong>' + card.correta + ') ' + esc(card.alternativas[card.correta]) + '</strong>.</p>' +
+        '<p class="mt-1"><strong>Explicação:</strong> ' + esc(card.explicacao) + '</p>', false);
+    }
+    status('Peão na casa ' + state.pos + ' de 28. Lance o dado para a próxima rodada.');
+    state.round++;
+  }
+
+  // se o jogador lançar o dado com penalidade pendente (não usou a Dopp), aplica antes
+  var _roll = window.pvRoll;
+  window.pvRoll = function () {
+    if (current && current.pendingPenalty) { applyPenalty(current.card); save(); render(); }
+    if (current && current.answered) current = null;
+    _roll();
+  };
+
+  state = load();
+  document.addEventListener('DOMContentLoaded', function () {
+    render();
+    if (state.finished) status('Partida vencida em ' + state.round + ' rodadas! Reinicie para jogar de novo.');
+    else if (state.pos > 0) status('Partida retomada: peão na casa ' + state.pos + ' de 28, rodada ' + state.round + '. Lance o dado para continuar.');
+    else status('Peão na casa Início. Escolha a modalidade e lance o dado para começar.');
+  });
+})();
+</script>
 <script src="../assets/bioplay-sync.js?v=3"></script>
 <script src="../assets/bioplay-desempenho.js?v=1"></script>
-<script>BioPlaySync.register('embriologia', ['embriologia_progress_v1']);</script>
+<script>BioPlaySync.register('embriologia', ['embriologia_progress_v1', 'embriologia_previda_v1']);</script>
 <script>
 (function () {
   var KEY = 'embriologia_progress_v1';

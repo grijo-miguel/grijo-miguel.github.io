@@ -44,7 +44,7 @@
     'bioplay_custom_links_v1', 'bioplay_theme_v1', 'bioplay_musica',
     'ifrj_bio_grade_v2', 'ecoeras_progress_v1', 'imunoplay_progress_v1',
     'anatofisiologia_progress_v1', 'bioquimica_progress_v1',
-    'embriologia_progress_v1', 'amerdolado_progress_v1',
+    'embriologia_progress_v1', 'embriologia_previda_v1', 'amerdolado_progress_v1',
     'zooplay_progress', 'zooplay_theme', 'bioplay_desempenho_v1'
   ];
   var registry = {}; // projeto -> { keys: [...], strip: fn|null }
