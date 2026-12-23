@@ -243,6 +243,11 @@
         if (!res.ok) {
           var msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('Erro ' + res.status);
           var err = new Error(msg); err.status = res.status;
+          // Código do PostgREST/Postgres (ex.: 42501, 23514) ajuda a
+          // diagnosticar sem expor dados: details/hint ficam de fora,
+          // pois podem conter valores da linha.
+          if (data && data.code) err.code = String(data.code);
+          err.path = String(path || '').split('?')[0];
           throw err;
         }
         return data;
@@ -297,11 +302,52 @@
       });
     });
   }
+  function resumoErro(msg) {
+    // Mensagem curta e segura para a pílula: sem e-mails, tokens ou UUIDs.
+    var m = String(msg || '')
+      .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mail]')
+      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '[id]')
+      .replace(/\s+/g, ' ').trim();
+    return m.length > 90 ? m.slice(0, 87) + '…' : m;
+  }
+  function registrarErroSync(err, texto) {
+    // Último erro detalhado para depuração (sem token nem dados do aluno).
+    try {
+      localStorage.setItem('bioplay_sync_last_error', JSON.stringify({
+        at: new Date().toISOString(),
+        status: (err && err.status) || null,
+        code: (err && err.code) || null,
+        message: resumoErro(err && err.message),
+        path: (err && err.path) || null,
+        texto: texto
+      }));
+    } catch (e) {}
+  }
   function erroSyncTexto(err) {
-    if (err && err.noLogin) return 'entre na conta para sincronizar';
-    if (err && err.status === 401) return 'sessão expirada — entre de novo no BioPlay';
-    if (err && /failed to fetch|network/i.test(String(err.message || ''))) return 'sem conexão agora';
-    return 'erro ao sincronizar';
+    var texto;
+    var msg = String((err && err.message) || '');
+    var status = err && err.status;
+    if (err && err.noLogin) texto = 'entre na conta para sincronizar';
+    else if ((typeof navigator !== 'undefined' && navigator.onLine === false) ||
+             /failed to fetch|network|load failed/i.test(msg)) texto = 'sem internet agora — tenta de novo quando voltar';
+    else if (status === 401) texto = 'erro 401 — sessão expirada, entre de novo no BioPlay';
+    else if (status === 403 && /permission denied|row-level security|42501/i.test(msg + ' ' + ((err && err.code) || '')))
+      texto = 'erro 403 — permissão no banco (rodar o SQL atualizado no Supabase)';
+    else if (status === 403) texto = 'erro 403 — acesso negado: ' + resumoErro(msg);
+    else if (status === 400 && /progresso_projeto_valido/i.test(msg))
+      texto = 'erro 400 — projeto não permitido no banco (rodar o SQL atualizado)';
+    else if (status === 400 && /progresso_dados_tamanho/i.test(msg))
+      texto = 'erro 400 — progresso grande demais para sincronizar';
+    else if (status === 400) texto = 'erro 400 — pedido recusado: ' + resumoErro(msg);
+    else if (status === 404) texto = 'erro 404 — tabela de progresso não encontrada (rodar o SQL no Supabase)';
+    else if (status === 409) texto = 'erro 409 — conflito ao salvar, tocar para tentar de novo';
+    else if (status === 413) texto = 'erro 413 — progresso grande demais para sincronizar';
+    else if (status === 429) texto = 'erro 429 — muitas tentativas, espera um pouco';
+    else if (status >= 500) texto = 'erro ' + status + ' — servidor do Supabase instável, tenta de novo';
+    else if (status) texto = 'erro ' + status + ' ao sincronizar: ' + resumoErro(msg);
+    else texto = 'erro ao sincronizar: ' + resumoErro(msg);
+    registrarErroSync(err, texto);
+    return texto;
   }
 
   /* ---------- progresso local <-> nuvem ---------- */
@@ -398,11 +444,15 @@
       dirty[projeto] = false;
       return Promise.resolve(false);
     }
-    try { if (JSON.stringify(dados).length > MAX_DADOS_BYTES) return Promise.resolve(false); }
-    catch (e) { return Promise.resolve(false); }
+    try {
+      if (JSON.stringify(dados).length > MAX_DADOS_BYTES) {
+        setSyncStatus('error', 'progresso grande demais para sincronizar (limite de 256 KB)');
+        return Promise.resolve(false);
+      }
+    } catch (e) { return Promise.resolve(false); }
     var pushedHash = hashStr(JSON.stringify(dados));
     setSyncStatus('syncing');
-    return authedFetch('/rest/v1/progresso', {
+    return authedFetch('/rest/v1/progresso?on_conflict=user_id,projeto', {
       method: 'POST',
       keepalive: !!(opts && opts.keepalive),
       headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
