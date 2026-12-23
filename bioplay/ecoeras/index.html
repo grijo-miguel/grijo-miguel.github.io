@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoEras — Eras Geológicas</title>
+  <style>
+    /* =====================================================================
+       EcoEras — Eras Geológicas
+       CSS 100% autônomo (Estética de Museu de História Natural / Terrário)
+       ===================================================================== */
+    :root {
+      --bg-cream: #faf7ef;
+      --bg-parchment: #f3efe2;
+      --bg-card: #ffffff;
+      --text-main: #232b26;
+      --text-muted: #56635a;
+      --border-soft: #e2dac6;
+      --shadow-sm: 0 2px 8px rgba(35, 43, 38, 0.06);
+      --shadow-md: 0 8px 24px rgba(35, 43, 38, 0.08);
+      --shadow-lg: 0 14px 36px rgba(35, 43, 38, 0.12);
+
+      /* Paletas temáticas */
+      --bot-dark: #2d6a4f;
+      --bot-main: #40916c;
+      --bot-light: #e9f5ee;
+      --bot-border: #b7e4c7;
+
+      --zoo-dark: #b45309;
+      --zoo-main: #d97706;
+      --zoo-light: #fef3c7;
+      --zoo-border: #fcd34d;
+
+      --geo-dark: #1e5f74;
+      --geo-main: #0284c7;
+      --geo-light: #e0f2fe;
+      --geo-border: #bae6fd;
+
+      --uni-dark: #4338ca;
+      --uni-main: #4f46e5;
+      --uni-light: #eef2ff;
+      --uni-border: #c7d2fe;
+
+      --err-dark: #b91c1c;
+      --err-light: #fee2e2;
+      --ok-dark: #15803d;
+      --ok-light: #dcfce7;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(180deg, var(--bg-cream) 0%, var(--bg-parchment) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Header & Navegação Fixa */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 247, 239, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: 0 2px 12px rgba(35, 43, 38, 0.05);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 16px 0;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--bot-dark), var(--bot-main));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      color: var(--bot-dark);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+    .brand-text span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+    .badge-xp {
+      background: var(--zoo-light);
+      border-color: var(--zoo-border);
+      color: var(--zoo-dark);
+    }
+    .btn-sound {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-sound:hover { background: var(--bg-parchment); }
+    .btn-sound.muted { opacity: 0.65; }
+
+    /* Barra de 6 Abas */
+    .main-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .main-nav::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text-main);
+    }
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--bot-dark);
+      border-color: var(--bot-border);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-tab[data-tab="zoologia"].active { color: var(--zoo-dark); border-color: var(--zoo-border); }
+    .nav-tab[data-tab="unido"].active { color: var(--uni-dark); border-color: var(--uni-border); }
+    .nav-tab[data-tab="guia"].active { color: var(--geo-dark); border-color: var(--geo-border); }
+
+    /* Container Principal */
+    .app-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+    .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--bot-dark), var(--bot-main));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(45, 106, 79, 0.28);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 18px rgba(45, 106, 79, 0.36); transform: translateY(-1px); }
+    .btn-zoo {
+      background: linear-gradient(135deg, var(--zoo-dark), var(--zoo-main));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(180, 83, 9, 0.25);
+    }
+    .btn-uni {
+      background: linear-gradient(135deg, var(--uni-dark), var(--uni-main));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(67, 56, 202, 0.25);
+    }
+    .btn-geo {
+      background: linear-gradient(135deg, var(--geo-dark), var(--geo-main));
+      color: #fff;
+    }
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+    }
+    .btn-outline:hover { background: var(--bg-parchment); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 10px; }
+    .btn-danger {
+      background: var(--err-light);
+      color: var(--err-dark);
+      border: 1px solid #fecaca;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-header {
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.6rem;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-top: 4px;
+    }
+
+    /* Sub-abas */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .sub-tab {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .sub-tab:hover { border-color: #cbd5e1; color: var(--text-main); }
+    .sub-tab.active.bot { background: var(--bot-dark); color: #fff; border-color: var(--bot-dark); }
+    .sub-tab.active.zoo { background: var(--zoo-dark); color: #fff; border-color: var(--zoo-dark); }
+    .sub-tab.active.geo { background: var(--geo-dark); color: #fff; border-color: var(--geo-dark); }
+    .sub-tab.active.uni { background: var(--uni-dark); color: #fff; border-color: var(--uni-dark); }
+
+    /* ================= ABA 1: INÍCIO ================= */
+    .hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+    .hero-scene-wrap {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(180deg, #dff3fa 0%, #f1f8e9 62%, #d7c3a3 62%, #b69872 82%, #8d7052 100%);
+      overflow: hidden;
+    }
+    .hero-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 410px;
+    }
+    /* Animações suaves no SVG */
+    .anim-sway { transform-origin: bottom center; animation: sway 4.5s ease-in-out infinite; }
+    .anim-sway-slow { transform-origin: bottom center; animation: sway 6s ease-in-out infinite; }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    .anim-float { animation: floatSpore 5s ease-in-out infinite; }
+    .anim-float-delay { animation: floatSpore 6.5s ease-in-out 1.5s infinite; }
+    @keyframes floatSpore {
+      0%, 100% { transform: translateY(0); opacity: 0.7; }
+      50% { transform: translateY(-10px); opacity: 1; }
+    }
+    .hotspot {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .hotspot:hover .hs-ring {
+      r: 22;
+      opacity: 0.55;
+    }
+    .hotspot .hs-ring {
+      animation: pulseRing 2.2s infinite;
+      transform-origin: center;
+    }
+    @keyframes pulseRing {
+      0% { opacity: 0.75; }
+      50% { opacity: 0.25; }
+      100% { opacity: 0.75; }
+    }
+
+    .hotspot-hint {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--bot-dark);
+      box-shadow: var(--shadow-sm);
+    }
+    .hotspot-popup {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      max-width: 340px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 2px solid var(--bot-main);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .hotspot-popup.show { display: block; }
+    .hotspot-popup h4 { font-size: 0.96rem; color: var(--bot-dark); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .hotspot-popup p { font-size: 0.84rem; color: var(--text-main); line-height: 1.45; }
+    .hs-close {
+      background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--text-muted); padding: 0 4px;
+    }
+
+    .hero-body {
+      padding: 24px 26px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+      color: var(--bot-dark);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .progress-mini-card {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .progress-mini-card h3 { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .progress-row { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; }
+    .progress-bar-bg {
+      height: 10px; background: #e5dec9; border-radius: 999px; overflow: hidden; margin-bottom: 12px;
+    }
+    .progress-bar-fill {
+      height: 100%; border-radius: 999px; transition: width 0.5s ease;
+      background: linear-gradient(90deg, var(--uni-main), var(--bot-main));
+    }
+    .seals-mini { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .seal-chip {
+      font-size: 0.74rem; padding: 4px 9px; border-radius: 999px;
+      background: #ece6d6; color: #7a7363; font-weight: 700;
+    }
+    .seal-chip.unlocked {
+      background: var(--ok-light); color: var(--ok-dark); border: 1px solid #86efac;
+    }
+
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .shortcut-card {
+      border-radius: var(--radius-md);
+      padding: 20px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      text-align: left;
+      background: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+    }
+    .shortcut-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .shortcut-card.bot { background: var(--bot-light); border-color: var(--bot-border); }
+    .shortcut-card.zoo { background: var(--zoo-light); border-color: var(--zoo-border); }
+    .shortcut-card.uni { background: var(--uni-light); border-color: var(--uni-border); }
+    .shortcut-card .sc-icon { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+    .shortcut-card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .shortcut-card.bot h3 { color: var(--bot-dark); }
+    .shortcut-card.zoo h3 { color: var(--zoo-dark); }
+    .shortcut-card.uni h3 { color: var(--uni-dark); }
+    .shortcut-card p { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* ================= ABA 2: GUIA DIDÁTICO ================= */
+    .note-banner {
+      background: var(--geo-light);
+      border: 1px solid var(--geo-border);
+      color: var(--geo-dark);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .strata-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .strata-column {
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #8d7052;
+      box-shadow: var(--shadow-md);
+    }
+    .strata-layer {
+      padding: 14px 16px;
+      cursor: pointer;
+      color: #fff;
+      transition: filter 0.2s ease, transform 0.15s ease;
+      border-bottom: 1px solid rgba(255,255,255,0.22);
+      position: relative;
+    }
+    .strata-layer:hover { filter: brightness(1.08); }
+    .strata-layer:last-child { border-bottom: none; }
+    .strata-ceno { background: linear-gradient(135deg, #2d6a4f, #40916c); padding: 20px 16px; }
+    .strata-meso { background: linear-gradient(135deg, #b45309, #d97706); padding: 24px 16px; }
+    .strata-paleo { background: linear-gradient(135deg, #1e5f74, #2c7a94); padding: 28px 16px; }
+    .strata-pre { background: linear-gradient(135deg, #5c4b3c, #7b6653); padding: 30px 16px; }
+    .strata-layer strong { display: block; font-size: 1rem; font-family: var(--font-serif); }
+    .strata-layer span { font-size: 0.78rem; opacity: 0.92; display: block; }
+
+    .mnemonic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .mnemonic-card {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .mnemonic-card .mn-tag {
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 6px;
+    }
+    .mnemonic-card h4 { font-size: 0.96rem; margin-bottom: 4px; color: var(--text-main); }
+    .mnemonic-card p { font-size: 0.82rem; color: var(--text-muted); }
+
+    .period-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .period-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .period-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+    .period-head-left { display: flex; align-items: center; gap: 12px; }
+    .period-icon-box {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--bg-cream); border: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .period-card-head h3 { font-family: var(--font-serif); font-size: 1.2rem; color: var(--text-main); }
+    .period-meta { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .age-badge {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+      background: var(--bg-parchment); color: var(--text-main); border: 1px solid var(--border-soft);
+    }
+    .trio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .trio-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+    }
+    .trio-box h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px; }
+    .trio-bot { background: var(--bot-light); border: 1px solid var(--bot-border); }
+    .trio-bot h4 { color: var(--bot-dark); }
+    .trio-zoo { background: var(--zoo-light); border: 1px solid var(--zoo-border); }
+    .trio-zoo h4 { color: var(--zoo-dark); }
+    .trio-geo { background: var(--geo-light); border: 1px solid var(--geo-border); }
+    .trio-geo h4 { color: var(--geo-dark); }
+
+    .link-box {
+      background: var(--uni-light);
+      border: 1px solid var(--uni-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: #2e2873;
+    }
+    .link-box strong { color: var(--uni-dark); }
+
+    /* Tabela Oficial */
+    .search-bar {
+      width: 100%;
+      max-width: 420px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      font-size: 0.9rem;
+      background: var(--bg-card);
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+    .search-bar:focus { outline: none; border-color: var(--geo-main); }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      background: var(--bg-card);
+    }
+    .official-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.84rem;
+    }
+    .official-table th {
+      background: #4e6b2d;
+      color: #fff;
+      text-align: left;
+      padding: 12px 12px;
+      font-weight: 700;
+    }
+    .official-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+    .official-table tr:nth-child(even) td { background: #f9f8f2; }
+    .official-table tr:hover td { background: #eef6e8; }
+
+    /* ================= JOGOS: COMUM ================= */
+    .game-shell {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+    .game-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .game-progress-text { font-size: 0.88rem; font-weight: 800; color: var(--text-muted); }
+
+    /* Quiz */
+    .quiz-question {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      line-height: 1.38;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--bot-main); background: #fff; transform: translateY(-1px); }
+    .opt-btn.correct { background: var(--ok-light); border-color: #22c55e; color: var(--ok-dark); }
+    .opt-btn.wrong { background: var(--err-light); border-color: #ef4444; color: var(--err-dark); }
+    .opt-btn:disabled { cursor: default; }
+
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      display: none;
+    }
+    .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+    .feedback-box.ok { background: var(--ok-light); border: 1px solid #86efac; color: #14532d; }
+    .feedback-box.err { background: var(--err-light); border: 1px solid #fca5a5; color: #7f1d1d; }
+    .feedback-box.info { background: var(--geo-light); border: 1px solid var(--geo-border); color: var(--geo-dark); }
+
+    /* Linha do Tempo (Sequência) */
+    .timeline-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 76px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg-cream);
+      border: 2px dashed var(--border-soft);
+      margin-bottom: 16px;
+    }
+    .slot-chip {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1.5px solid var(--bot-main);
+      color: var(--bot-dark);
+      box-shadow: var(--shadow-sm);
+    }
+    .slot-chip.zoo { border-color: var(--zoo-main); color: var(--zoo-dark); }
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pool-card {
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .pool-card:hover:not(:disabled) { border-color: var(--bot-main); background: var(--bot-light); transform: translateY(-2px); }
+    .pool-card.zoo:hover:not(:disabled) { border-color: var(--zoo-main); background: var(--zoo-light); }
+    .pool-card:disabled { opacity: 0.35; cursor: default; }
+
+    /* Pares */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-cream);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .match-card.selected { border-color: var(--bot-dark); background: var(--bot-light); box-shadow: 0 0 0 3px rgba(64, 145, 108, 0.2); }
+    .match-card.matched { border-color: #22c55e; background: var(--ok-light); color: var(--ok-dark); cursor: default; opacity: 0.85; }
+    .match-card.wrong-flash { border-color: #ef4444; background: var(--err-light); }
+
+    /* Classifique o Fóssil na Era */
+    .classify-card {
+      background: linear-gradient(135deg, var(--zoo-light), #fffdf5);
+      border: 2px solid var(--zoo-border);
+      border-radius: 18px;
+      padding: 26px 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .classify-card .cl-text {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      color: var(--text-main);
+      margin-top: 8px;
+    }
+    .era-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .era-btn {
+      padding: 14px 10px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .era-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .era-btn.pre { background: #6b5642; }
+    .era-btn.paleo { background: #1e5f74; }
+    .era-btn.meso { background: #b45309; }
+    .era-btn.ceno { background: #2d6a4f; }
+
+    /* ================= ABA 5: CONSTRUTOR 3 EM 1 ================= */
+    .mastery-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .mastery-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mastery-chip.current { border-color: var(--uni-dark); background: var(--uni-light); color: var(--uni-dark); box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+    .mastery-chip.done { background: var(--ok-light); border-color: #86efac; color: var(--ok-dark); }
+
+    .eco-target {
+      background: linear-gradient(135deg, var(--uni-light), #f5f7ff);
+      border: 1.5px solid var(--uni-border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .eco-target h3 { font-family: var(--font-serif); font-size: 1.35rem; color: var(--uni-dark); }
+    .eco-columns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .eco-col {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .eco-col-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .eco-col.bot .eco-col-title { color: var(--bot-dark); }
+    .eco-col.zoo .eco-col-title { color: var(--zoo-dark); }
+    .eco-col.geo .eco-col-title { color: var(--geo-dark); }
+    .eco-opt {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: all 0.15s ease;
+    }
+    .eco-opt:last-child { margin-bottom: 0; }
+    .eco-opt.selected { border-color: var(--uni-main); background: var(--uni-light); box-shadow: 0 0 0 2px rgba(79,70,229,0.22); }
+    .eco-opt.locked-ok { border-color: #22c55e; background: var(--ok-light); color: var(--ok-dark); }
+    .eco-opt.marked-err { border-color: #ef4444; background: var(--err-light); color: var(--err-dark); }
+
+    /* ================= ABA 6: CRÉDITOS ================= */
+    .credits-wrap {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      background: linear-gradient(135deg, #f6f2e6 0%, #eaf3ec 100%);
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .credits-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+    .credits-content {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .author-card {
+      background: var(--bg-card);
+      border: 2px solid var(--bot-border);
+      border-radius: 20px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+    }
+    .author-card h2 { font-family: var(--font-serif); font-size: 1.7rem; color: var(--bot-dark); margin: 8px 0 4px; }
+    .ig-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(131, 58, 180, 0.25);
+      transition: transform 0.2s ease;
+    }
+    .ig-link:hover { transform: translateY(-2px); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Responsividade */
+    @media (max-width: 900px) {
+      .hero-body { grid-template-columns: 1fr; }
+      .shortcuts-grid { grid-template-columns: 1fr; }
+      .strata-layout { grid-template-columns: 1fr; }
+      .trio-grid { grid-template-columns: 1fr; }
+      .eco-columns { grid-template-columns: 1fr; }
+      .quiz-options { grid-template-columns: 1fr; }
+      .match-grid { grid-template-columns: 1fr; }
+      .era-buttons { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .hotspot-popup { position: static; max-width: 100%; border-radius: 0; border-left: none; border-right: none; }
+      .header-inner { padding: 8px 12px 0; }
+      .app-main { padding: 14px 12px 50px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER FIXO ================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand" onclick="switchTab('inicio')">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <path d="M16 28V14" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M16 20C10 20 7 15 7 10C12 10 16 14 16 20Z" fill="#a7f3d0"/>
+              <path d="M16 16C22 16 25 11 25 6C20 6 16 10 16 16Z" fill="#fde68a"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>EcoEras</h1>
+            <span>Eras Geológicas</span>
+          </div>
+        </div>
+
+        <div class="header-stats">
+          <div class="badge-pill badge-xp" id="xp-badge">⭐ 0 XP</div>
+          <button class="btn-sound" id="sound-toggle" onclick="toggleSound()" aria-label="Ligar ou desligar som">
+            🔊 Som
+          </button>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-tab active" data-tab="inicio" onclick="switchTab('inicio')">🌿 Início</button>
+        <button class="nav-tab" data-tab="guia" onclick="switchTab('guia')">📖 Guia Didático</button>
+        <button class="nav-tab" data-tab="botanica" onclick="switchTab('botanica')">🌱 Jogo: Botânica</button>
+        <button class="nav-tab" data-tab="zoologia" onclick="switchTab('zoologia')">🦕 Jogo: Zoologia</button>
+        <button class="nav-tab" data-tab="unido" onclick="switchTab('unido')">🔗 Desafio Unido</button>
+        <button class="nav-tab" data-tab="creditos" onclick="switchTab('creditos')">✨ Créditos</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ================= ABA 1: INÍCIO ================= -->
+    <section id="tab-inicio" class="tab-panel active">
+      <div class="hero-card">
+        <div class="hero-scene-wrap">
+          <div class="hotspot-hint">💡 Clique nos pontos brilhantes para descobrir curiosidades!</div>
+
+          <!-- Cenário Hero SVG: Dinossauro, Plantas Jurássicas e Camadas com Fóssil -->
+          <svg class="hero-svg" viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cenário Jurássico com dinossauro simpático, samambaias, cicadófita e fóssil nas camadas rochosas">
+            <!-- Céu e Sol suave -->
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ccebf6"/>
+                <stop offset="100%" stop-color="#eff8ea"/>
+              </linearGradient>
+              <linearGradient id="rock1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#cbb28c"/>
+                <stop offset="100%" stop-color="#b5976c"/>
+              </linearGradient>
+              <linearGradient id="rock2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9e7f5a"/>
+                <stop offset="100%" stop-color="#836645"/>
+              </linearGradient>
+              <linearGradient id="rock3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6b533b"/>
+                <stop offset="100%" stop-color="#533f2d"/>
+              </linearGradient>
+            </defs>
+
+            <rect width="1000" height="255" fill="url(#skyGrad)"/>
+            <circle cx="835" cy="70" r="38" fill="#fef08a" opacity="0.9"/>
+            <circle cx="835" cy="70" r="52" fill="#fef08a" opacity="0.35"/>
+
+            <!-- Nuvens -->
+            <g fill="#ffffff" opacity="0.82">
+              <ellipse cx="180" cy="68" rx="46" ry="18"/>
+              <ellipse cx="212" cy="58" rx="30" ry="18"/>
+              <ellipse cx="590" cy="52" rx="40" ry="14"/>
+              <ellipse cx="622" cy="45" rx="24" ry="14"/>
+            </g>
+
+            <!-- Montanhas ao fundo -->
+            <path d="M0 240 L120 140 L250 220 L380 130 L520 225 L670 148 L820 215 L940 155 L1000 195 L1000 255 L0 255 Z" fill="#bcd6be" opacity="0.65"/>
+
+            <!-- Esporos flutuando -->
+            <circle class="anim-float" cx="150" cy="150" r="4" fill="#40916c"/>
+            <circle class="anim-float-delay" cx="310" cy="120" r="3.5" fill="#d97706"/>
+            <circle class="anim-float" cx="690" cy="140" r="4" fill="#40916c"/>
+            <circle class="anim-float-delay" cx="890" cy="160" r="3" fill="#2d6a4f"/>
+
+            <!-- Conífera ao fundo à esquerda -->
+            <g class="anim-sway-slow">
+              <rect x="82" y="155" width="14" height="90" fill="#6d4c41" rx="3"/>
+              <polygon points="89,68 42,160 136,160" fill="#2d6a4f"/>
+              <polygon points="89,96 48,182 130,182" fill="#3a7d5e"/>
+              <polygon points="89,126 54,205 124,205" fill="#40916c"/>
+            </g>
+
+            <!-- Árvore de Ginkgo à direita -->
+            <g class="anim-sway-slow">
+              <rect x="860" y="150" width="16" height="96" fill="#7c5a44" rx="4"/>
+              <circle cx="868" cy="128" r="34" fill="#eab308" opacity="0.85"/>
+              <circle cx="842" cy="142" r="24" fill="#ca8a04" opacity="0.8"/>
+              <circle cx="894" cy="142" r="24" fill="#facc15" opacity="0.85"/>
+            </g>
+
+            <!-- Gramado / Solo Jurássico -->
+            <path d="M0 242 Q250 228 500 242 T1000 242 L1000 262 L0 262 Z" fill="#52b788"/>
+
+            <!-- Camadas Sedimentares -->
+            <rect x="0" y="258" width="1000" height="44" fill="url(#rock1)"/>
+            <rect x="0" y="302" width="1000" height="48" fill="url(#rock2)"/>
+            <rect x="0" y="350" width="1000" height="50" fill="url(#rock3)"/>
+            <!-- Linhas estratigráficas -->
+            <path d="M0 302 Q300 296 600 304 T1000 300" stroke="#7a5f42" stroke-width="2" fill="none" opacity="0.5"/>
+            <path d="M0 350 Q280 356 620 347 T1000 352" stroke="#473524" stroke-width="2" fill="none" opacity="0.5"/>
+
+            <!-- Fóssil: Esqueleto simplificado de dinossauro na camada média -->
+            <g transform="translate(220, 310)" fill="#f3ede0" stroke="#e2d7c2" stroke-width="1.5">
+              <!-- Costelas / Coluna -->
+              <path d="M10 18 Q55 0 110 14 Q145 22 175 10" fill="none" stroke="#f3ede0" stroke-width="5" stroke-linecap="round"/>
+              <line x1="50" y1="10" x2="46" y2="28" stroke="#f3ede0" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="65" y1="8" x2="63" y2="28" stroke="#f3ede0" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="80" y1="9" x2="80" y2="28" stroke="#f3ede0" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="95" y1="11" x2="97" y2="26" stroke="#f3ede0" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Crânio fóssil -->
+              <ellipse cx="184" cy="12" rx="14" ry="9"/>
+              <circle cx="187" cy="10" r="3" fill="#836645" stroke="none"/>
+            </g>
+
+            <!-- Fóssil: Amonita na camada inferior -->
+            <g transform="translate(650, 372)" fill="none" stroke="#f3ede0" stroke-width="3">
+              <path d="M0 0 C6 -6 14 -6 16 2 C18 12 8 18 -2 16 C-14 14 -20 0 -14 -12 C-6 -24 14 -26 24 -12"/>
+            </g>
+            <!-- Concha / Trilobita na camada superior -->
+            <g transform="translate(490, 280)" fill="#f3ede0" opacity="0.88">
+              <ellipse cx="0" cy="0" rx="14" ry="8"/>
+              <line x1="-6" y1="-6" x2="-6" y2="6" stroke="#b5976c" stroke-width="1.5"/>
+              <line x1="0" y1="-8" x2="0" y2="8" stroke="#b5976c" stroke-width="1.5"/>
+              <line x1="6" y1="-6" x2="6" y2="6" stroke="#b5976c" stroke-width="1.5"/>
+            </g>
+
+            <!-- Samambaias (esquerda) -->
+            <g class="anim-sway" transform="translate(175, 245)">
+              <path d="M0 0 Q-18 -38 -52 -58" stroke="#2d6a4f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <path d="M-12 -18 Q-28 -26 -30 -36 Q-18 -30 -12 -18 Z" fill="#40916c"/>
+              <path d="M-24 -32 Q-42 -36 -44 -48 Q-30 -44 -24 -32 Z" fill="#52b788"/>
+              <path d="M0 0 Q16 -42 46 -62" stroke="#2d6a4f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <path d="M12 -18 Q28 -26 30 -38 Q18 -32 12 -18 Z" fill="#40916c"/>
+              <path d="M24 -36 Q42 -40 44 -52 Q30 -48 24 -36 Z" fill="#52b788"/>
+            </g>
+
+            <!-- Cicadófita (direita) -->
+            <g class="anim-sway" transform="translate(745, 245)">
+              <rect x="-12" y="-42" width="24" height="44" rx="8" fill="#8b5e3c"/>
+              <path d="M0 -38 Q-35 -68 -62 -56" stroke="#2d6a4f" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M0 -38 Q-24 -86 -4 -102" stroke="#40916c" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M0 -38 Q30 -82 58 -68" stroke="#2d6a4f" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M0 -38 Q36 -54 66 -38" stroke="#52b788" stroke-width="5" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Dinossauro Simpático (Saurópode / Diplodoco fofo) -->
+            <g transform="translate(465, 162)">
+              <!-- Cauda -->
+              <path d="M-40 42 Q-105 46 -138 68 Q-102 68 -36 58 Z" fill="#52b788"/>
+              <!-- Pernas -->
+              <rect x="-32" y="48" width="22" height="36" rx="10" fill="#2d6a4f"/>
+              <rect x="26" y="48" width="22" height="36" rx="10" fill="#2d6a4f"/>
+              <!-- Corpo -->
+              <ellipse cx="8" cy="36" rx="56" ry="34" fill="#40916c"/>
+              <ellipse cx="10" cy="44" rx="40" ry="18" fill="#95d5b2" opacity="0.65"/>
+              <!-- Manchas suaves -->
+              <circle cx="-12" cy="24" r="6" fill="#2d6a4f" opacity="0.5"/>
+              <circle cx="14" cy="18" r="8" fill="#2d6a4f" opacity="0.5"/>
+              <circle cx="32" cy="28" r="5" fill="#2d6a4f" opacity="0.5"/>
+              <!-- Pescoço e cabeça -->
+              <path d="M44 26 Q72 -24 98 -60 Q114 -68 122 -52 Q118 -42 96 -40 Q74 -2 62 40 Z" fill="#40916c"/>
+              <ellipse cx="114" cy="-54" rx="22" ry="15" fill="#40916c"/>
+              <!-- Olho e sorriso fofo -->
+              <circle cx="122" cy="-57" r="4.5" fill="#ffffff"/>
+              <circle cx="123" cy="-57" r="2.2" fill="#1f2937"/>
+              <path d="M120 -47 Q127 -44 132 -48" stroke="#1b4332" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <!-- Ramo na boca -->
+              <path d="M132 -48 L146 -54" stroke="#2d6a4f" stroke-width="2"/>
+              <ellipse cx="148" cy="-55" rx="5" ry="3" fill="#74c69d"/>
+            </g>
+
+            <!-- Hotspots Clicáveis -->
+            <g class="hotspot" onclick="showHotspot('dino')" role="button" tabindex="0" aria-label="Curiosidade sobre o Dinossauro">
+              <circle class="hs-ring" cx="585" cy="112" r="17" fill="#d97706" opacity="0.45"/>
+              <circle cx="585" cy="112" r="9" fill="#d97706" stroke="#fff" stroke-width="2.5"/>
+            </g>
+            <g class="hotspot" onclick="showHotspot('samambaia')" role="button" tabindex="0" aria-label="Curiosidade sobre as Samambaias">
+              <circle class="hs-ring" cx="175" cy="212" r="17" fill="#2d6a4f" opacity="0.45"/>
+              <circle cx="175" cy="212" r="9" fill="#2d6a4f" stroke="#fff" stroke-width="2.5"/>
+            </g>
+            <g class="hotspot" onclick="showHotspot('cicadofita')" role="button" tabindex="0" aria-label="Curiosidade sobre a Cicadófita">
+              <circle class="hs-ring" cx="745" cy="192" r="17" fill="#40916c" opacity="0.45"/>
+              <circle cx="745" cy="192" r="9" fill="#40916c" stroke="#fff" stroke-width="2.5"/>
+            </g>
+            <g class="hotspot" onclick="showHotspot('fossil')" role="button" tabindex="0" aria-label="Curiosidade sobre o Fóssil">
+              <circle class="hs-ring" cx="340" cy="322" r="17" fill="#1e5f74" opacity="0.45"/>
+              <circle cx="340" cy="322" r="9" fill="#1e5f74" stroke="#fff" stroke-width="2.5"/>
+            </g>
+            <g class="hotspot" onclick="showHotspot('camadas')" role="button" tabindex="0" aria-label="Curiosidade sobre as Camadas Rochosas">
+              <circle class="hs-ring" cx="650" cy="370" r="17" fill="#4f46e5" opacity="0.45"/>
+              <circle cx="650" cy="370" r="9" fill="#4f46e5" stroke="#fff" stroke-width="2.5"/>
+            </g>
+          </svg>
+
+          <!-- Popup de Hotspot -->
+          <div id="hotspot-popup" class="hotspot-popup" role="dialog" aria-live="polite">
+            <h4>
+              <span id="hs-title">Título</span>
+              <button class="hs-close" onclick="closeHotspot()" aria-label="Fechar">×</button>
+            </h4>
+            <p id="hs-body"></p>
+          </div>
+        </div>
+
+        <div class="hero-body">
+          <div>
+            <h2 class="hero-title">EcoEras — Eras Geológicas</h2>
+            <p class="hero-desc">
+              Entenda, ligue e memorize todas as conexões entre <strong>Botânica</strong>, <strong>Zoologia</strong>, <strong>Clima</strong> e <strong>Eventos Físicos</strong> ao longo de 4,5 bilhões de anos. Um guia visual passo a passo acompanhado por três jogos educativos para você dominar a matéria!
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="switchTab('guia')">🚀 Começar Jornada</button>
+              <button class="btn btn-outline" onclick="switchTab('unido')">🔗 Ir para Desafio Unido</button>
+            </div>
+          </div>
+
+          <div class="progress-mini-card">
+            <h3>Seu Progresso</h3>
+            <div class="progress-row">
+              <span>Ecossistemas Dominados</span>
+              <span id="home-eco-count">0 / 16</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="home-eco-bar" style="width: 0%"></div>
+            </div>
+            <div class="progress-row">
+              <span>XP Acumulado</span>
+              <span id="home-xp-text">0 XP</span>
+            </div>
+            <div class="seals-mini" id="home-seals"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Atalhos dos 3 Jogos -->
+      <div class="shortcuts-grid">
+        <button class="shortcut-card bot" onclick="switchTab('botanica')">
+          <span class="sc-icon">🌱</span>
+          <h3>Jogo: Botânica</h3>
+          <p>Linha do tempo da flora, Detetive da Flora e Pares Botânicos — da invasão terrestre às angiospermas e pradarias.</p>
+        </button>
+        <button class="shortcut-card zoo" onclick="switchTab('zoologia')">
+          <span class="sc-icon">🦕</span>
+          <h3>Jogo: Zoologia</h3>
+          <p>Missão Evolução Animal, Linha do Tempo da Fauna e Classificação rápida de fósseis nas 4 grandes eras.</p>
+        </button>
+        <button class="shortcut-card uni" onclick="switchTab('unido')">
+          <span class="sc-icon">🔗</span>
+          <h3>Desafio Unido</h3>
+          <p>Construtor de Ecossistema (3 em 1), Ponte de Causa e Efeito e Simulado Geral completo com feedback.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= ABA 2: GUIA DIDÁTICO ================= -->
+    <section id="tab-guia" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">📖 Guia Didático</h2>
+          <p class="section-subtitle">Explore a coluna geológica, os cards de causa e efeito e a tabela oficial completa.</p>
+        </div>
+      </div>
+
+      <div class="note-banner">
+        <span>ℹ️</span>
+        <div><strong>Nota oficial da tabela:</strong> O número após o nome da divisão do tempo geológico indica a idade (em milhões de anos atrás — Ma) na qual ela se iniciou. Este guia segue fielmente a tabela de estudo fornecida (incluindo a nomenclatura clássica <em>Terciário</em> e as idades exatas).</div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab geo active" data-guia="resumo" onclick="switchGuiaView('resumo')">🧱 Coluna &amp; Mnemônicos</button>
+        <button class="sub-tab geo" data-guia="Pré-cambriano" onclick="switchGuiaView('Pré-cambriano')">Pré-cambriano</button>
+        <button class="sub-tab geo" data-guia="Paleozoico" onclick="switchGuiaView('Paleozoico')">Paleozoico</button>
+        <button class="sub-tab geo" data-guia="Mesozoico" onclick="switchGuiaView('Mesozoico')">Mesozoico</button>
+        <button class="sub-tab geo" data-guia="Cenozoico" onclick="switchGuiaView('Cenozoico')">Cenozoico</button>
+        <button class="sub-tab geo" data-guia="tabela" onclick="switchGuiaView('tabela')">📊 Tabela Oficial Completa</button>
+      </div>
+
+      <div id="guia-content"></div>
+    </section>
+
+    <!-- ================= ABA 3: JOGO DE BOTÂNICA ================= -->
+    <section id="tab-botanica" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" style="color: var(--bot-dark);">🌱 Jogo de Botânica</h2>
+          <p class="section-subtitle">Domine a evolução das plantas ao longo das eras geológicas em 3 modos interativos.</p>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab bot active" data-bot="timeline" onclick="switchBotMode('timeline')">🌿 Linha do Tempo da Flora</button>
+        <button class="sub-tab bot" data-bot="quiz" onclick="switchBotMode('quiz')">🔍 Detetive da Flora</button>
+        <button class="sub-tab bot" data-bot="match" onclick="switchBotMode('match')">🧩 Pares Botânicos</button>
+      </div>
+
+      <div class="game-shell" id="botanica-shell"></div>
+    </section>
+
+    <!-- ================= ABA 4: JOGO DE ZOOLOGIA ================= -->
+    <section id="tab-zoologia" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" style="color: var(--zoo-dark);">🦕 Jogo de Zoologia</h2>
+          <p class="section-subtitle">Dos organismos multicelulares aos humanos — treine com quizzes, ordem cronológica e velocidade.</p>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab zoo active" data-zoo="quiz" onclick="switchZooMode('quiz')">🐾 Missão Evolução Animal</button>
+        <button class="sub-tab zoo" data-zoo="timeline" onclick="switchZooMode('timeline')">🦴 Linha do Tempo da Fauna</button>
+        <button class="sub-tab zoo" data-zoo="classify" onclick="switchZooMode('classify')">⚡ Classifique o Fóssil na Era</button>
+      </div>
+
+      <div class="game-shell" id="zoologia-shell"></div>
+    </section>
+
+    <!-- ================= ABA 5: DESAFIO UNIDO ================= -->
+    <section id="tab-unido" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" style="color: var(--uni-dark);">🔗 Desafio Unido</h2>
+          <p class="section-subtitle">Junte Botânica + Zoologia + Clima &amp; Eventos Físicos para fixar todas as ligações!</p>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab uni active" data-uni="builder" onclick="switchUniMode('builder')">🏗️ Construtor de Ecossistema (3 em 1)</button>
+        <button class="sub-tab uni" data-uni="cause" onclick="switchUniMode('cause')">🔄 Ponte de Causa e Efeito</button>
+        <button class="sub-tab uni" data-uni="simulado" onclick="switchUniMode('simulado')">🎓 Simulado Geral (15 questões)</button>
+      </div>
+
+      <div class="game-shell" id="unido-shell"></div>
+    </section>
+
+    <!-- ================= ABA 6: CRÉDITOS ================= -->
+    <section id="tab-creditos" class="tab-panel">
+      <div class="credits-wrap">
+        <!-- Fundo vetorial sutil -->
+        <svg class="credits-bg-svg" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" stroke="#2d6a4f" stroke-width="3">
+            <path d="M90 110 C105 95 125 95 130 115 C135 140 110 155 85 150 C55 145 45 110 60 85"/>
+            <path d="M680 90 Q640 140 610 180 M645 130 L620 120 M660 112 L688 118"/>
+            <path d="M120 400 Q160 360 190 320 M150 370 L180 375"/>
+            <path d="M650 380 C665 365 685 365 690 385 C695 410 670 425 645 420"/>
+          </g>
+        </svg>
+
+        <div class="credits-content">
+          <div class="author-card">
+            <div style="font-size: 2.2rem;">🌿🦕</div>
+            <p style="font-size: 0.78rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em;">Idealização &amp; Desenvolvimento</p>
+            <h2>Miguel Grijó</h2>
+            <p style="color: var(--text-muted); font-size: 0.92rem;">Projeto educativo criado para tornar o estudo das Eras Geológicas visual, conectado e memorável.</p>
+            <a class="ig-link" href="https://www.instagram.com/miiguel.grijo/" target="_blank" rel="noopener noreferrer">
+              📸 @miiguel.grijo
+            </a>
+          </div>
+
+          <div class="card" style="margin-bottom: 18px;">
+            <h3 style="font-family: var(--font-serif); color: var(--geo-dark); margin-bottom: 8px;">📚 Referência Didática</h3>
+            <p style="font-size: 0.9rem; color: var(--text-main); margin-bottom: 8px;">
+              Todo o conteúdo deste site — divisões do tempo geológico, idades em milhões de anos atrás, formas de vida, climas e principais eventos físicos — foi fielmente organizado a partir da tabela <strong>“Eras Geológicas”</strong> fornecida para estudo.
+            </p>
+            <p style="font-size: 0.86rem; color: var(--text-muted); font-style: italic;">
+              “O número após o nome da divisão do tempo geológico indica a idade (em milhões de anos atrás) na qual ela se iniciou.”
+            </p>
+          </div>
+
+          <div class="card">
+            <h3 style="font-family: var(--font-serif); color: var(--uni-dark); margin-bottom: 12px;">🏅 Seu Progresso nesta Sessão</h3>
+            <div id="credits-progress-area"></div>
+            <div style="margin-top: 16px;">
+              <button class="btn btn-danger btn-sm" onclick="resetProgress()">🗑️ Zerar progresso salvo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       DADOS CIENTÍFICOS FIÉIS À TABELA "ERAS GEOLÓGICAS"
+       ===================================================================== */
+    const ERAS_DATA = [
+      {
+        id: 'precambriano',
+        era: 'Pré-cambriano',
+        eraAge: '4.500 Ma',
+        periodo: '—',
+        epoca: '—',
+        displayName: 'Pré-cambriano',
+        age: '4.500 Ma',
+        icon: 'microbe',
+        vida: 'Origem da vida (pelo menos há 3,5 bilhões de anos). Origem dos eucariotos (pelo menos há 1,5 bilhão de anos). Animais multicelulares em torno de 700 milhões de anos. Os primeiros fungos.',
+        botanica: 'Sem plantas terrestres ainda — vida concentrada nos oceanos (microorganismos, eucariotos e primeiros fungos; sem plantas vasculares/terrestres).',
+        zoologia: 'Origem da vida (3,5 bi), eucariotos (1,5 bi), animais multicelulares (~700 mi) e primeiros fungos.',
+        clima: 'Extensivo bombardeamento de meteoritos e instabilidade geológica nas primeiras fases. Formação da crosta terrestre e início dos movimentos continentais.',
+        link: 'Enquanto a Terra esfriava e formava a crosta após o bombardeamento de meteoritos, os oceanos permitiram surgir a vida microscópica, os eucariotos, os primeiros fungos e, lá no final, os animais multicelulares!'
+      },
+      {
+        id: 'cambriano',
+        era: 'Paleozoico',
+        eraAge: '570 Ma',
+        periodo: 'Cambriano (570)',
+        epoca: '—',
+        displayName: 'Cambriano',
+        age: '570 Ma',
+        icon: 'shell',
+        vida: 'Evolução dos esqueletos externos dos animais. Evolução explosiva dos filos. Evolução dos cordados.',
+        botanica: 'Vida ainda aquática (sem invasão terrestre confirmada neste período).',
+        zoologia: 'Evolução dos esqueletos externos (exoesqueletos), evolução explosiva dos filos e evolução dos cordados.',
+        clima: 'Ameno. Extensos mares invadindo os continentes existentes.',
+        link: 'Mares rasos e clima ameno invadindo os continentes criaram o berço perfeito para a "explosão" de filos animais, o surgimento dos exoesqueletos e dos primeiros cordados.'
+      },
+      {
+        id: 'ordoviciano',
+        era: 'Paleozoico',
+        eraAge: '570 Ma',
+        periodo: 'Ordoviciano (510)',
+        epoca: '—',
+        displayName: 'Ordoviciano',
+        age: '510 Ma',
+        icon: 'shell',
+        vida: 'O período começa com o primeiro importante evento de extinção. Os crustáceos fósseis mais antigos. Diversificação de moluscos. Possível invasão inicial do ambiente terrestre por plantas.',
+        botanica: 'Possível invasão inicial do ambiente terrestre por plantas.',
+        zoologia: 'Início marcado pelo 1º importante evento de extinção; crustáceos fósseis mais antigos; diversificação de moluscos.',
+        clima: 'Ameno. Mares rasos, continentes em geral com topografia plana; os mares cobrem boa parte do atual território dos Estados Unidos. Glaciação da África no final do período.',
+        link: 'Após a 1ª extinção importante, os mares rasos encheram-se de moluscos e crustáceos antigos, enquanto as plantas podem ter ensaiado a primeira ida para a terra firme — tudo antes da glaciação da África.'
+      },
+      {
+        id: 'siluriano',
+        era: 'Paleozoico',
+        eraAge: '570 Ma',
+        periodo: 'Siluriano (439)',
+        epoca: '—',
+        displayName: 'Siluriano',
+        age: '439 Ma',
+        icon: 'fish',
+        vida: 'O período começa com importante evento de extinção. As primeiras plantas fósseis. Os primeiros peixes cartilaginosos.',
+        botanica: 'As primeiras plantas fósseis.',
+        zoologia: 'Início marcado por importante evento de extinção; primeiros peixes cartilaginosos.',
+        clima: 'Ameno. Topografia continental, em geral, plana.',
+        link: 'Continentes planos e clima ameno favoreceram a consolidação das primeiras plantas fósseis em terra, enquanto nos oceanos surgiam os primeiros peixes cartilaginosos.'
+      },
+      {
+        id: 'devoniano',
+        era: 'Paleozoico',
+        eraAge: '570 Ma',
+        periodo: 'Devoniano (408)',
+        epoca: '—',
+        displayName: 'Devoniano',
+        age: '408 Ma',
+        icon: 'fish',
+        vida: 'Era dos peixes. Diversificação das plantas terrestres. Primeira aparição de insetos; extinção das plantas vasculares primitivas.',
+        botanica: 'Diversificação das plantas terrestres; extinção das plantas vasculares primitivas.',
+        zoologia: 'Era dos peixes; primeira aparição de insetos.',
+        clima: 'Mares sobre a maior parte das terras, com montanhas localmente.',
+        link: 'Com as plantas terrestres se diversificando, surgiu alimento e abrigo em terra firme para a primeira aparição dos insetos — ao mesmo tempo em que os mares viviam a Era dos Peixes.'
+      },
+      {
+        id: 'carbonifero',
+        era: 'Paleozoico',
+        eraAge: '570 Ma',
+        periodo: 'Carbonífero (362) — Mississipiano (362) e Pensilvaniano (322)',
+        epoca: '—',
+        displayName: 'Carbonífero',
+        age: '362 Ma',
+        icon: 'fern',
+        vida: 'Os anfíbios aparecem no ambiente terrestre; as florestas aparecem e tornam-se dominantes. Origem dos répteis. Era dos anfíbios.',
+        botanica: 'As florestas aparecem e tornam-se dominantes.',
+        zoologia: 'Os anfíbios aparecem no ambiente terrestre (Era dos anfíbios); origem dos répteis.',
+        clima: 'Quente, com pequena variação sazonal nos trópicos; nível das terras baixo, áreas alagadas, com a formação de depósitos de carvão.',
+        link: 'Clima quente, baixo e alagado fez as florestas dominarem (e virarem depósitos de carvão!) — o ambiente úmido perfeito para a Era dos Anfíbios e para a origem dos primeiros répteis.'
+      },
+      {
+        id: 'permiano',
+        era: 'Paleozoico',
+        eraAge: '570 Ma',
+        periodo: 'Permiano (290)',
+        epoca: '—',
+        displayName: 'Permiano',
+        age: '290 Ma',
+        icon: 'conifer',
+        vida: 'Origem das coníferas, cicadófitas e ginkgos; desaparecem os tipos de florestas anteriores. Os répteis diversificam-se. A maior extinção em massa ocorre no final do período.',
+        botanica: 'Origem das coníferas, cicadófitas e ginkgos; desaparecem os tipos de florestas anteriores.',
+        zoologia: 'Os répteis diversificam-se; a maior extinção em massa ocorre no final do período.',
+        clima: 'No início do período, glaciação extensiva no Hemisfério Sul; soerguimento dos Apalaches. Aridez marcante em algumas áreas.',
+        link: 'A aridez e as mudanças climáticas substituíram as florestas úmidas do Carbonífero por plantas mais resistentes (coníferas, cicadófitas e ginkgos) e impulsionaram os répteis — até a maior extinção em massa!'
+      },
+      {
+        id: 'triassico',
+        era: 'Mesozoico',
+        eraAge: '245 Ma',
+        periodo: 'Triássico (245)',
+        epoca: '—',
+        displayName: 'Triássico',
+        age: '245 Ma',
+        icon: 'dino',
+        vida: 'Florestas de gimnospermas e samambaias. Os primeiros dinossauros e os primeiros mamíferos.',
+        botanica: 'Florestas de gimnospermas e samambaias.',
+        zoologia: 'Os primeiros dinossauros e os primeiros mamíferos.',
+        clima: 'Continentes montanhosos, unidos num supercontinente. Extensas áreas áridas.',
+        link: 'Com os continentes unidos num supercontinente e extensas áreas áridas, florestas de gimnospermas e samambaias sustentaram os primeiros dinossauros e os primeiros mamíferos.'
+      },
+      {
+        id: 'jurassico',
+        era: 'Mesozoico',
+        eraAge: '245 Ma',
+        periodo: 'Jurássico (208)',
+        epoca: '—',
+        displayName: 'Jurássico',
+        age: '208 Ma',
+        icon: 'dino',
+        vida: 'Gimnospermas, em especial as cicadófitas. As aves aparecem.',
+        botanica: 'Gimnospermas, em especial as cicadófitas.',
+        zoologia: 'As aves aparecem (além da continuidade dos grandes répteis/dinossauros).',
+        clima: 'Ameno. Os níveis dos continentes são baixos, com grandes áreas cobertas pelos mares.',
+        link: 'Clima ameno e continentes baixos fizeram as cicadófitas (gimnospermas) se destacarem na paisagem, enquanto as primeiras aves alçavam voo.'
+      },
+      {
+        id: 'cretaceo',
+        era: 'Mesozoico',
+        eraAge: '245 Ma',
+        periodo: 'Cretáceo (145)',
+        epoca: '—',
+        displayName: 'Cretáceo',
+        age: '145 Ma',
+        icon: 'flower',
+        vida: 'Angiospermas e muitos grupos de insetos aparecem, diversificam-se e tornam-se dominantes. A era dos répteis. Extinção dos dinossauros no final do período.',
+        botanica: 'Angiospermas aparecem, diversificam-se e tornam-se dominantes.',
+        zoologia: 'Muitos grupos de insetos aparecem, diversificam-se e tornam-se dominantes. A era dos répteis. Extinção dos dinossauros no final do período.',
+        clima: 'Clima uniforme em todo o período. Níveis dos mares elevados. A África e a América do Sul se separam.',
+        link: 'Conexão clássica: o surgimento e domínio das flores (angiospermas) andou de mãos dadas com a diversificação de muitos grupos de insetos! Tudo isso em clima uniforme, até a extinção dos dinossauros.'
+      },
+      {
+        id: 'paleoceno',
+        era: 'Cenozoico',
+        eraAge: '65 Ma',
+        periodo: 'Terciário (65)',
+        epoca: 'Paleoceno (65)',
+        displayName: 'Paleoceno',
+        age: '65 Ma',
+        icon: 'mammal',
+        vida: 'Primeiros mamíferos insetívoros e primatas.',
+        botanica: 'Reorganização vegetal pós-extinção com angiospermas/florestas em clima mais frio a ameno (transição após o Cretáceo).',
+        zoologia: 'Primeiros mamíferos insetívoros e primatas.',
+        clima: 'Ameno a frio. Desaparecem, em grande parte, os mares continentais extensos e rasos.',
+        link: 'Sem os dinossauros e com o recuo dos mares rasos, os mamíferos insetívoros e os primeiros primatas começaram a ocupar os novos ambientes.'
+      },
+      {
+        id: 'eoceno',
+        era: 'Cenozoico',
+        eraAge: '65 Ma',
+        periodo: 'Terciário (65)',
+        epoca: 'Eoceno (56,5)',
+        displayName: 'Eoceno',
+        age: '56,5 Ma',
+        icon: 'grass',
+        vida: 'Disseminação extensiva de mamíferos e aves; formação inicial de pradarias.',
+        botanica: 'Formação inicial de pradarias.',
+        zoologia: 'Disseminação extensiva de mamíferos e aves.',
+        clima: 'Ameno a muito quente. A Austrália separa-se da Antártica; a Índia colide com a Ásia.',
+        link: 'Em clima ameno a muito quente, enquanto a Índia colidia com a Ásia e a Austrália se separava da Antártica, mamíferos e aves se espalharam e as primeiras pradarias começaram a se formar.'
+      },
+      {
+        id: 'oligoceno',
+        era: 'Cenozoico',
+        eraAge: '65 Ma',
+        periodo: 'Terciário (65)',
+        epoca: 'Oligoceno (35,4)',
+        displayName: 'Oligoceno',
+        age: '35,4 Ma',
+        icon: 'mammal',
+        vida: 'Mamíferos folífagos, primatas simiescos; surgimento de muitos gêneros atuais de plantas.',
+        botanica: 'Surgimento de muitos gêneros atuais de plantas.',
+        zoologia: 'Mamíferos folífagos (comedores de folhas) e primatas simiescos.',
+        clima: 'Elevação dos Alpes e do Himalaia. A América do Sul separa-se da Antártica. Vulcões nas Montanhas Rochosas.',
+        link: 'A grande elevação de montanhas (Alpes, Himalaia) acompanhou o surgimento de muitos gêneros atuais de plantas, alimentando mamíferos folífagos e primatas simiescos.'
+      },
+      {
+        id: 'mioceno',
+        era: 'Cenozoico',
+        eraAge: '65 Ma',
+        periodo: 'Terciário (65)',
+        epoca: 'Mioceno (23,2)',
+        displayName: 'Mioceno',
+        age: '23,2 Ma',
+        icon: 'grass',
+        vida: 'Expansão das pradarias, à medida que as florestas recuam. Animais graminívoros, macacos.',
+        botanica: 'Expansão das pradarias, à medida que as florestas recuam.',
+        zoologia: 'Animais graminívoros (comedores de gramíneas), macacos.',
+        clima: 'Moderado. Glaciações extensivas começam novamente no Hemisfério Sul.',
+        link: 'Com o clima moderado e glaciações no Sul, as florestas recuaram e as pradarias se expandiram — abrindo espaço para animais graminívoros (comedores de capim) e macacos.'
+      },
+      {
+        id: 'plioceno',
+        era: 'Cenozoico',
+        eraAge: '65 Ma',
+        periodo: 'Terciário (65)',
+        epoca: 'Plioceno (5,2)',
+        displayName: 'Plioceno',
+        age: '5,2 Ma',
+        icon: 'human',
+        vida: 'Aridez, com formação de desertos. Primeira aparição dos homens-macacos.',
+        botanica: 'Aridez, com formação de desertos (expansão de áreas secas).',
+        zoologia: 'Primeira aparição dos homens-macacos.',
+        clima: 'Frio. Muitos soerguimentos e formação de montanhas; a glaciação começa no Hemisfério Norte. O soerguimento do Panamá une a América do Norte à América do Sul.',
+        link: 'No Plioceno frio e árido (com desertos e o Istmo do Panamá unindo as Américas), ocorre a primeira aparição dos homens-macacos.'
+      },
+      {
+        id: 'quaternario',
+        era: 'Cenozoico',
+        eraAge: '65 Ma',
+        periodo: 'Quaternário (1,6)',
+        epoca: 'Pleistoceno (1,6) e Recente (0,01)',
+        displayName: 'Quaternário',
+        age: '1,6 Ma',
+        icon: 'human',
+        vida: 'A era dos seres humanos. Extinção de muitos mamíferos e aves de grande porte.',
+        botanica: 'Flora moderna adaptada às flutuações glaciais e interglaciais.',
+        zoologia: 'A era dos seres humanos. Extinção de muitos mamíferos e aves de grande porte.',
+        clima: 'Flutuação entre frio e ameno. Mais de duas dúzias de avanços e recuos glaciais. Soerguimento de muitas cadeias de montanhas.',
+        link: 'Entre mais de duas dúzias de avanços e recuos glaciais, extinguiram-se muitos mamíferos e aves de grande porte — e consolidou-se a Era dos Seres Humanos.'
+      }
+    ];
+
+    const HOTSPOTS = {
+      dino: {
+        title: '🦕 Dinossauros (Mesozoico)',
+        body: 'Os primeiros dinossauros surgiram no Triássico (245 Ma), as aves apareceram no Jurássico (208 Ma) e o Cretáceo (145 Ma) ficou marcado como a Era dos Répteis, encerrando com a extinção dos dinossauros.'
+      },
+      samambaia: {
+        title: '🌿 Samambaias',
+        body: 'No Triássico (245 Ma), as florestas eram formadas por gimnospermas e samambaias. Mas lembre-se: as grandes florestas dominantes já haviam começado no Carbonífero (362 Ma)!'
+      },
+      cicadofita: {
+        title: '🌴 Cicadófitas (Gimnospermas)',
+        body: 'Dica de ouro: as cicadófitas, coníferas e ginkgos TÊM ORIGEM no Permiano (290 Ma), e depois são o grande destaque botânico do Jurássico (208 Ma)!'
+      },
+      fossil: {
+        title: '🦴 Fósseis nas Rochas',
+        body: 'Quanto mais funda a camada rochosa, mais antigo costuma ser o fóssil! É assim que estudamos desde os crustáceos e moluscos do Ordoviciano até os grandes mamíferos do Quaternário.'
+      },
+      camadas: {
+        title: '🐚 Amonitas & Camadas',
+        body: 'Cada camada guarda pistas do clima e da vida de uma época. As 4 grandes eras são: Pré-cambriano (4.500 Ma), Paleozoico (570 Ma), Mesozoico (245 Ma) e Cenozoico (65 Ma).'
+      }
+    };
+
+    /* ================= PERGUNTAS DE BOTÂNICA ================= */
+    const BOT_TIMELINE_ITEMS = [
+      { id: 'ord', order: 1, text: 'Possível invasão inicial do ambiente terrestre por plantas', period: 'Ordoviciano (510 Ma)', exp: 'No Ordoviciano, há a possível invasão inicial da terra firme pelas plantas.' },
+      { id: 'sil', order: 2, text: 'As primeiras plantas fósseis', period: 'Siluriano (439 Ma)', exp: 'No Siluriano, encontramos as primeiras plantas fósseis em continentes planos e clima ameno.' },
+      { id: 'dev', order: 3, text: 'Diversificação das plantas terrestres e extinção das vasculares primitivas', period: 'Devoniano (408 Ma)', exp: 'No Devoniano, as plantas terrestres se diversificam (e surgem os primeiros insetos!).' },
+      { id: 'car', order: 4, text: 'Florestas aparecem e tornam-se dominantes', period: 'Carbonífero (362 Ma)', exp: 'Em clima quente e alagado, as florestas dominam e formam depósitos de carvão.' },
+      { id: 'per', order: 5, text: 'Origem das coníferas, cicadófitas e ginkgos', period: 'Permiano (290 Ma)', exp: 'Desaparecem as florestas anteriores e surgem coníferas, cicadófitas e ginkgos.' },
+      { id: 'jur', order: 6, text: 'Gimnospermas, em especial as cicadófitas, em destaque', period: 'Jurássico (208 Ma)', exp: 'No Jurássico ameno, as cicadófitas se destacam na paisagem dos dinossauros.' },
+      { id: 'cre', order: 7, text: 'Angiospermas aparecem, diversificam-se e dominam', period: 'Cretáceo (145 Ma)', exp: 'As plantas com flores (angiospermas) dominam junto com muitos grupos de insetos.' },
+      { id: 'eoc', order: 8, text: 'Formação inicial de pradarias', period: 'Eoceno (56,5 Ma)', exp: 'No Eoceno, começa a formação inicial de pradarias.' },
+      { id: 'oli', order: 9, text: 'Surgimento de muitos gêneros atuais de plantas', period: 'Oligoceno (35,4 Ma)', exp: 'No Oligoceno, surgem muitos gêneros atuais de plantas.' },
+      { id: 'mio', order: 10, text: 'Expansão das pradarias e recuo das florestas', period: 'Mioceno (23,2 Ma)', exp: 'No Mioceno, as pradarias se expandem e sustentam animais graminívoros.' },
+      { id: 'pli', order: 11, text: 'Aridez, com formação de desertos', period: 'Plioceno (5,2 Ma)', exp: 'No Plioceno frio e árido, áreas secas e desertos se formam.' }
+    ];
+
+    const BOT_QUIZ = [
+      { q: 'Em qual período ocorre a "possível invasão inicial do ambiente terrestre por plantas"?', opts: ['Cambriano (570)', 'Ordoviciano (510)', 'Siluriano (439)', 'Devoniano (408)'], ans: 1, exp: 'No Ordoviciano (510 Ma) ocorre a possível invasão inicial terrestre; já as primeiras plantas fósseis são do Siluriano (439 Ma).' },
+      { q: 'Em qual período são registradas "as primeiras plantas fósseis"?', opts: ['Ordoviciano (510)', 'Siluriano (439)', 'Devoniano (408)', 'Carbonífero (362)'], ans: 1, exp: 'No Siluriano (439 Ma), com topografia continental plana e clima ameno, surgem as primeiras plantas fósseis.' },
+      { q: 'Quando ocorre a "diversificação das plantas terrestres" e a "extinção das plantas vasculares primitivas"?', opts: ['Siluriano (439)', 'Devoniano (408)', 'Permiano (290)', 'Triássico (245)'], ans: 1, exp: 'No Devoniano (408 Ma) — que também é a Era dos Peixes e marca a primeira aparição dos insetos.' },
+      { q: 'Em qual período as florestas aparecem e tornam-se dominantes, gerando depósitos de carvão?', opts: ['Carbonífero (362)', 'Permiano (290)', 'Jurássico (208)', 'Cretáceo (145)'], ans: 0, exp: 'No Carbonífero (362 Ma), terras baixas, quentes e alagadas favoreceram florestas dominantes que formaram depósitos de carvão.' },
+      { q: 'A origem das coníferas, cicadófitas e ginkgos ocorre em qual período?', opts: ['Carbonífero (362)', 'Permiano (290)', 'Triássico (245)', 'Jurássico (208)'], ans: 1, exp: 'Cuidado com a pegadinha! Elas têm ORIGEM no Permiano (290 Ma), quando desaparecem os tipos de florestas anteriores.' },
+      { q: 'Qual é o destaque botânico do Triássico (245 Ma)?', opts: ['Angiospermas dominantes', 'Florestas de gimnospermas e samambaias', 'Expansão das pradarias', 'Primeiras plantas fósseis'], ans: 1, exp: 'No Triássico (245 Ma), florestas de gimnospermas e samambaias acompanharam os primeiros dinossauros e mamíferos.' },
+      { q: 'No Jurássico (208 Ma), qual grupo de plantas recebe destaque especial na tabela?', opts: ['Angiospermas', 'Gimnospermas, em especial as cicadófitas', 'Pradarias', 'Plantas vasculares primitivas'], ans: 1, exp: 'No Jurássico (208 Ma), o destaque são as gimnospermas, especialmente as cicadófitas.' },
+      { q: 'Em qual período as angiospermas aparecem, diversificam-se e tornam-se dominantes?', opts: ['Triássico (245)', 'Jurássico (208)', 'Cretáceo (145)', 'Paleoceno (65)'], ans: 2, exp: 'No Cretáceo (145 Ma), as angiospermas se diversificam e dominam junto com muitos grupos de insetos!' },
+      { q: 'Qual é a diferença entre Eoceno e Mioceno quanto às pradarias?', opts: ['No Eoceno elas desaparecem e no Mioceno surgem', 'No Eoceno há formação inicial; no Mioceno há expansão (florestas recuam)', 'No Eoceno viram carvão; no Mioceno viram desertos', 'Não há diferença na tabela'], ans: 1, exp: 'Eoceno (56,5 Ma) = formação inicial de pradarias. Mioceno (23,2 Ma) = expansão das pradarias à medida que as florestas recuam.' },
+      { q: 'Em qual época do Terciário ocorre o "surgimento de muitos gêneros atuais de plantas"?', opts: ['Paleoceno (65)', 'Eoceno (56,5)', 'Oligoceno (35,4)', 'Plioceno (5,2)'], ans: 2, exp: 'No Oligoceno (35,4 Ma), junto com mamíferos folífagos e primatas simiescos.' },
+      { q: 'Qual época é marcada por "aridez, com formação de desertos"?', opts: ['Eoceno (56,5)', 'Oligoceno (35,4)', 'Mioceno (23,2)', 'Plioceno (5,2)'], ans: 3, exp: 'No Plioceno (5,2 Ma), clima frio com aridez, formação de desertos e primeira aparição dos homens-macacos.' },
+      { q: 'No Pré-cambriano (4.500 Ma) e no Cambriano (570 Ma), o que podemos afirmar sobre as plantas terrestres?', opts: ['Já formavam florestas', 'Eram dominadas por angiospermas', 'Ainda não havia plantas terrestres estabelecidas', 'Eram apenas pradarias'], ans: 2, exp: 'A vida ainda estava concentrada nos oceanos (no Pré-cambriano surgiram os primeiros fungos).' }
+    ];
+
+    const BOT_MATCH_PAIRS = [
+      { id: 'm1', left: 'Primeiras plantas fósseis', right: 'Siluriano (439 Ma)' },
+      { id: 'm2', left: 'Florestas dominantes (carvão)', right: 'Carbonífero (362 Ma)' },
+      { id: 'm3', left: 'Origem de coníferas, cicadófitas e ginkgos', right: 'Permiano (290 Ma)' },
+      { id: 'm4', left: 'Florestas de gimnospermas e samambaias', right: 'Triássico (245 Ma)' },
+      { id: 'm5', left: 'Angiospermas tornam-se dominantes', right: 'Cretáceo (145 Ma)' },
+      { id: 'm6', left: 'Formação inicial de pradarias', right: 'Eoceno (56,5 Ma)' },
+      { id: 'm7', left: 'Surgimento de gêneros atuais de plantas', right: 'Oligoceno (35,4 Ma)' },
+      { id: 'm8', left: 'Expansão das pradarias / recuo florestal', right: 'Mioceno (23,2 Ma)' }
+    ];
+
+    /* ================= PERGUNTAS DE ZOOLOGIA ================= */
+    const ZOO_QUIZ = [
+      { q: 'No Pré-cambriano (4.500 Ma), há pelo menos quantos anos surgiu a vida?', opts: ['700 milhões', '1,5 bilhão', '3,5 bilhões', '4,5 bilhões'], ans: 2, hint: 'Os eucariotos são há ~1,5 bilhão e os multicelulares ~700 milhões.', exp: 'Origem da vida: pelo menos 3,5 bilhões de anos. Eucariotos: 1,5 bilhão. Animais multicelulares: ~700 milhões.' },
+      { q: 'Qual é o grande destaque do Cambriano (570 Ma)?', opts: ['Era dos peixes', 'Exoesqueletos, explosão dos filos e cordados', 'Primeiros dinossauros', 'Primeiros anfíbios'], ans: 1, hint: 'Marca o início do Paleozoico!', exp: 'No Cambriano (570 Ma) ocorreu a evolução dos esqueletos externos, explosiva dos filos e dos cordados.' },
+      { q: 'No Ordoviciano (510 Ma), quais animais marinhos são destacados na tabela?', opts: ['Peixes cartilaginosos', 'Crustáceos fósseis mais antigos e diversificação de moluscos', 'Primeiros mamíferos', 'Aves'], ans: 1, hint: 'Também marca o 1º importante evento de extinção.', exp: 'Ordoviciano (510 Ma): 1º importante evento de extinção, crustáceos fósseis mais antigos e diversificação de moluscos.' },
+      { q: 'Em qual período surgem os primeiros peixes cartilaginosos?', opts: ['Cambriano (570)', 'Ordoviciano (510)', 'Siluriano (439)', 'Devoniano (408)'], ans: 2, hint: 'Logo antes da "Era dos Peixes".', exp: 'Os primeiros peixes cartilaginosos surgem no Siluriano (439 Ma).' },
+      { q: 'Qual período é conhecido como "Era dos peixes" e marca a primeira aparição de insetos?', opts: ['Siluriano (439)', 'Devoniano (408)', 'Carbonífero (362)', 'Permiano (290)'], ans: 1, hint: 'É também quando as plantas terrestres se diversificam.', exp: 'Devoniano (408 Ma): Era dos peixes e primeira aparição de insetos.' },
+      { q: 'No Carbonífero (362 Ma), além da "Era dos anfíbios", qual outro grupo se origina?', opts: ['Aves', 'Répteis', 'Mamíferos', 'Primatas'], ans: 1, hint: 'Eles se diversificariam muito no período seguinte.', exp: 'No Carbonífero (362 Ma), os anfíbios vão para a terra e ocorre a origem dos répteis.' },
+      { q: 'Em qual período ocorre a diversificação dos répteis e a MAIOR extinção em massa?', opts: ['Devoniano (408)', 'Carbonífero (362)', 'Permiano (290)', 'Cretáceo (145)'], ans: 2, hint: 'Encerra a Era Paleozoica.', exp: 'No final do Permiano (290 Ma) ocorre a maior extinção em massa da história da Terra.' },
+      { q: 'Quais dois grandes grupos aparecem pela primeira vez no Triássico (245 Ma)?', opts: ['Aves e insetos', 'Primeiros dinossauros e primeiros mamíferos', 'Répteis e anfíbios', 'Primatas e aves'], ans: 1, hint: 'É o primeiro período do Mesozoico.', exp: 'Triássico (245 Ma): primeiros dinossauros e primeiros mamíferos.' },
+      { q: 'Em qual período as aves aparecem?', opts: ['Triássico (245)', 'Jurássico (208)', 'Cretáceo (145)', 'Eoceno (56,5)'], ans: 1, hint: 'É o período do meio do Mesozoico.', exp: 'No Jurássico (208 Ma), as aves aparecem em meio a gimnospermas e cicadófitas.' },
+      { q: 'Qual período é chamado de "A era dos répteis" e termina com a extinção dos dinossauros?', opts: ['Triássico (245)', 'Jurássico (208)', 'Cretáceo (145)', 'Paleoceno (65)'], ans: 2, hint: 'É também quando muitos grupos de insetos se diversificam.', exp: 'Cretáceo (145 Ma): era dos répteis, explosão de insetos e extinção dos dinossauros no final.' },
+      { q: 'No Paleoceno (65 Ma), quais animais aparecem primeiro?', opts: ['Mamíferos folífagos e simiescos', 'Primeiros mamíferos insetívoros e primatas', 'Animais graminívoros', 'Homens-macacos'], ans: 1, hint: 'É a primeira época do Terciário.', exp: 'Paleoceno (65 Ma): primeiros mamíferos insetívoros e primatas.' },
+      { q: 'Em qual época ocorre a "disseminação extensiva de mamíferos e aves"?', opts: ['Paleoceno (65)', 'Eoceno (56,5)', 'Oligoceno (35,4)', 'Mioceno (23,2)'], ans: 1, hint: 'A mesma época da formação inicial das pradarias.', exp: 'Eoceno (56,5 Ma): disseminação extensiva de mamíferos e aves.' },
+      { q: 'Mamíferos folífagos e primatas simiescos caracterizam qual época?', opts: ['Paleoceno (65)', 'Eoceno (56,5)', 'Oligoceno (35,4)', 'Mioceno (23,2)'], ans: 2, hint: 'Época do surgimento de muitos gêneros atuais de plantas.', exp: 'Oligoceno (35,4 Ma): mamíferos folífagos e primatas simiescos.' },
+      { q: 'Animais graminívoros e macacos são típicos de qual época?', opts: ['Oligoceno (35,4)', 'Mioceno (23,2)', 'Plioceno (5,2)', 'Pleistoceno (1,6)'], ans: 1, hint: 'Quando as pradarias se expandem e as florestas recuam.', exp: 'Mioceno (23,2 Ma): animais graminívoros e macacos.' },
+      { q: 'Em qual época ocorre a "primeira aparição dos homens-macacos"?', opts: ['Mioceno (23,2)', 'Plioceno (5,2)', 'Pleistoceno (1,6)', 'Recente (0,01)'], ans: 1, hint: 'Quando o Panamá une as Américas.', exp: 'Plioceno (5,2 Ma): primeira aparição dos homens-macacos.' },
+      { q: 'No Quaternário (Pleistoceno e Recente), o que ocorre com a fauna?', opts: ['Era dos répteis', 'Era dos humanos e extinção de muitos mamíferos e aves de grande porte', 'Explosão dos filos', 'Origem dos cordados'], ans: 1, hint: 'Inclui os últimos 1,6 milhão de anos.', exp: 'Quaternário (1,6 Ma): a era dos seres humanos e extinção de muitos mamíferos e aves de grande porte.' }
+    ];
+
+    const ZOO_TIMELINE_ITEMS = [
+      { id: 'z1', order: 1, text: 'Animais multicelulares (~700 Ma)', period: 'Pré-cambriano', exp: 'Antes mesmo do Cambriano já havia multicelulares.' },
+      { id: 'z2', order: 2, text: 'Exoesqueletos, explosão dos filos e cordados', period: 'Cambriano (570 Ma)', exp: 'Início do Paleozoico.' },
+      { id: 'z3', order: 3, text: 'Primeiros peixes cartilaginosos', period: 'Siluriano (439 Ma)', exp: 'Logo antes do Devoniano.' },
+      { id: 'z4', order: 4, text: 'Era dos peixes e 1ª aparição de insetos', period: 'Devoniano (408 Ma)', exp: 'Diversificação marinha e primeiros insetos em terra.' },
+      { id: 'z5', order: 5, text: 'Anfíbios em terra e origem dos répteis', period: 'Carbonífero (362 Ma)', exp: 'Era dos anfíbios.' },
+      { id: 'z6', order: 6, text: '1ºs dinossauros e 1ºs mamíferos', period: 'Triássico (245 Ma)', exp: 'Início do Mesozoico.' },
+      { id: 'z7', order: 7, text: 'Aves aparecem', period: 'Jurássico (208 Ma)', exp: 'Meio do Mesozoico.' },
+      { id: 'z8', order: 8, text: 'Extinção dos dinossauros', period: 'Fim do Cretáceo (145 Ma)', exp: 'Encerra o Mesozoico.' },
+      { id: 'z9', order: 9, text: 'Primeiros mamíferos insetívoros e primatas', period: 'Paleoceno (65 Ma)', exp: 'Início do Cenozoico.' },
+      { id: 'z10', order: 10, text: 'Homens-macacos', period: 'Plioceno (5,2 Ma)', exp: 'Final do Terciário.' },
+      { id: 'z11', order: 11, text: 'Era dos seres humanos', period: 'Quaternário (1,6 Ma)', exp: 'Pleistoceno e Recente.' }
+    ];
+
+    const CLASSIFY_CARDS = [
+      { text: 'Origem da vida (3,5 bilhões de anos)', era: 'Pré-cambriano', detail: 'Pré-cambriano (4.500 Ma)' },
+      { text: 'Primeiros fungos e eucariotos', era: 'Pré-cambriano', detail: 'Pré-cambriano (4.500 Ma)' },
+      { text: 'Evolução explosiva dos filos e cordados', era: 'Paleozoico', detail: 'Cambriano (570 Ma)' },
+      { text: 'Crustáceos fósseis mais antigos', era: 'Paleozoico', detail: 'Ordoviciano (510 Ma)' },
+      { text: 'Primeiros peixes cartilaginosos', era: 'Paleozoico', detail: 'Siluriano (439 Ma)' },
+      { text: 'Era dos peixes e 1ºs insetos', era: 'Paleozoico', detail: 'Devoniano (408 Ma)' },
+      { text: 'Era dos anfíbios e origem dos répteis', era: 'Paleozoico', detail: 'Carbonífero (362 Ma)' },
+      { text: 'Maior extinção em massa da história', era: 'Paleozoico', detail: 'Final do Permiano (290 Ma)' },
+      { text: 'Primeiros dinossauros e 1ºs mamíferos', era: 'Mesozoico', detail: 'Triássico (245 Ma)' },
+      { text: 'Aves aparecem e cicadófitas se destacam', era: 'Mesozoico', detail: 'Jurássico (208 Ma)' },
+      { text: 'Angiospermas dominantes e extinção dos dinossauros', era: 'Mesozoico', detail: 'Cretáceo (145 Ma)' },
+      { text: 'Primeiros mamíferos insetívoros e primatas', era: 'Cenozoico', detail: 'Paleoceno (65 Ma)' },
+      { text: 'Disseminação de mamíferos/aves e início das pradarias', era: 'Cenozoico', detail: 'Eoceno (56,5 Ma)' },
+      { text: 'Mamíferos folífagos e primatas simiescos', era: 'Cenozoico', detail: 'Oligoceno (35,4 Ma)' },
+      { text: 'Animais graminívoros e macacos', era: 'Cenozoico', detail: 'Mioceno (23,2 Ma)' },
+      { text: 'Primeira aparição dos homens-macacos', era: 'Cenozoico', detail: 'Plioceno (5,2 Ma)' },
+      { text: 'A era dos seres humanos', era: 'Cenozoico', detail: 'Quaternário (1,6 Ma)' }
+    ];
+
+    /* ================= DESAFIO UNIDO: CAUSA E EFEITO & SIMULADO ================= */
+    const CAUSE_EFFECT_QUIZ = [
+      { q: 'As pradarias se expandem e as florestas recuam (Mioceno). Qual mudança na fauna acompanha diretamente isso?', opts: ['Explosão de insetos polinizadores', 'Animais graminívoros e macacos', 'Era dos anfíbios', 'Aves aparecem'], ans: 1, exp: 'Mais gramíneas (pradarias) = mais animais graminívoros!' },
+      { q: 'As angiospermas (plantas com flores) aparecem e se diversificam (Cretáceo). Quem se diversifica junto?', opts: ['Primeiros anfíbios', 'Muitos grupos de insetos', 'Crustáceos antigos', 'Primeiros cordados'], ans: 1, exp: 'A coevolução entre angiospermas e insetos marcou o Cretáceo (145 Ma).' },
+      { q: 'Terras baixas, quentes e alagadas com formação de depósitos de carvão (Carbonífero). Qual dupla domina?', opts: ['Florestas dominantes + Era dos anfíbios', 'Desertos + homens-macacos', 'Cicadófitas + aves', 'Gêneros atuais + primatas simiescos'], ans: 0, exp: 'O ambiente úmido e quente do Carbonífero uniu florestas dominantes e anfíbios.' },
+      { q: 'O soerguimento do Panamá une as Américas em um clima frio e árido (Plioceno). O que surge nessa época?', opts: ['Primeiros mamíferos', 'Homens-macacos', 'Era dos seres humanos', 'Primeiras plantas fósseis'], ans: 1, exp: 'Plioceno (5,2 Ma): frio, aridez/desertos, Panamá une Américas e primeira aparição dos homens-macacos.' },
+      { q: 'A Índia colide com a Ásia e a Austrália se separa da Antártica em clima ameno a muito quente (Eoceno). O que muda na vida?', opts: ['Disseminação de mamíferos/aves e formação inicial de pradarias', 'Extinção dos dinossauros', 'Origem dos répteis', 'Maior extinção em massa'], ans: 0, exp: 'Eoceno (56,5 Ma) conecta essas mudanças tectônicas ao início das pradarias e expansão de mamíferos e aves.' },
+      { q: 'No Permiano há aridez marcante e glaciação no Sul. O que substitui as florestas anteriores?', opts: ['Angiospermas', 'Coníferas, cicadófitas e ginkgos', 'Pradarias', 'Apenas fungos'], ans: 1, exp: 'Permiano (290 Ma): desaparecem florestas anteriores e surgem coníferas, cicadófitas e ginkgos.' },
+      { q: 'A América do Sul separa-se da Antártica enquanto Alpes e Himalaia se elevam (Oligoceno). Qual combinação ocorre?', opts: ['Gêneros atuais de plantas + mamíferos folífagos e primatas simiescos', 'Dinossauros + samambaias', 'Peixes cartilaginosos + plantas fósseis', 'Exoesqueletos + mares rasos'], ans: 0, exp: 'Oligoceno (35,4 Ma): montanhas + gêneros atuais de plantas + folífagos e primatas simiescos.' },
+      { q: 'Mais de duas dúzias de avanços e recuos glaciais entre frio e ameno (Quaternário). Qual impacto na fauna?', opts: ['Origem dos primeiros répteis', 'Era dos humanos e extinção de muitos grandes mamíferos e aves', 'Explosão dos filos', 'Início da vida marinha'], ans: 1, exp: 'Quaternário (1,6 Ma): flutuações glaciais, humanos e extinção da megafauna.' }
+    ];
+
+    const SIMULADO_GERAL = [
+      { q: 'Qual é a idade de início do Pré-cambriano e do Paleozoico, respectivamente?', opts: ['4.500 Ma e 570 Ma', '3.500 Ma e 245 Ma', '4.500 Ma e 245 Ma', '570 Ma e 65 Ma'], ans: 0, ref: 'Pré-cambriano' },
+      { q: 'Quais são as duas subdivisões do Carbonífero (362 Ma)?', opts: ['Pleistoceno e Recente', 'Mississipiano (362) e Pensilvaniano (322)', 'Paleoceno e Eoceno', 'Triássico e Jurássico'], ans: 1, ref: 'Paleozoico' },
+      { q: 'Em qual período ocorre o soerguimento dos Apalaches?', opts: ['Devoniano', 'Carbonífero', 'Permiano', 'Triássico'], ans: 2, ref: 'Paleozoico' },
+      { q: 'Em qual período a África e a América do Sul se separam?', opts: ['Triássico (245)', 'Jurássico (208)', 'Cretáceo (145)', 'Eoceno (56,5)'], ans: 2, ref: 'Mesozoico' },
+      { q: 'Qual época do Terciário iniciou-se há 35,4 Ma?', opts: ['Paleoceno', 'Eoceno', 'Oligoceno', 'Mioceno'], ans: 2, ref: 'Cenozoico' },
+      { q: 'Qual época do Quaternário iniciou-se há 0,01 Ma?', opts: ['Plioceno', 'Pleistoceno', 'Recente', 'Mioceno'], ans: 2, ref: 'Cenozoico' },
+      { q: 'Em qual período os continentes estão unidos num supercontinente e há extensas áreas áridas?', opts: ['Triássico (245)', 'Jurássico (208)', 'Cretáceo (145)', 'Siluriano (439)'], ans: 0, ref: 'Mesozoico' },
+      { q: 'Quando ocorre a "glaciação da África no final do período"?', opts: ['Cambriano (570)', 'Ordoviciano (510)', 'Siluriano (439)', 'Permiano (290)'], ans: 1, ref: 'Paleozoico' },
+      { q: 'A elevação dos Alpes e do Himalaia e vulcões nas Montanhas Rochosas ocorrem no:', opts: ['Paleoceno', 'Eoceno', 'Oligoceno', 'Plioceno'], ans: 2, ref: 'Cenozoico' },
+      { q: 'Qual evento físico define o Paleoceno (65 Ma)?', opts: ['Desaparecem, em grande parte, os mares continentais extensos e rasos', 'União das Américas pelo Panamá', 'Níveis dos mares elevados', 'Bombardeamento de meteoritos'], ans: 0, ref: 'Cenozoico' },
+      { q: 'Quando a glaciação começa novamente no Hemisfério Sul?', opts: ['Mioceno (23,2)', 'Plioceno (5,2)', 'Permiano (290)', 'Ordoviciano (510)'], ans: 0, ref: 'Cenozoico' },
+      { q: 'Quando a glaciação começa no Hemisfério Norte?', opts: ['Eoceno (56,5)', 'Oligoceno (35,4)', 'Mioceno (23,2)', 'Plioceno (5,2)'], ans: 3, ref: 'Cenozoico' },
+      { q: 'Qual idade (em Ma) marca o início do Mesozoico e do Cenozoico?', opts: ['290 Ma e 65 Ma', '245 Ma e 65 Ma', '208 Ma e 56,5 Ma', '245 Ma e 1,6 Ma'], ans: 1, ref: 'Mesozoico' },
+      { q: 'Em qual período surgem os primeiros peixes cartilaginosos e as primeiras plantas fósseis?', opts: ['Ordoviciano (510)', 'Siluriano (439)', 'Devoniano (408)', 'Cambriano (570)'], ans: 1, ref: 'Paleozoico' },
+      { q: 'Qual época tem "A era dos seres humanos"?', opts: ['Plioceno (5,2)', 'Quaternário — Pleistoceno (1,6) e Recente (0,01)', 'Mioceno (23,2)', 'Oligoceno (35,4)'], ans: 1, ref: 'Cenozoico' }
+    ];
+
+    /* ================= ESTADO & LOCALSTORAGE ================= */
+    const STORAGE_KEY = 'ecoeras_progress_v1';
+    let state = {
+      xp: 0,
+      streak: 0,
+      soundOn: true,
+      guiaVisited: false,
+      botMastered: false,
+      zooMastered: false,
+      ecoMastered: [] // array de ids das 16 divisões
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign(state, parsed);
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateHeaderUI();
+    }
+
+    function addXP(amount, msg) {
+      state.xp += amount;
+      saveProgress();
+      if (msg) showToast(`${msg} (+${amount} XP)`);
+    }
+
+    function updateHeaderUI() {
+      document.getElementById('xp-badge').textContent = `⭐ ${state.xp} XP`;
+      const soundBtn = document.getElementById('sound-toggle');
+      soundBtn.textContent = state.soundOn ? '🔊 Som' : '🔇 Mudo';
+      soundBtn.classList.toggle('muted', !state.soundOn);
+
+      // Home
+      const ecoCount = state.ecoMastered.length;
+      document.getElementById('home-eco-count').textContent = `${ecoCount} / 16`;
+      document.getElementById('home-eco-bar').style.width = `${Math.round((ecoCount / 16) * 100)}%`;
+      document.getElementById('home-xp-text').textContent = `${state.xp} XP`;
+
+      const seals = [
+        { label: '📖 Explorador do Guia', ok: state.guiaVisited },
+        { label: '🌿 Mestre Botânico', ok: state.botMastered },
+        { label: '🦕 Mestre Zoologista', ok: state.zooMastered },
+        { label: '🔗 Guardião dos Ecossistemas', ok: ecoCount >= 16 }
+      ];
+      const sealsEl = document.getElementById('home-seals');
+      if (sealsEl) {
+        sealsEl.innerHTML = seals.map(s => `<span class="seal-chip ${s.ok ? 'unlocked' : ''}">${s.label}</span>`).join('');
+      }
+      const credEl = document.getElementById('credits-progress-area');
+      if (credEl) {
+        credEl.innerHTML = `
+          <p style="font-size:0.9rem; margin-bottom:10px;"><strong>XP Total:</strong> ${state.xp} XP &nbsp;|&nbsp; <strong>Ecossistemas Dominados:</strong> ${ecoCount} / 16</p>
+          <div class="seals-mini">${seals.map(s => `<span class="seal-chip ${s.ok ? 'unlocked' : ''}">${s.label}</span>`).join('')}</div>
+        `;
+      }
+    }
+
+    function resetProgress() {
+      state = { xp: 0, streak: 0, soundOn: state.soundOn, guiaVisited: false, botMastered: false, zooMastered: false, ecoMastered: [] };
+      saveProgress();
+      showToast('Progresso zerado com sucesso.');
+      if (document.getElementById('tab-unido').classList.contains('active')) renderEcoBuilder();
+    }
+
+    /* ================= ÁUDIO SUAVE (Web Audio API) ================= */
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'ok') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.29);
+        } else if (type === 'err') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(175, now + 0.18);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'win') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.46);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      saveProgress();
+    }
+
+    /* ================= UTILITÁRIOS ================= */
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function getMiniSVG(name) {
+      const svgs = {
+        microbe: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="#a78bfa"/><circle cx="10" cy="10" r="2" fill="#fff"/></svg>',
+        shell: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 17C5 10 19 10 19 17Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/></svg>',
+        fish: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><ellipse cx="11" cy="12" rx="6" ry="4" fill="#0ea5e9"/><polygon points="17,12 22,8 22,16" fill="#0284c7"/></svg>',
+        fern: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 20V5M12 15L7 11M12 12L17 8M12 10L8 6" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round"/></svg>',
+        conifer: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><polygon points="12,3 5,15 19,15" fill="#2d6a4f"/><rect x="10.5" y="15" width="3" height="6" fill="#7c5a44"/></svg>',
+        dino: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><ellipse cx="11" cy="14" rx="6" ry="4" fill="#d97706"/><path d="M15 12Q17 6 20 6" stroke="#d97706" stroke-width="3" stroke-linecap="round"/></svg>',
+        flower: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3" fill="#f472b6"/><circle cx="8" cy="12" r="3" fill="#f472b6"/><circle cx="16" cy="12" r="3" fill="#f472b6"/><circle cx="12" cy="12" r="3" fill="#facc15"/></svg>',
+        grass: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M8 20L6 8M12 20V6M16 20L18 9" stroke="#65a30d" stroke-width="2" stroke-linecap="round"/></svg>',
+        mammal: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="6" fill="#b45309"/><circle cx="8" cy="8" r="2.2" fill="#b45309"/><circle cx="16" cy="8" r="2.2" fill="#b45309"/></svg>',
+        human: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="3.5" fill="#4f46e5"/><path d="M7 20C7 15 17 15 17 20" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/></svg>'
+      };
+      return svgs[name] || svgs.fern;
+    }
+
+    /* ================= NAVEGAÇÃO PRINCIPAL ================= */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById(`tab-${tabId}`);
+      const btn = document.querySelector(`.nav-tab[data-tab="${tabId}"]`);
+      if (panel) panel.classList.add('active');
+      if (btn) btn.classList.add('active');
+
+      if (tabId === 'guia') {
+        if (!state.guiaVisited) {
+          state.guiaVisited = true;
+          addXP(15, 'Selo Explorador do Guia desbloqueado!');
+        }
+        renderGuia();
+      } else if (tabId === 'botanica') {
+        renderBotanica();
+      } else if (tabId === 'zoologia') {
+        renderZoologia();
+      } else if (tabId === 'unido') {
+        renderUnido();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ================= ABA 1: HOTSPOTS ================= */
+    function showHotspot(key) {
+      const data = HOTSPOTS[key];
+      if (!data) return;
+      document.getElementById('hs-title').textContent = data.title;
+      document.getElementById('hs-body').textContent = data.body;
+      document.getElementById('hotspot-popup').classList.add('show');
+      playTone('ok');
+    }
+    function closeHotspot() {
+      document.getElementById('hotspot-popup').classList.remove('show');
+    }
+
+    /* ================= ABA 2: GUIA DIDÁTICO ================= */
+    let currentGuiaView = 'resumo';
+    function switchGuiaView(view) {
+      currentGuiaView = view;
+      document.querySelectorAll('[data-guia]').forEach(b => b.classList.toggle('active', b.dataset.guia === view));
+      renderGuia();
+    }
+
+    function renderGuia() {
+      const box = document.getElementById('guia-content');
+      if (currentGuiaView === 'resumo') {
+        box.innerHTML = `
+          <div class="strata-layout">
+            <div>
+              <p style="font-size:0.82rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">👇 Clique em uma Era na coluna:</p>
+              <div class="strata-column">
+                <div class="strata-layer strata-ceno" onclick="switchGuiaView('Cenozoico')">
+                  <strong>Cenozoico (65 Ma)</strong>
+                  <span>Terciário e Quaternário • Mamíferos &amp; Humanos</span>
+                </div>
+                <div class="strata-layer strata-meso" onclick="switchGuiaView('Mesozoico')">
+                  <strong>Mesozoico (245 Ma)</strong>
+                  <span>Triássico, Jurássico e Cretáceo • Dinossauros &amp; Flores</span>
+                </div>
+                <div class="strata-layer strata-paleo" onclick="switchGuiaView('Paleozoico')">
+                  <strong>Paleozoico (570 Ma)</strong>
+                  <span>Cambriano ao Permiano • Peixes, Anfíbios &amp; Florestas</span>
+                </div>
+                <div class="strata-layer strata-pre" onclick="switchGuiaView('Pré-cambriano')">
+                  <strong>Pré-cambriano (4.500 Ma)</strong>
+                  <span>Origem da vida, eucariotos, fungos &amp; multicelulares</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:12px;">🧠 Mnemônicos para Memorizar a Ordem</h3>
+              <div class="mnemonic-grid">
+                <div class="mnemonic-card">
+                  <span class="mn-tag" style="background:var(--geo-light); color:var(--geo-dark);">Paleozoico (570 Ma)</span>
+                  <h4>Cam - Or - Si - De - Car - Per</h4>
+                  <p><strong>Cam</strong>briano, <strong>Or</strong>doviciano, <strong>Si</strong>luriano, <strong>De</strong>voniano, <strong>Car</strong>bonífero, <strong>Per</strong>miano.</p>
+                </div>
+                <div class="mnemonic-card">
+                  <span class="mn-tag" style="background:var(--zoo-light); color:var(--zoo-dark);">Mesozoico (245 Ma)</span>
+                  <h4>Tri - Ju - Cre</h4>
+                  <p><strong>Tri</strong>ássico (1ºs dinos), <strong>Ju</strong>rássico (aves e cicadófitas), <strong>Cre</strong>táceo (angiospermas e extinção).</p>
+                </div>
+                <div class="mnemonic-card">
+                  <span class="mn-tag" style="background:var(--bot-light); color:var(--bot-dark);">Cenozoico (65 Ma)</span>
+                  <h4>Pa - Eo - Oli - Mio - Pli | Plei - Re</h4>
+                  <p><strong>Pa</strong>leoceno, <strong>Eo</strong>ceno, <strong>Oli</strong>goceno, <strong>Mio</strong>ceno, <strong>Pli</strong>oceno + <strong>Plei</strong>stoceno e <strong>Re</strong>cente.</p>
+                </div>
+              </div>
+
+              <div class="card" style="background: var(--uni-light); border-color: var(--uni-border);">
+                <h4 style="color:var(--uni-dark); margin-bottom:8px;">🔗 Mapa Rápido: Clima → Planta → Animal</h4>
+                <ul style="padding-left:18px; font-size:0.88rem; display:grid; gap:6px;">
+                  <li><strong>Carbonífero:</strong> Quente/alagado → Florestas (carvão) → Era dos anfíbios.</li>
+                  <li><strong>Permiano:</strong> Árido/glaciação no Sul → Coníferas, cicadófitas e ginkgos → Répteis se diversificam (maior extinção no fim).</li>
+                  <li><strong>Cretáceo:</strong> Clima uniforme → Angiospermas dominam → Muitos grupos de insetos se diversificam.</li>
+                  <li><strong>Mioceno:</strong> Moderado/glaciação no Sul → Pradarias se expandem → Animais graminívoros e macacos.</li>
+                  <li><strong>Plioceno:</strong> Frio/árido + Panamá → Desertos → Homens-macacos.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentGuiaView === 'tabela') {
+        box.innerHTML = `
+          <input type="text" id="table-search" class="search-bar" placeholder="🔍 Pesquisar (ex.: carvão, angiospermas, Panamá, glaciação)..." oninput="filterOfficialTable(this.value)">
+          <div class="table-wrap">
+            <table class="official-table" id="official-table">
+              <thead>
+                <tr>
+                  <th>Era*</th>
+                  <th>Período*</th>
+                  <th>Época*</th>
+                  <th>Formas de vida</th>
+                  <th>Climas e principais eventos físicos</th>
+                </tr>
+              </thead>
+              <tbody id="official-tbody"></tbody>
+            </table>
+          </div>
+        `;
+        filterOfficialTable('');
+      } else {
+        const items = ERAS_DATA.filter(d => d.era === currentGuiaView);
+        box.innerHTML = `<div class="period-cards-grid">` + items.map(d => `
+          <article class="period-card">
+            <div class="period-card-head">
+              <div class="period-head-left">
+                <div class="period-icon-box">${getMiniSVG(d.icon)}</div>
+                <div>
+                  <h3>${d.displayName}</h3>
+                  <div class="period-meta">Era: ${d.era} (${d.eraAge}) ${d.periodo !== '—' ? '• ' + d.periodo : ''} ${d.epoca !== '—' ? '• Época: ' + d.epoca : ''}</div>
+                </div>
+              </div>
+              <span class="age-badge">Início: ${d.age}</span>
+            </div>
+            <div class="trio-grid">
+              <div class="trio-box trio-bot"><h4>🌿 Botânica</h4><p>${d.botanica}</p></div>
+              <div class="trio-box trio-zoo"><h4>🐾 Zoologia / Vida</h4><p>${d.zoologia}</p></div>
+              <div class="trio-box trio-geo"><h4>🌍 Clima &amp; Eventos Físicos</h4><p>${d.clima}</p></div>
+            </div>
+            <div class="link-box"><strong>🔗 A Ligação que Ajuda a Memorizar:</strong> ${d.link}</div>
+          </article>
+        `).join('') + `</div>`;
+      }
+    }
+
+    function filterOfficialTable(query) {
+      const q = (query || '').toLowerCase().trim();
+      const rows = ERAS_DATA.filter(d => {
+        if (!q) return true;
+        return [d.era, d.periodo, d.epoca, d.vida, d.clima, d.displayName].join(' ').toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById('official-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = rows.map(d => `
+        <tr>
+          <td><strong>${d.era}</strong><br><span style="color:var(--text-muted); font-size:0.78rem;">(${d.eraAge})</span></td>
+          <td>${d.periodo}</td>
+          <td>${d.epoca}</td>
+          <td>${d.vida}</td>
+          <td>${d.clima}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" style="text-align:center; padding:20px;">Nenhum resultado encontrado para "${query}".</td></tr>`;
+    }
+
+    /* ================= ABA 3: JOGO DE BOTÂNICA ================= */
+    let botMode = 'timeline';
+    let botTL = { pool: [], chosen: [] };
+    let botQuizState = { list: [], idx: 0, score: 0, wrong: [], answered: false };
+    let botMatchState = { leftSel: null, matched: [], tries: 0, rightItems: [] };
+
+    function switchBotMode(mode) {
+      botMode = mode;
+      document.querySelectorAll('[data-bot]').forEach(b => b.classList.toggle('active', b.dataset.bot === mode));
+      renderBotanica();
+    }
+
+    function renderBotanica() {
+      if (botMode === 'timeline') renderBotTimeline(true);
+      else if (botMode === 'quiz') renderBotQuiz(true);
+      else renderBotMatch(true);
+    }
+
+    function renderBotTimeline(reset) {
+      if (reset || botTL.pool.length === 0) {
+        botTL.pool = shuffle(BOT_TIMELINE_ITEMS);
+        botTL.chosen = [];
+      }
+      const shell = document.getElementById('botanica-shell');
+      const allDone = botTL.chosen.length === BOT_TIMELINE_ITEMS.length;
+      shell.innerHTML = `
+        <div class="game-topbar">
+          <div>
+            <h3 style="color:var(--bot-dark);">🌿 Linha do Tempo da Flora</h3>
+            <p style="font-size:0.84rem; color:var(--text-muted);">Clique nos marcos botânicos do <strong>mais antigo</strong> para o <strong>mais recente</strong>.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="undoBotTL()">↩ Desfazer</button>
+            <button class="btn btn-outline btn-sm" onclick="renderBotTimeline(true)">🔄 Embaralhar</button>
+          </div>
+        </div>
+        <div class="timeline-slots">
+          ${botTL.chosen.length === 0 ? '<span style="color:var(--text-muted); font-size:0.85rem;">Sua linha do tempo aparecerá aqui...</span>' :
+            botTL.chosen.map((item, i) => `<span class="slot-chip">${i + 1}. ${item.text}</span>`).join('')}
+        </div>
+        <div class="pool-grid">
+          ${botTL.pool.map(item => {
+            const used = botTL.chosen.some(c => c.id === item.id);
+            return `<button class="pool-card" ${used ? 'disabled' : ''} onclick="pickBotTL('${item.id}')">${item.text}</button>`;
+          }).join('')}
+        </div>
+        ${allDone ? `<button class="btn btn-primary" onclick="checkBotTL()">✅ Conferir Ordem</button>` : ''}
+        <div id="bot-tl-fb" class="feedback-box"></div>
+      `;
+    }
+
+    function pickBotTL(id) {
+      const item = botTL.pool.find(x => x.id === id);
+      if (item && !botTL.chosen.some(c => c.id === id)) {
+        botTL.chosen.push(item);
+        playTone('ok');
+        renderBotTimeline(false);
+      }
+    }
+    function undoBotTL() {
+      botTL.chosen.pop();
+      renderBotTimeline(false);
+    }
+    function checkBotTL() {
+      let correct = 0;
+      botTL.chosen.forEach((item, i) => { if (item.order === i + 1) correct++; });
+      const fb = document.getElementById('bot-tl-fb');
+      if (correct === BOT_TIMELINE_ITEMS.length) {
+        fb.className = 'feedback-box show ok';
+        fb.innerHTML = `<strong>🎉 Perfeito! Você acertou todos os ${correct} marcos em ordem!</strong>`;
+        state.botMastered = true;
+        playTone('win');
+        addXP(40, 'Linha do Tempo da Flora concluída!');
+      } else {
+        fb.className = 'feedback-box show err';
+        fb.innerHTML = `<strong>Quase lá!</strong> Você acertou <strong>${correct} de ${BOT_TIMELINE_ITEMS.length}</strong> posições. Dica: Ordoviciano → Siluriano → Devoniano → Carbonífero → Permiano → Jurássico → Cretáceo → Eoceno → Oligoceno → Mioceno → Plioceno.`;
+        playTone('err');
+      }
+    }
+
+    function renderBotQuiz(reset) {
+      if (reset) {
+        botQuizState = { list: shuffle(BOT_QUIZ), idx: 0, score: 0, wrong: [], answered: false };
+      }
+      const shell = document.getElementById('botanica-shell');
+      if (botQuizState.idx >= botQuizState.list.length) {
+        if (botQuizState.score >= Math.ceil(botQuizState.list.length * 0.7)) {
+          state.botMastered = true;
+          saveProgress();
+        }
+        shell.innerHTML = `
+          <div style="text-align:center; padding:20px;">
+            <div style="font-size:2.4rem;">🌿</div>
+            <h3 style="font-family:var(--font-serif); font-size:1.4rem; margin:8px 0;">Quiz Concluído!</h3>
+            <p style="margin-bottom:16px;">Você acertou <strong>${botQuizState.score} de ${botQuizState.list.length}</strong> perguntas.</p>
+            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="renderBotQuiz(true)">🔄 Jogar Novamente</button>
+              ${botQuizState.wrong.length ? `<button class="btn btn-outline" onclick="retryBotWrong()">🎯 Refazer só as que errei (${botQuizState.wrong.length})</button>` : ''}
+            </div>
+          </div>
+        `;
+        return;
+      }
+      const q = botQuizState.list[botQuizState.idx];
+      shell.innerHTML = `
+        <div class="game-topbar">
+          <h3 style="color:var(--bot-dark);">🔍 Detetive da Flora</h3>
+          <span class="game-progress-text">Pergunta ${botQuizState.idx + 1} / ${botQuizState.list.length} • Acertos: ${botQuizState.score}</span>
+        </div>
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options">
+          ${q.opts.map((opt, i) => `<button class="opt-btn" onclick="answerBotQuiz(${i})">${opt}</button>`).join('')}
+        </div>
+        <div id="bot-q-fb" class="feedback-box"></div>
+        <div id="bot-q-next" style="margin-top:12px;"></div>
+      `;
+    }
+
+    function answerBotQuiz(i) {
+      if (botQuizState.answered) return;
+      botQuizState.answered = true;
+      const q = botQuizState.list[botQuizState.idx];
+      const btns = document.querySelectorAll('#botanica-shell .opt-btn');
+      btns.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === q.ans) b.classList.add('correct');
+        else if (idx === i) b.classList.add('wrong');
+      });
+      const fb = document.getElementById('bot-q-fb');
+      if (i === q.ans) {
+        botQuizState.score++;
+        playTone('ok');
+        addXP(10);
+        fb.className = 'feedback-box show ok';
+        fb.innerHTML = `<strong>✅ Correto!</strong> ${q.exp}`;
+      } else {
+        botQuizState.wrong.push(q);
+        playTone('err');
+        fb.className = 'feedback-box show err';
+        fb.innerHTML = `<strong>❌ Quase!</strong> ${q.exp}`;
+      }
+      document.getElementById('bot-q-next').innerHTML = `<button class="btn btn-primary" onclick="nextBotQuiz()">Próxima →</button>`;
+    }
+    function nextBotQuiz() { botQuizState.idx++; botQuizState.answered = false; renderBotQuiz(false); }
+    function retryBotWrong() {
+      botQuizState = { list: shuffle(botQuizState.wrong), idx: 0, score: 0, wrong: [], answered: false };
+      renderBotQuiz(false);
+    }
+
+    function renderBotMatch(reset) {
+      if (reset) {
+        botMatchState = { leftSel: null, matched: [], tries: 0, rightItems: shuffle(BOT_MATCH_PAIRS) };
+      }
+      const shell = document.getElementById('botanica-shell');
+      shell.innerHTML = `
+        <div class="game-topbar">
+          <div>
+            <h3 style="color:var(--bot-dark);">🧩 Pares Botânicos</h3>
+            <p style="font-size:0.84rem; color:var(--text-muted);">Clique em um marco à esquerda e depois no período correto à direita.</p>
+          </div>
+          <span class="game-progress-text">Pares: ${botMatchState.matched.length}/${BOT_MATCH_PAIRS.length} • Tentativas: ${botMatchState.tries}</span>
+        </div>
+        <div class="match-grid">
+          <div class="match-col">
+            ${BOT_MATCH_PAIRS.map(p => {
+              const done = botMatchState.matched.includes(p.id);
+              const sel = botMatchState.leftSel === p.id;
+              return `<button class="match-card ${done ? 'matched' : ''} ${sel ? 'selected' : ''}" ${done ? 'disabled' : ''} onclick="pickMatchLeft('${p.id}')">🌿 ${p.left}</button>`;
+            }).join('')}
+          </div>
+          <div class="match-col">
+            ${botMatchState.rightItems.map(p => {
+              const done = botMatchState.matched.includes(p.id);
+              return `<button class="match-card ${done ? 'matched' : ''}" ${done ? 'disabled' : ''} onclick="pickMatchRight('${p.id}', this)">${p.right}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        ${botMatchState.matched.length === BOT_MATCH_PAIRS.length ? `
+          <div class="feedback-box show ok" style="margin-top:14px;">
+            <strong>🎉 Parabéns!</strong> Todos os pares botânicos conectados!
+            <button class="btn btn-primary btn-sm" style="margin-left:10px;" onclick="renderBotMatch(true)">🔄 Jogar de novo</button>
+          </div>
+        ` : ''}
+      `;
+    }
+    function pickMatchLeft(id) { botMatchState.leftSel = id; renderBotMatch(false); }
+    function pickMatchRight(id, el) {
+      if (!botMatchState.leftSel) { showToast('Primeiro escolha um marco na coluna da esquerda!'); return; }
+      botMatchState.tries++;
+      if (botMatchState.leftSel === id) {
+        botMatchState.matched.push(id);
+        botMatchState.leftSel = null;
+        playTone('ok');
+        addXP(12);
+        if (botMatchState.matched.length === BOT_MATCH_PAIRS.length) {
+          state.botMastered = true;
+          playTone('win');
+          saveProgress();
+        }
+        renderBotMatch(false);
+      } else {
+        playTone('err');
+        el.classList.add('wrong-flash');
+        setTimeout(() => { el.classList.remove('wrong-flash'); botMatchState.leftSel = null; renderBotMatch(false); }, 450);
+      }
+    }
+
+    /* ================= ABA 4: JOGO DE ZOOLOGIA ================= */
+    let zooMode = 'quiz';
+    let zooQuizState = { list: [], idx: 0, score: 0, wrong: [], answered: false };
+    let zooTL = { pool: [], chosen: [] };
+    let classifyState = { list: [], idx: 0, score: 0, streak: 0, answered: false };
+
+    function switchZooMode(mode) {
+      zooMode = mode;
+      document.querySelectorAll('[data-zoo]').forEach(b => b.classList.toggle('active', b.dataset.zoo === mode));
+      renderZoologia();
+    }
+    function renderZoologia() {
+      if (zooMode === 'quiz') renderZooQuiz(true);
+      else if (zooMode === 'timeline') renderZooTimeline(true);
+      else renderClassify(true);
+    }
+
+    function renderZooQuiz(reset) {
+      if (reset) zooQuizState = { list: shuffle(ZOO_QUIZ), idx: 0, score: 0, wrong: [], answered: false };
+      const shell = document.getElementById('zoologia-shell');
+      if (zooQuizState.idx >= zooQuizState.list.length) {
+        if (zooQuizState.score >= Math.ceil(zooQuizState.list.length * 0.7)) {
+          state.zooMastered = true; saveProgress();
+        }
+        shell.innerHTML = `
+          <div style="text-align:center; padding:20px;">
+            <div style="font-size:2.4rem;">🦕</div>
+            <h3 style="font-family:var(--font-serif); font-size:1.4rem; margin:8px 0;">Missão Concluída!</h3>
+            <p style="margin-bottom:16px;">Você acertou <strong>${zooQuizState.score} de ${zooQuizState.list.length}</strong> perguntas.</p>
+            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-zoo" onclick="renderZooQuiz(true)">🔄 Jogar Novamente</button>
+              ${zooQuizState.wrong.length ? `<button class="btn btn-outline" onclick="retryZooWrong()">🎯 Refazer só as que errei (${zooQuizState.wrong.length})</button>` : ''}
+            </div>
+          </div>
+        `;
+        return;
+      }
+      const q = zooQuizState.list[zooQuizState.idx];
+      shell.innerHTML = `
+        <div class="game-topbar">
+          <h3 style="color:var(--zoo-dark);">🐾 Missão Evolução Animal</h3>
+          <span class="game-progress-text">Pergunta ${zooQuizState.idx + 1} / ${zooQuizState.list.length} • Acertos: ${zooQuizState.score}</span>
+        </div>
+        <div class="quiz-question">${q.q}</div>
+        <div style="margin-bottom:12px;">
+          <button class="btn btn-outline btn-sm" onclick="showZooHint()">💡 Pedir Dica</button>
+          <span id="zoo-hint-text" style="font-size:0.84rem; color:var(--zoo-dark); margin-left:8px; font-weight:600;"></span>
+        </div>
+        <div class="quiz-options">
+          ${q.opts.map((opt, i) => `<button class="opt-btn" onclick="answerZooQuiz(${i})">${opt}</button>`).join('')}
+        </div>
+        <div id="zoo-q-fb" class="feedback-box"></div>
+        <div id="zoo-q-next" style="margin-top:12px;"></div>
+      `;
+    }
+    function showZooHint() {
+      const q = zooQuizState.list[zooQuizState.idx];
+      document.getElementById('zoo-hint-text').textContent = q.hint;
+    }
+    function answerZooQuiz(i) {
+      if (zooQuizState.answered) return;
+      zooQuizState.answered = true;
+      const q = zooQuizState.list[zooQuizState.idx];
+      document.querySelectorAll('#zoologia-shell .opt-btn').forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === q.ans) b.classList.add('correct');
+        else if (idx === i) b.classList.add('wrong');
+      });
+      const fb = document.getElementById('zoo-q-fb');
+      if (i === q.ans) {
+        zooQuizState.score++; playTone('ok'); addXP(10);
+        fb.className = 'feedback-box show ok'; fb.innerHTML = `<strong>✅ Correto!</strong> ${q.exp}`;
+      } else {
+        zooQuizState.wrong.push(q); playTone('err');
+        fb.className = 'feedback-box show err'; fb.innerHTML = `<strong>❌ Quase!</strong> ${q.exp}`;
+      }
+      document.getElementById('zoo-q-next').innerHTML = `<button class="btn btn-zoo" onclick="nextZooQuiz()">Próxima →</button>`;
+    }
+    function nextZooQuiz() { zooQuizState.idx++; zooQuizState.answered = false; renderZooQuiz(false); }
+    function retryZooWrong() {
+      zooQuizState = { list: shuffle(zooQuizState.wrong), idx: 0, score: 0, wrong: [], answered: false };
+      renderZooQuiz(false);
+    }
+
+    function renderZooTimeline(reset) {
+      if (reset || zooTL.pool.length === 0) {
+        zooTL.pool = shuffle(ZOO_TIMELINE_ITEMS); zooTL.chosen = [];
+      }
+      const shell = document.getElementById('zoologia-shell');
+      const allDone = zooTL.chosen.length === ZOO_TIMELINE_ITEMS.length;
+      shell.innerHTML = `
+        <div class="game-topbar">
+          <div>
+            <h3 style="color:var(--zoo-dark);">🦴 Linha do Tempo da Fauna</h3>
+            <p style="font-size:0.84rem; color:var(--text-muted);">Coloque os marcos animais do <strong>mais antigo</strong> para o <strong>mais recente</strong>.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="undoZooTL()">↩ Desfazer</button>
+            <button class="btn btn-outline btn-sm" onclick="renderZooTimeline(true)">🔄 Embaralhar</button>
+          </div>
+        </div>
+        <div class="timeline-slots">
+          ${zooTL.chosen.length === 0 ? '<span style="color:var(--text-muted); font-size:0.85rem;">Sua linha do tempo da fauna aparecerá aqui...</span>' :
+            zooTL.chosen.map((item, i) => `<span class="slot-chip zoo">${i + 1}. ${item.text}</span>`).join('')}
+        </div>
+        <div class="pool-grid">
+          ${zooTL.pool.map(item => {
+            const used = zooTL.chosen.some(c => c.id === item.id);
+            return `<button class="pool-card zoo" ${used ? 'disabled' : ''} onclick="pickZooTL('${item.id}')">${item.text}</button>`;
+          }).join('')}
+        </div>
+        ${allDone ? `<button class="btn btn-zoo" onclick="checkZooTL()">✅ Conferir Ordem</button>` : ''}
+        <div id="zoo-tl-fb" class="feedback-box"></div>
+      `;
+    }
+    function pickZooTL(id) {
+      const item = zooTL.pool.find(x => x.id === id);
+      if (item && !zooTL.chosen.some(c => c.id === id)) {
+        zooTL.chosen.push(item); playTone('ok'); renderZooTimeline(false);
+      }
+    }
+    function undoZooTL() { zooTL.chosen.pop(); renderZooTimeline(false); }
+    function checkZooTL() {
+      let correct = 0;
+      zooTL.chosen.forEach((item, i) => { if (item.order === i + 1) correct++; });
+      const fb = document.getElementById('zoo-tl-fb');
+      if (correct === ZOO_TIMELINE_ITEMS.length) {
+        fb.className = 'feedback-box show ok';
+        fb.innerHTML = `<strong>🎉 Perfeito!</strong> Todos os ${correct} marcos animais em ordem!`;
+        state.zooMastered = true; playTone('win'); addXP(40, 'Linha do Tempo da Fauna concluída!');
+      } else {
+        fb.className = 'feedback-box show err';
+        fb.innerHTML = `<strong>Quase lá!</strong> Você acertou <strong>${correct} de ${ZOO_TIMELINE_ITEMS.length}</strong>. Dica: Pré-cambriano → Cambriano → Siluriano → Devoniano → Carbonífero → Triássico → Jurássico → Cretáceo → Paleoceno → Plioceno → Quaternário.`;
+        playTone('err');
+      }
+    }
+
+    function renderClassify(reset) {
+      if (reset) classifyState = { list: shuffle(CLASSIFY_CARDS), idx: 0, score: 0, streak: 0, answered: false };
+      const shell = document.getElementById('zoologia-shell');
+      if (classifyState.idx >= classifyState.list.length) {
+        shell.innerHTML = `
+          <div style="text-align:center; padding:20px;">
+            <div style="font-size:2.4rem;">⚡</div>
+            <h3 style="font-family:var(--font-serif); margin:8px 0;">Classificação Finalizada!</h3>
+            <p style="margin-bottom:14px;">Você acertou <strong>${classifyState.score} de ${classifyState.list.length}</strong> fósseis/eventos.</p>
+            <button class="btn btn-zoo" onclick="renderClassify(true)">🔄 Jogar Novamente</button>
+          </div>
+        `;
+        return;
+      }
+      const c = classifyState.list[classifyState.idx];
+      shell.innerHTML = `
+        <div class="game-topbar">
+          <h3 style="color:var(--zoo-dark);">⚡ Classifique o Fóssil na Era</h3>
+          <span class="game-progress-text">${classifyState.idx + 1}/${classifyState.list.length} • Acertos: ${classifyState.score} • Combo: ${classifyState.streak}🔥</span>
+        </div>
+        <div class="classify-card">
+          <span style="font-size:0.78rem; font-weight:800; color:var(--zoo-dark); text-transform:uppercase;">A qual das 4 Grandes Eras pertence?</span>
+          <div class="cl-text">“${c.text}”</div>
+        </div>
+        <div class="era-buttons">
+          <button class="era-btn pre" onclick="answerClassify('Pré-cambriano')">Pré-cambriano</button>
+          <button class="era-btn paleo" onclick="answerClassify('Paleozoico')">Paleozoico</button>
+          <button class="era-btn meso" onclick="answerClassify('Mesozoico')">Mesozoico</button>
+          <button class="era-btn ceno" onclick="answerClassify('Cenozoico')">Cenozoico</button>
+        </div>
+        <div id="cl-fb" class="feedback-box"></div>
+        <div id="cl-next" style="margin-top:12px;"></div>
+      `;
+    }
+    function answerClassify(era) {
+      if (classifyState.answered) return;
+      classifyState.answered = true;
+      const c = classifyState.list[classifyState.idx];
+      const fb = document.getElementById('cl-fb');
+      if (era === c.era) {
+        classifyState.score++; classifyState.streak++; playTone('ok'); addXP(8);
+        fb.className = 'feedback-box show ok';
+        fb.innerHTML = `<strong>✅ Isso mesmo!</strong> Pertence ao <strong>${c.era}</strong> — ${c.detail}.`;
+      } else {
+        classifyState.streak = 0; playTone('err');
+        fb.className = 'feedback-box show err';
+        fb.innerHTML = `<strong>❌ Não foi dessa vez.</strong> O correto é <strong>${c.era}</strong> (${c.detail}).`;
+      }
+      document.getElementById('cl-next').innerHTML = `<button class="btn btn-zoo" onclick="nextClassify()">Próxima carta →</button>`;
+    }
+    function nextClassify() { classifyState.idx++; classifyState.answered = false; renderClassify(false); }
+
+    /* ================= ABA 5: DESAFIO UNIDO ================= */
+    let uniMode = 'builder';
+    let ecoTargetIdx = 0;
+    let ecoRound = null;
+    let causeState = { list: [], idx: 0, score: 0, answered: false };
+    let simState = { list: [], idx: 0, score: 0, review: [], answered: false };
+
+    function switchUniMode(mode) {
+      uniMode = mode;
+      document.querySelectorAll('[data-uni]').forEach(b => b.classList.toggle('active', b.dataset.uni === mode));
+      renderUnido();
+    }
+    function renderUnido() {
+      if (uniMode === 'builder') renderEcoBuilder();
+      else if (uniMode === 'cause') renderCauseQuiz(true);
+      else renderSimulado(true);
+    }
+
+    function buildEcoRound(idx) {
+      const target = ERAS_DATA[idx];
+      const others = shuffle(ERAS_DATA.filter(d => d.id !== target.id)).slice(0, 2);
+      ecoRound = {
+        target,
+        botOpts: shuffle([target, ...others].map(x => ({ id: x.id, text: x.botanica }))),
+        zooOpts: shuffle([target, ...others].map(x => ({ id: x.id, text: x.zoologia }))),
+        geoOpts: shuffle([target, ...others].map(x => ({ id: x.id, text: x.clima }))),
+        selBot: null, selZoo: null, selGeo: null,
+        lockBot: false, lockZoo: false, lockGeo: false,
+        solved: false
+      };
+    }
+
+    function selectEcoTarget(idx) {
+      ecoTargetIdx = idx;
+      buildEcoRound(idx);
+      renderEcoBuilder();
+    }
+
+    function renderEcoBuilder() {
+      if (!ecoRound || ecoRound.target.id !== ERAS_DATA[ecoTargetIdx].id) {
+        buildEcoRound(ecoTargetIdx);
+      }
+      const r = ecoRound;
+      const shell = document.getElementById('unido-shell');
+      shell.innerHTML = `
+        <div class="game-topbar">
+          <div>
+            <h3 style="color:var(--uni-dark);">🏗️ Construtor de Ecossistema (3 em 1)</h3>
+            <p style="font-size:0.84rem; color:var(--text-muted);">Escolha 1 carta de cada coluna para montar o período/época sorteado!</p>
+          </div>
+          <span class="game-progress-text">Dominados: ${state.ecoMastered.length} / 16</span>
+        </div>
+
+        <div class="mastery-chips">
+          ${ERAS_DATA.map((d, i) => `
+            <button class="mastery-chip ${i === ecoTargetIdx ? 'current' : ''} ${state.ecoMastered.includes(d.id) ? 'done' : ''}" onclick="selectEcoTarget(${i})">
+              ${state.ecoMastered.includes(d.id) ? '✓ ' : ''}${d.displayName}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="eco-target">
+          <div>
+            <span style="font-size:0.78rem; font-weight:800; color:var(--uni-dark); text-transform:uppercase;">Monte o ecossistema de:</span>
+            <h3>${r.target.displayName} (${r.target.age})</h3>
+            <span style="font-size:0.84rem; color:var(--text-muted);">Era: ${r.target.era}</span>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="nextEcoTarget()">🎲 Sortear outro</button>
+        </div>
+
+        <div class="eco-columns">
+          <div class="eco-col bot">
+            <div class="eco-col-title">🌿 Botânica / Flora</div>
+            ${r.botOpts.map(o => `<button class="eco-opt ${r.lockBot && o.id === r.target.id ? 'locked-ok' : (r.selBot === o.id ? 'selected' : '')}" ${r.lockBot ? 'disabled' : ''} onclick="pickEco('bot','${o.id}')">${o.text}</button>`).join('')}
+          </div>
+          <div class="eco-col zoo">
+            <div class="eco-col-title">🐾 Zoologia / Fauna</div>
+            ${r.zooOpts.map(o => `<button class="eco-opt ${r.lockZoo && o.id === r.target.id ? 'locked-ok' : (r.selZoo === o.id ? 'selected' : '')}" ${r.lockZoo ? 'disabled' : ''} onclick="pickEco('zoo','${o.id}')">${o.text}</button>`).join('')}
+          </div>
+          <div class="eco-col geo">
+            <div class="eco-col-title">🌍 Clima &amp; Eventos</div>
+            ${r.geoOpts.map(o => `<button class="eco-opt ${r.lockGeo && o.id === r.target.id ? 'locked-ok' : (r.selGeo === o.id ? 'selected' : '')}" ${r.lockGeo ? 'disabled' : ''} onclick="pickEco('geo','${o.id}')">${o.text}</button>`).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          ${!r.solved ? `<button class="btn btn-uni" onclick="testEcoConnection()">🔗 Testar Ligação do Ecossistema!</button>` :
+            `<button class="btn btn-primary" onclick="nextEcoTarget()">Próxima divisão →</button>`}
+        </div>
+        <div id="eco-fb" class="feedback-box ${r.solved ? 'show ok' : ''}">
+          ${r.solved ? `<strong>🎉 Ecossistema completo! Por que esses 3 combinam?</strong><br>${r.target.link}` : ''}
+        </div>
+      `;
+    }
+
+    function pickEco(col, id) {
+      if (col === 'bot' && !ecoRound.lockBot) ecoRound.selBot = id;
+      if (col === 'zoo' && !ecoRound.lockZoo) ecoRound.selZoo = id;
+      if (col === 'geo' && !ecoRound.lockGeo) ecoRound.selGeo = id;
+      renderEcoBuilder();
+    }
+
+    function testEcoConnection() {
+      const r = ecoRound;
+      if ((!r.lockBot && !r.selBot) || (!r.lockZoo && !r.selZoo) || (!r.lockGeo && !r.selGeo)) {
+        showToast('Selecione 1 carta em cada uma das 3 colunas!');
+        return;
+      }
+      const okBot = r.lockBot || r.selBot === r.target.id;
+      const okZoo = r.lockZoo || r.selZoo === r.target.id;
+      const okGeo = r.lockGeo || r.selGeo === r.target.id;
+
+      if (okBot) r.lockBot = true; else r.selBot = null;
+      if (okZoo) r.lockZoo = true; else r.selZoo = null;
+      if (okGeo) r.lockGeo = true; else r.selGeo = null;
+
+      if (okBot && okZoo && okGeo) {
+        r.solved = true;
+        if (!state.ecoMastered.includes(r.target.id)) {
+          state.ecoMastered.push(r.target.id);
+          addXP(30, `Ecossistema ${r.target.displayName} dominado!`);
+        } else {
+          addXP(10);
+        }
+        playTone('win');
+        renderEcoBuilder();
+      } else {
+        playTone('err');
+        renderEcoBuilder();
+        const wrongCols = [];
+        if (!okBot) wrongCols.push('Botânica');
+        if (!okZoo) wrongCols.push('Zoologia');
+        if (!okGeo) wrongCols.push('Clima & Eventos');
+        const fb = document.getElementById('eco-fb');
+        fb.className = 'feedback-box show err';
+        fb.innerHTML = `<strong>Quase lá!</strong> As colunas certas ficaram travadas em verde. Revise: <strong>${wrongCols.join(', ')}</strong>.`;
+      }
+    }
+
+    function nextEcoTarget() {
+      ecoTargetIdx = (ecoTargetIdx + 1) % ERAS_DATA.length;
+      buildEcoRound(ecoTargetIdx);
+      renderEcoBuilder();
+    }
+
+    /* Ponte de Causa e Efeito */
+    function renderCauseQuiz(reset) {
+      if (reset) causeState = { list: shuffle(CAUSE_EFFECT_QUIZ), idx: 0, score: 0, answered: false };
+      const shell = document.getElementById('unido-shell');
+      if (causeState.idx >= causeState.list.length) {
+        shell.innerHTML = `
+          <div style="text-align:center; padding:20px;">
+            <div style="font-size:2.4rem;">🔄</div>
+            <h3 style="font-family:var(--font-serif); margin:8px 0;">Ponte de Causa e Efeito Concluída!</h3>
+            <p style="margin-bottom:14px;">Você acertou <strong>${causeState.score} de ${causeState.list.length}</strong> conexões.</p>
+            <button class="btn btn-uni" onclick="renderCauseQuiz(true)">🔄 Jogar Novamente</button>
+          </div>
+        `;
+        return;
+      }
+      const q = causeState.list[causeState.idx];
+      shell.innerHTML = `
+        <div class="game-topbar">
+          <h3 style="color:var(--uni-dark);">🔄 Ponte de Causa e Efeito</h3>
+          <span class="game-progress-text">${causeState.idx + 1} / ${causeState.list.length} • Acertos: ${causeState.score}</span>
+        </div>
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options">
+          ${q.opts.map((opt, i) => `<button class="opt-btn" onclick="answerCause(${i})">${opt}</button>`).join('')}
+        </div>
+        <div id="cause-fb" class="feedback-box"></div>
+        <div id="cause-next" style="margin-top:12px;"></div>
+      `;
+    }
+    function answerCause(i) {
+      if (causeState.answered) return;
+      causeState.answered = true;
+      const q = causeState.list[causeState.idx];
+      document.querySelectorAll('#unido-shell .opt-btn').forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === q.ans) b.classList.add('correct');
+        else if (idx === i) b.classList.add('wrong');
+      });
+      const fb = document.getElementById('cause-fb');
+      if (i === q.ans) {
+        causeState.score++; playTone('ok'); addXP(12);
+        fb.className = 'feedback-box show ok'; fb.innerHTML = `<strong>✅ Perfeito!</strong> ${q.exp}`;
+      } else {
+        playTone('err');
+        fb.className = 'feedback-box show err'; fb.innerHTML = `<strong>❌ Quase!</strong> ${q.exp}`;
+      }
+      document.getElementById('cause-next').innerHTML = `<button class="btn btn-uni" onclick="nextCause()">Próxima →</button>`;
+    }
+    function nextCause() { causeState.idx++; causeState.answered = false; renderCauseQuiz(false); }
+
+    /* Simulado Geral */
+    function renderSimulado(reset) {
+      if (reset) simState = { list: shuffle(SIMULADO_GERAL), idx: 0, score: 0, review: [], answered: false };
+      const shell = document.getElementById('unido-shell');
+      if (simState.idx >= simState.list.length) {
+        const pct = Math.round((simState.score / simState.list.length) * 100);
+        const medal = pct >= 90 ? '🏆 Mestre das Eras' : pct >= 70 ? '🦴 Paleozoologista / Paleobotânico' : '🔎 Estagiário da Escavação';
+        const revEras = [...new Set(simState.review)];
+        shell.innerHTML = `
+          <div style="text-align:center; padding:18px;">
+            <div style="font-size:2.4rem;">🎓</div>
+            <h3 style="font-family:var(--font-serif); font-size:1.5rem; margin:6px 0;">${medal}</h3>
+            <p style="margin-bottom:14px;">Nota: <strong>${simState.score} / ${simState.list.length} (${pct}%)</strong></p>
+            ${revEras.length ? `
+              <div class="feedback-box show info" style="text-align:left; margin-bottom:16px;">
+                <strong>O que revisar no Guia Didático:</strong><br>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                  ${revEras.map(era => `<button class="btn btn-outline btn-sm" onclick="openEraInGuia('${era}')">📖 Revisar ${era}</button>`).join('')}
+                </div>
+              </div>
+            ` : `<p style="color:var(--ok-dark); font-weight:700; margin-bottom:14px;">Você não deixou nada para revisar. Excelente!</p>`}
+            <button class="btn btn-uni" onclick="renderSimulado(true)">🔄 Refazer Simulado</button>
+          </div>
+        `;
+        playTone('win');
+        return;
+      }
+      const q = simState.list[simState.idx];
+      shell.innerHTML = `
+        <div class="game-topbar">
+          <h3 style="color:var(--uni-dark);">🎓 Simulado Geral Completo</h3>
+          <span class="game-progress-text">Questão ${simState.idx + 1} / ${simState.list.length} • Acertos: ${simState.score}</span>
+        </div>
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options">
+          ${q.opts.map((opt, i) => `<button class="opt-btn" onclick="answerSim(${i})">${opt}</button>`).join('')}
+        </div>
+        <div id="sim-fb" class="feedback-box"></div>
+        <div id="sim-next" style="margin-top:12px;"></div>
+      `;
+    }
+    function answerSim(i) {
+      if (simState.answered) return;
+      simState.answered = true;
+      const q = simState.list[simState.idx];
+      document.querySelectorAll('#unido-shell .opt-btn').forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === q.ans) b.classList.add('correct');
+        else if (idx === i) b.classList.add('wrong');
+      });
+      const fb = document.getElementById('sim-fb');
+      if (i === q.ans) {
+        simState.score++; playTone('ok'); addXP(15);
+        fb.className = 'feedback-box show ok'; fb.innerHTML = `<strong>✅ Resposta certa!</strong>`;
+      } else {
+        simState.review.push(q.ref); playTone('err');
+        fb.className = 'feedback-box show err'; fb.innerHTML = `<strong>❌ Resposta correta:</strong> ${q.opts[q.ans]} (Tema: ${q.ref}).`;
+      }
+      document.getElementById('sim-next').innerHTML = `<button class="btn btn-uni" onclick="nextSim()">Próxima questão →</button>`;
+    }
+    function nextSim() { simState.idx++; simState.answered = false; renderSimulado(false); }
+    function openEraInGuia(era) {
+      currentGuiaView = era;
+      switchTab('guia');
+      switchGuiaView(era);
+    }
+
+    /* ================= INICIALIZAÇÃO ================= */
+    loadProgress();
+    updateHeaderUI();
+  </script>
+
+<!-- BioPlay: voltar ao hub -->
+<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+</body>
+</html>
