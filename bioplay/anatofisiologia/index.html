@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnatoFisiologia dos Tecidos | Guia Didático Passo a Passo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body id="app-body" class="bg-sky-50/40 text-slate-800 antialiased min-h-screen flex flex-col transition-colors duration-500">
+
+    <!-- Header / Navegação Principal -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div id="brand-logo-box" class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-600 to-teal-600 flex items-center justify-center text-white shadow-md transition-all duration-300">
+                        <i class="fa-solid fa-dna text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none">
+                            Anato<span id="brand-accent" class="text-sky-600 transition-colors">Fisiologia</span>
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
+                            Estudo Passo a Passo • Células, Estruturas & Fisiologia (Guyton & Hall)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Placar Global -->
+                <div class="hidden sm:flex items-center gap-3 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
+                    <span class="text-xs font-semibold text-slate-600">Acertos Totais:</span>
+                    <span id="global-score-badge" class="text-xs font-bold bg-slate-800 text-white px-2.5 py-0.5 rounded-full">0 / 0</span>
+                </div>
+            </div>
+
+            <!-- Abas Principais (Cores Personalizadas por Tema) -->
+            <nav aria-label="Abas Principais" class="flex space-x-1.5 overflow-x-auto no-scrollbar py-2.5 border-t border-slate-100">
+                <button onclick="selectMainTab('epitelial')" id="tab-epitelial" class="main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group"></i> Tecido Epitelial
+                </button>
+                <button onclick="selectMainTab('conjuntivo')" id="tab-conjuntivo" class="main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-network-wired"></i> Tecido Conjuntivo
+                </button>
+                <button onclick="selectMainTab('muscular')" id="tab-muscular" class="main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-dumbbell"></i> Tecido Muscular
+                </button>
+                <button onclick="selectMainTab('nervoso')" id="tab-nervoso" class="main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-brain"></i> Tecido Nervoso
+                </button>
+                <button onclick="selectMainTab('termos')" id="tab-termos" class="main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-book-medical"></i> Glossário de Termos
+                </button>
+                <button onclick="selectMainTab('prefixos')" id="tab-prefixos" class="main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-spell-check"></i> Prefixos & Sufixos
+                </button>
+                <button onclick="selectMainTab('creditos')" id="tab-creditos" class="main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-award"></i> Créditos
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Banner Temático Dinâmico -->
+        <div id="hero-banner" class="mb-6 rounded-2xl p-5 sm:p-7 text-white shadow-lg transition-all duration-300 bg-gradient-to-r from-sky-600 to-teal-600">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span id="hero-badge" class="inline-block text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full mb-2">
+                        Tecido Fundamental I
+                    </span>
+                    <h2 id="hero-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                        Tecido Epitelial
+                    </h2>
+                    <p id="hero-subtitle" class="text-sm sm:text-base text-white/95 mt-1.5 max-w-3xl leading-relaxed">
+                        A barreira protetora e seletiva do nosso corpo.
+                    </p>
+                </div>
+                <div id="hero-icon-box" class="hidden md:flex w-16 h-16 rounded-2xl bg-white/15 items-center justify-center text-3xl shrink-0">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Sub-abas (Passo a Passo + Células + Quiz) -->
+        <div id="subtabs-wrapper" class="mb-6 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-2">
+            <!-- Injetado dinamicamente via JS -->
+        </div>
+
+        <!-- Área de Visualização do Conteúdo -->
+        <div id="content-viewport" class="animate-fade-in">
+            <!-- Injetado dinamicamente via JS -->
+        </div>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <p>
+                Conteúdo baseado em <strong>Guyton & Hall — Tratado de Fisiologia Médica (13ª Edição)</strong> • Linguagem didática passo a passo.
+            </p>
+            <p>
+                Desenvolvido por <strong class="text-slate-700">Miguel Grijó</strong> • 
+                <a href="https://www.instagram.com/miiguel.grijo/" target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline font-semibold">
+                    @miiguel.grijo
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Banco de Dados Didático e Motor da Aplicação -->
+    <script>
+        const DATABASE = {
+            // =========================================================================
+            // 1. TECIDO EPITELIAL (TEMA: AZUL-CELESTE / TURQUESA - REVESTIMENTO & FLUIDOS)
+            // =========================================================================
+            epitelial: {
+                title: "Tecido Epitelial",
+                badge: "Tecido Fundamental I • Tema Azul-Celeste",
+                subtitle: "Imagine o tecido epitelial como o 'revestimento inteligente' do corpo: ele cobre a pele por fora, forra todos os órgãos ocos por dentro e forma as glândulas que fabricam hormônios, suor e enzimas.",
+                theme: {
+                    bodyBg: "bg-sky-50/50",
+                    gradient: "from-sky-600 via-cyan-600 to-teal-600",
+                    tabActive: "bg-sky-600 text-white shadow-sm",
+                    subActive: "bg-sky-700 text-white shadow-sm",
+                    accentText: "text-sky-600",
+                    badgeBg: "bg-sky-50 text-sky-700 border-sky-200",
+                    iconColor: "text-sky-600",
+                    cardBorder: "border-sky-200",
+                    softBg: "bg-sky-50/70"
+                },
+                icon: "fa-layer-group",
+                parts: [
+                    {
+                        id: "epi-p1",
+                        label: "Passo 1: O que é e Como se Organiza",
+                        title: "Entendendo o Tecido Epitelial do Zero",
+                        summary: "Por que as células epiteliais vivem 'coladas' umas nas outras, como elas se alimentam sem ter vasos sanguíneos e o que significa polaridade celular.",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "A Regra de Ouro: Células Coladas, Quase Sem Espaço Entre Elas",
+                                analogy: "Pense em uma parede de tijolos perfeitamente encaixados com pouquíssimo rejunte.",
+                                content: "No tecido epitelial, as células ficam extremamente juntas (justapostas), deixando quase nenhum espaço vazio entre elas. Isso acontece porque a principal missão desse tecido é formar uma barreira de proteção e controle: nada entra no nosso organismo (pela pele, intestino ou pulmão) sem antes passar pela fiscalização dessas células.",
+                                bullets: [
+                                    "<strong>Tecido Avascular (Sem vasos sanguíneos):</strong> Nenhum vaso sanguíneo entra no meio das células epiteliais (se entrasse, um simples arranhão superficial causaria sangramento imediato). Elas recebem oxigênio e comida por <em>difusão</em> (passagem lenta) vindos dos vasos do tecido conjuntivo logo abaixo.",
+                                    "<strong>Lâmina Basal (O 'tapete' de apoio):</strong> Todo epitélio repousa sobre uma fina camada de proteínas chamada <em>lâmina basal</em>. Ela funciona como uma cola biológica e um filtro seletivo que prende o epitélio ao tecido conjuntivo de baixo.",
+                                    "<strong>Alta Renovação (Mitose constante):</strong> Como sofrem muito atrito (como a pele e o interior da boca e do intestino), as células epiteliais se multiplicam rápido o tempo todo para substituir as células velhas que descamam."
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "Polaridade Celular: A Célula Tem 'Cima', 'Lados' e 'Baixo'",
+                                analogy: "Assim como uma casa tem telhado, paredes laterais e alicerce, a célula epitelial tem três regiões diferentes.",
+                                content: "Como a célula epitelial fica na fronteira entre dois ambientes diferentes (por exemplo, o interior do intestino cheio de comida de um lado e os vasos sanguíneos do outro), cada lado da célula ganha uma função diferente:",
+                                bullets: [
+                                    "<strong>Polo Apical (O 'telhado' voltado para fora ou para o oco do órgão):</strong> É a parte que entra em contato com o ar, o alimento ou a urina. Aqui ficam estruturas especiais como <em>microvilosidades</em> (para absorver) ou <em>cílios</em> (para varrer).",
+                                    "<strong>Glicocálice (Guyton Cap. 2):</strong> Na superfície apical existe uma camada fofa de açúcares presos a proteínas da membrana. Ela tem carga elétrica negativa, ajuda as células a se reconhecerem, protege contra enzimas digestivas e funciona como antena para hormônios.",
+                                    "<strong>Polo Lateral (As 'paredes' de contato com as vizinhas):</strong> Onde ficam os 'zíperes' e 'rebites' moleculares (<em>junções celulares</em>) que impedem vazamentos entre uma célula e outra.",
+                                    "<strong>Polo Basal (O 'alicerce' apoiado na lâmina basal):</strong> É por onde a célula joga os nutrientes absorvidos em direção ao sangue."
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: "epi-p2",
+                        label: "Passo 2: Principais Células Epiteliais",
+                        title: "Quem Trabalha no Tecido Epitelial? (Guia das Células)",
+                        summary: "Conheça cada tipo especializado de célula epitelial, onde ela mora e qual função exata ela desempenha no organismo.",
+                        isCellsTab: true,
+                        cells: [
+                            {
+                                name: "Queratinócitos",
+                                location: "Epiderme (camada externa da pele)",
+                                role: "Escudo mecânico e impermeabilização",
+                                description: "São as células mais abundantes da pele (cerca de 90%). À medida que sobem das camadas profundas para a superfície, elas fabricam grandes quantidades de <strong>queratina</strong> (uma proteína dura e resistente à água) e morrem formando uma camada protetora de escamas secas que impede a desidratação e a entrada de micróbios."
+                            },
+                            {
+                                name: "Enterócitos (Células Absortivas Intestinais)",
+                                location: "Revestimento interno do Intestino Delgado",
+                                role: "Absorção de nutrientes, água e eletrólitos",
+                                description: "Células altas em formato de coluna. Seu topo possui milhares de dobrinhas microscópicas chamadas <strong>microvilosidades</strong> (a 'borda em escova'), que aumentam em até 20 vezes a área de contato com o alimento digerido para puxar glicose, aminoácidos, sódio e água para dentro do corpo."
+                            },
+                            {
+                                name: "Células Caliciformes",
+                                location: "Traqueia, brônquios e intestinos",
+                                role: "Produção de muco lubrificante e protetor",
+                                description: "Têm o formato de um cálice de vinho cheio de bolsinhas de <strong>mucina</strong>. Quando liberada na superfície, a mucina se mistura com a água e vira muco: no intestino, lubrifica a passagem das fezes; nas vias aéreas, prende poeira e bactérias como um papel pega-moscas."
+                            },
+                            {
+                                name: "Células Ciliadas Respiratórias",
+                                location: "Nariz, traqueia e brônquios",
+                                role: "Varredura e limpeza das vias aéreas (Escada Rolante Mucociliar)",
+                                description: "Possuem centenas de <strong>cílios móveis</strong> no topo que batem em ondas sincronizadas (como um campo de trigo ao vento) a uma velocidade de ~1 cm/minuto (Guyton Cap. 2), empurrando o muco sujo em direção à garganta para ser engolido ou expelido."
+                            },
+                            {
+                                name: "Pneumócitos Tipo I e Tipo II",
+                                location: "Alvéolos pulmonares (sacos de ar do pulmão)",
+                                role: "Troca gasosa (O₂/CO₂) e produção de surfactante",
+                                description: "<strong>Pneumócito Tipo I:</strong> Célula extremamente fina e achatada (0,4 a 2,0 µm) por onde o oxigênio passa do ar para o sangue em frações de segundo.<br><strong>Pneumócito Tipo II:</strong> Célula arredondada que fabrica o <em>surfactante pulmonar</em>, um líquido detergente que impede os alvéolos de murcharem e colarem ao expirar."
+                            },
+                            {
+                                name: "Células Endoteliais (Endotélio)",
+                                location: "Revestimento interno de todos os vasos sanguíneos e coração",
+                                role: "Superfície lisa anti-coágulo e troca capilar",
+                                description: "Formam uma camada única e super lisa que evita que as plaquetas do sangue grudem e formem trombos à toa. Nos capilares, controlam a saída de líquido e glóbulos brancos para os tecidos inflamados."
+                            },
+                            {
+                                name: "Células Acinares e Células Endócrinas",
+                                location: "Glândulas (pâncreas, salivares, tireoide, hipófise)",
+                                role: "Fabricação e secreção de enzimas e hormônios",
+                                description: "Possuem retículo endoplasmático rugoso e complexo golgiense super desenvolvidos (Guyton Cap. 2). As <em>acinares</em> liberam sucos digestivos por ductos; as <em>endócrinas</em> jogam hormônios direto no sangue."
+                            }
+                        ]
+                    },
+                    {
+                        id: "epi-p3",
+                        label: "Passo 3: Classificação & Junções Celulares",
+                        title: "Como Dar Nome aos Epitélios e Como Eles Vedam Passagens",
+                        summary: "Aprenda a identificar qualquer epitélio olhando o formato e as camadas, e entenda os 3 tipos de junções entre células.",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "Passo a Passo para Classificar Qualquer Epitélio de Revestimento",
+                                analogy: "É só responder duas perguntas simples: 'Quantos andares tem?' e 'Qual o formato da célula do último andar?'",
+                                content: "Os anatomistas dão dois sobrenomes para cada epitélio de revestimento:",
+                                bullets: [
+                                    "<strong>Pergunta 1 — Número de Camadas:</strong> <em>Simples</em> (apenas 1 camada de células, ótimo para deixar coisas passarem fácil); <em>Estratificado</em> (várias camadas empilhadas, ótimo para aguentar atrito e pancada); <em>Pseudoestratificado</em> (parece ter várias camadas porque os núcleos ficam em alturas diferentes, mas todas as células encostam no chão/lâmina basal).",
+                                    "<strong>Pergunta 2 — Formato da Célula da Superfície:</strong> <em>Pavimentoso</em> (achatado igual piso/ladrilho); <em>Cúbico</em> (quadradinho igual dado); <em>Colunar ou Prismático</em> (alto igual coluna/prédio).",
+                                    "<strong>Caso Especial — Epitélio de Transição (Urotélio):</strong> Exclusivo da bexiga e ureteres. Quando a bexiga está vazia, as células parecem balões redondos; quando enche de urina, elas esticam e ficam achatadas sem rasgar!"
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "As Junções Intercelulares: Como as Células se Prendem",
+                                analogy: "Imagine zíperes impermeáveis, botões de pressão e túneis de passagem entre apartamentos vizinhos.",
+                                content: "Para que o epitélio funcione como uma barreira de verdade, as membranas laterais possuem complexos proteicos:",
+                                bullets: [
+                                    "<strong>Zônula de Oclusão (Junção Estreita):</strong> Fica bem perto do topo. Costura as membranas de duas células vizinhas tão forte que nem água nem íons conseguem escorregar pelo vão entre elas.",
+                                    "<strong>Desmossomos (Botões de Adesão):</strong> Funcionam como rebites de aço que prendem o esqueleto interno (queratina) de uma célula ao da vizinha. Muito abundantes na pele e no coração para evitar que o tecido rasgue quando esticado.",
+                                    "<strong>Junções Comunicantes (Gap Junctions):</strong> São túneis proteicos (conexons) que ligam o citoplasma de uma célula diretamente ao da vizinha, permitindo que sinais elétricos e íons passem instantaneamente."
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: "epi-p4",
+                        label: "Passo 4: Fisiologia do Transporte & Secreção",
+                        title: "Como o Epitélio Absorve Água/Sal e Como as Glândulas Secretam",
+                        summary: "O passo a passo do bombeamento de sódio no intestino/rins (Guyton Cap. 4) e a fábrica de secreções no Complexo Golgiense.",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "Como o Intestino e os Rins Absorvem Água e Sódio (Guyton Cap. 4)",
+                                analogy: "A célula epitelial usa bombas elétricas na base para 'puxar' o sal de dentro do órgão, e a água vai atrás por osmose.",
+                                content: "Para transportar água e nutrientes do interior do intestino (lúmen) até o sangue, a célula epitelial executa 3 passos sincronizados:",
+                                bullets: [
+                                    "<strong>Passo A (Entrada pelo Topo):</strong> O sódio (Na⁺) e a glicose entram pelo topo da célula (borda em escova) aproveitando que há pouco sódio dentro da célula.",
+                                    "<strong>Passo B (Bombeamento pela Base):</strong> Nas paredes laterais e na base, a <em>Bomba de Na⁺-K⁺ ATPase</em> gasta energia (ATP) para expulsar o sódio para o espaço fora da célula, perto dos vasos sanguíneos.",
+                                    "<strong>Passo C (Arrasto de Água por Osmose):</strong> Como ficou muito salgado do lado de fora da base da célula, a água é atraída por osmose através da célula e vai direto para a corrente sanguínea!"
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "Como uma Célula Glandular Fabrica e Libera Secreções (Guyton Cap. 2)",
+                                analogy: "Uma linha de montagem industrial com fábrica (RE), empacotamento (Golgi) e caminhão de entrega (Vesícula).",
+                                content: "Nas glândulas (como o pâncreas produzindo enzimas digestivas), o processo leva cerca de 1 a 2 horas:",
+                                bullets: [
+                                    "<strong>1. Retículo Endoplasmático Granular:</strong> Os ribossomos leem o RNA e montam as proteínas dentro dos canais do retículo.",
+                                    "<strong>2. Complexo Golgiense:</strong> Recebe as proteínas em pequenas bolsinhas, adiciona açúcares, concentra tudo e empacota em grandes <em>vesículas secretórias</em>.",
+                                    "<strong>3. Exocitose (Expulsão):</strong> Quando chega um sinal nervoso ou hormonal, canais de <strong>cálcio (Ca²⁺)</strong> se abrem. O cálcio entra na célula e faz as bolsinhas encostarem na membrana e jogarem o conteúdo para fora!"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                quiz: [
+                    {
+                        q: "Por que o tecido epitelial é considerado 'avascular' e como suas células conseguem sobreviver sem vasos sanguíneos diretos?",
+                        options: [
+                            "Porque suas células não precisam de oxigênio nem nutrientes após amadurecerem.",
+                            "Porque os vasos sanguíneos ficam no tecido conjuntivo logo abaixo, e os nutrientes atravessam a lâmina basal por difusão.",
+                            "Porque os queratinócitos bombeiam sangue diretamente pelas junções comunicantes.",
+                            "Porque o glicocálice sintetiza oxigênio a partir da luz solar."
+                        ],
+                        correct: 1,
+                        explanation: "O tecido epitelial não possui vasos próprios; ele depende da difusão de nutrientes e oxigênio vindos dos capilares do tecido conjuntivo subjacente através da lâmina basal."
+                    },
+                    {
+                        q: "Qual é a principal diferença funcional entre os Pneumócitos Tipo I e os Pneumócitos Tipo II nos alvéolos pulmonares?",
+                        options: [
+                            "Tipo I fabrica muco espesso; Tipo II realiza contração muscular.",
+                            "Tipo I é extremamente fino para permitir a troca gasosa rápida (O₂ e CO₂); Tipo II produz o surfactante que evita o colapso dos alvéolos.",
+                            "Tipo I reveste a pele; Tipo II reveste a bexiga urinária.",
+                            "Tipo I absorve glicose no intestino; Tipo II destrói bactérias no sangue."
+                        ],
+                        correct: 1,
+                        explanation: "Os pneumócitos tipo I formam a parede delgada de troca gasosa (0,4–2,0 µm), enquanto os tipo II secretam surfactante pulmonar para reduzir a tensão superficial."
+                    },
+                    {
+                        q: "No intestino delgado e nos túbulos renais (Guyton Cap. 4), o que puxa a água do interior do órgão para o sangue através da camada epitelial?",
+                        options: [
+                            "O bombeamento ativo de sódio (Na⁺) pela bomba Na⁺-K⁺ nas membranas basolaterais, que cria um gradiente osmótico atraindo a água.",
+                            "O batimento rápido de cílios móveis na lâmina basal.",
+                            "A quebra de queratina pelos lisossomos apicais.",
+                            "A abertura das zônulas de oclusão para passagem livre de hemácias."
+                        ],
+                        correct: 0,
+                        explanation: "A bomba de Na⁺-K⁺ expulsa o sódio na base/lateral da célula epitelial, acumulando soluto no interstício e puxando água por osmose."
+                    },
+                    {
+                        q: "Qual estrutura adesiva funciona como um 'zíper impermeável' no topo das células epiteliais, impedindo que líquidos vazem pelo espaço entre uma célula e outra?",
+                        options: [
+                            "Zônula de oclusão (junção estreita)",
+                            "Lâmina basal",
+                            "Axonema ciliar",
+                            "Microvilosidade"
+                        ],
+                        correct: 0,
+                        explanation: "A zônula de oclusão sela as membranas laterais no polo apical, obrigando os solutos a passarem por dentro da célula de forma controlada."
+                    },
+                    {
+                        q: "Qual é o papel das células caliciformes encontradas no revestimento da traqueia e dos intestinos?",
+                        options: [
+                            "Transmitir impulsos elétricos para o cérebro.",
+                            "Produzir e secretar mucina, que forma o muco lubrificante e protetor.",
+                            "Mineralizar a matriz com cristais de cálcio.",
+                            "Fagocitar glóbulos vermelhos envelhecidos."
+                        ],
+                        correct: 1,
+                        explanation: "As células caliciformes têm formato de cálice e secretam mucina, que hidrata-se formando muco protetor nas vias respiratórias e digestórias."
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // 2. TECIDO CONJUNTIVO (TEMA: ÂMBAR / DOURADO / TERRACOTA - SUSTENTAÇÃO & OSSOS)
+            // =========================================================================
+            conjuntivo: {
+                title: "Tecido Conjuntivo",
+                badge: "Tecido Fundamental II • Tema Âmbar & Terracota",
+                subtitle: "O 'andaime, cimento e rede de abastecimento' do corpo: une órgãos, sustenta o esqueleto, armazena gordura, defende contra infecções e transporta nutrientes pelo sangue.",
+                theme: {
+                    bodyBg: "bg-amber-50/40",
+                    gradient: "from-amber-600 via-orange-600 to-yellow-600",
+                    tabActive: "bg-amber-600 text-white shadow-sm",
+                    subActive: "bg-amber-700 text-white shadow-sm",
+                    accentText: "text-amber-600",
+                    badgeBg: "bg-amber-50 text-amber-800 border-amber-200",
+                    iconColor: "text-amber-600",
+                    cardBorder: "border-amber-200",
+                    softBg: "bg-amber-50/70"
+                },
+                icon: "fa-network-wired",
+                parts: [
+                    {
+                        id: "conj-p1",
+                        label: "Passo 1: O que é e a Matriz Extracelular",
+                        title: "O Oposto do Epitélio: Muita Matriz e Poucas Células Juntas",
+                        summary: "Entenda como a substância fundamental (gel hidratado) e as três fibras proteicas dão resistência, elasticidade e sustentação aos órgãos.",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "A Lógica do Tecido Conjuntivo: O Poder Está no Espaço Entre as Células",
+                                analogy: "Se o epitélio é uma parede de tijolos sem espaço, o tecido conjuntivo é como concreto armado: poucas células espalhadas dentro de muito 'cimento' com ferragens.",
+                                content: "Ao contrário do tecido epitelial, no tecido conjuntivo as células ficam afastadas umas das outras. O espaço entre elas é preenchido pela <strong>Matriz Extracelular (MEC)</strong>. É a composição dessa matriz que decide se o tecido vai ser mole (como a gordura), líquido (como o sangue), borrachudo (como a orelha) ou duro feito pedra (como o osso)!",
+                                bullets: [
+                                    "<strong>Substância Fundamental Amorfa (O 'Gel' Hidratado):</strong> É uma gelatina transparente fabricada pelo complexo golgiense (Guyton Cap. 2), rica em <em>ácido hialurônico</em> e <em>proteoglicanos</em>. Ela segura grande quantidade de água no espaço entre as células (líquido intersticial), permitindo que nutrientes viajem do sangue até as células vizinhas.",
+                                    "<strong>Vascularização Rica:</strong> Com exceção da cartilagem, os tecidos conjuntivos têm muitos vasos sanguíneos e nervos."
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "Os Três Tipos de Fibras (As 'Ferragens' da Matriz)",
+                                analogy: "Cabos de aço (colágeno), elásticos de borracha (elastina) e redes de pesca finas (reticulares).",
+                                content: "Mergulhadas na gelatina da substância fundamental existem três proteínas em formato de fio:",
+                                bullets: [
+                                    "<strong>Fibras Colágenas (Resistência à tração):</strong> São as proteínas mais abundantes do corpo humano! São feixes grossos, brancos e super resistentes que não esticam fácil — formam tendões, ligamentos e a base do osso.",
+                                    "<strong>Fibras Elásticas (Elasticidade):</strong> Feitas da proteína <em>elastina</em>, esticam até 1,5 vez o tamanho e voltam ao normal como um elástico. Essenciais na parede da artéria aorta (para amortecer o pulso do coração - Guyton Cap. 15) e nos pulmões.",
+                                    "<strong>Fibras Reticulares (Rede de apoio delicada):</strong> Feitas de colágeno fino (tipo III), formam uma malha tridimensional parecida com uma esponja que segura as células dentro do baço, linfonodos e medula óssea."
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: "conj-p2",
+                        label: "Passo 2: Principais Células Conjuntivas",
+                        title: "Quem Trabalha no Tecido Conjuntivo? (Guia Completo das Células)",
+                        summary: "Das células construtoras (fibroblastos, osteoblastos, condroblastos) às células de defesa (macrófagos, mastócitos, plasmócitos) e do sangue.",
+                        isCellsTab: true,
+                        cells: [
+                            {
+                                name: "Fibroblastos (e Fibrócitos)",
+                                location: "Tecido conjuntivo propriamente dito (derme, tendões, cápsulas)",
+                                role: "Fábrica de colágeno, elastina e cicatrização",
+                                description: "São os 'pedreiros' principais do tecido conjuntivo. Fabricam e secretam colágeno, elastina e o gel da matriz. Quando você corta a pele, os fibroblastos rastejam (movimento ameboide) até a ferida e fabricam colágeno novo para cicatrizar. Quando ficam em repouso, passam a se chamar <em>fibrócitos</em>."
+                            },
+                            {
+                                name: "Macrófagos",
+                                location: "Espalhados por todos os tecidos conjuntivos, fígado, pulmões e linfonodos",
+                                role: "Faxineiros e sentinelas do sistema imune",
+                                description: "Nascem a partir dos <em>monócitos</em> do sangue que entram nos tecidos. Engolem (fagocitam) bactérias, poeira, células mortas e restos de tecidos velhos (Guyton Cap. 34). Também avisam os linfócitos quando encontram um invasor."
+                            },
+                            {
+                                name: "Mastócitos",
+                                location: "Perto dos vasos sanguíneos, pele e mucosas",
+                                role: "Alarme de emergência da inflamação e alergia",
+                                description: "Células cheias de grânulos escuros repletos de <strong>histamina</strong> (que dilata os vasos sanguíneos deixando o local vermelho e inchado para atrair defesa) e <strong>heparina</strong> (anticoagulante local). São os grandes responsáveis pelos sintomas de crises alérgicas."
+                            },
+                            {
+                                name: "Plasmócitos",
+                                location: "Tecido conjuntivo abaixo das mucosas e linfonodos",
+                                role: "Fábricas de anticorpos (imunoglobulinas)",
+                                description: "São linfócitos B transformados em fábricas especializadas. Seu interior é lotado de retículo endoplasmático rugoso para produzir milhares de anticorpos por segundo contra vírus e bactérias."
+                            },
+                            {
+                                name: "Adipócitos",
+                                location: "Tecido adiposo (hipoderme, ao redor dos rins e coração)",
+                                role: "Cofre de energia, isolamento térmico e produção hormonal",
+                                description: "Células especializadas em guardar gordura (triglicerídios), que chega a ocupar <strong>95% do peso da célula</strong> (Guyton Cap. 2), empurrando o núcleo para o cantinho. Também produzem hormônios como a <em>leptina</em> (que avisa o cérebro sobre saciedade)."
+                            },
+                            {
+                                name: "Condroblastos e Condrócitos",
+                                location: "Cartilagens (nariz, orelha, traqueia, articulações)",
+                                role: "Construção e manutenção da cartilagem",
+                                description: "Os <em>condroblastos</em> fabricam a matriz firme e flexível da cartilagem; quando ficam presos dentro de pequenas cavernas (lacunas) nessa matriz, amadurecem e viram <em>condrócitos</em>."
+                            },
+                            {
+                                name: "Osteoblastos, Osteócitos e Osteoclastos",
+                                location: "Tecido Ósseo (esqueleto)",
+                                role: "Construção, vigilância e remodelação do osso",
+                                description: "<strong>Osteoblastos:</strong> Constrói osso novo depositando colágeno e cálcio.<br><strong>Osteócitos:</strong> Osteoblastos maduros presos no osso que sentem o peso/impacto e avisam onde reforçar.<br><strong>Osteoclastos:</strong> Células gigantes com vários núcleos que dissolvem osso velho para liberar cálcio no sangue e remodelar o esqueleto (Guyton Cap. 80)."
+                            },
+                            {
+                                name: "Hemácias, Leucócitos e Plaquetas",
+                                location: "Tecido Sanguíneo (interior dos vasos)",
+                                role: "Transporte de O₂, defesa e coagulação",
+                                description: "<strong>Hemácias (Eritrócitos):</strong> 25 trilhões de discos sem núcleo cheios de hemoglobina para levar oxigênio.<br><strong>Leucócitos:</strong> Glóbulos brancos de defesa (neutrófilos, linfócitos, monócitos, eosinófilos, basófilos).<br><strong>Plaquetas:</strong> Pedaços de células que tampam vasos rasgados."
+                            }
+                        ]
+                    },
+                    {
+                        id: "conj-p3",
+                        label: "Passo 3: Os Tipos de Tecidos Conjuntivos",
+                        title: "Do Tecido Frouxo ao Osso e ao Sangue: Conhecendo Cada Variedade",
+                        summary: "Entenda por que tendões são tão duros, por que a cartilagem demora a cicatrizar e como o osso renova seu cálcio.",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "Tecido Conjuntivo Propriamente Dito (Frouxo vs. Denso)",
+                                analogy: "O frouxo é como algodão acolchoado; o denso é como uma corda de escalada trançada.",
+                                content: "Varia conforme a quantidade de fibras colágenas empacotadas:",
+                                bullets: [
+                                    "<strong>Tecido Conjuntivo Frouxo:</strong> Tem fibras soltas e muita gelatina hidratada. Fica logo abaixo dos epitélios, nutrindo-os e abrigando macrófagos e mastócitos para combater infecções.",
+                                    "<strong>Tecido Conjuntivo Denso Modelado:</strong> Feixes grossos de colágeno alinhados todos na mesma direção para suportar puxões gigantescos. Forma os <strong>tendões</strong> (ligam músculo ao osso) e <strong>ligamentos</strong> (ligam osso a osso).",
+                                    "<strong>Tecido Conjuntivo Denso Não Modelado:</strong> Fibras de colágeno entrelaçadas em várias direções para aguentar esticões de qualquer lado (ex: derme profunda da pele e cápsulas que envolvem órgãos)."
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "Tecidos de Sustentação: Cartilaginoso e Ósseo (Guyton Cap. 80)",
+                                analogy: "A cartilagem é o amortecedor liso das articulações; o osso é o cofre mineral vivo do nosso corpo.",
+                                content: "Dois tecidos rígidos com comportamentos fisiológicos bem diferentes:",
+                                bullets: [
+                                    "<strong>Tecido Cartilaginoso:</strong> É rígido, mas flexível, e <strong>não tem vasos sanguíneos nem nervos</strong>. Por isso, quando rompemos um menisco ou cartilagem do joelho, a cicatrização é muito lenta!",
+                                    "<strong>Tecido Ósseo:</strong> É altamente vascularizado e vivo! Sua dureza vem dos cristais de <strong>hidroxiapatita</strong> (cálcio + fosfato) depositados sobre fibras colágenas (que dão flexibilidade para o osso não quebrar fácil como vidro).",
+                                    "<strong>Equilíbrio do Cálcio no Sangue:</strong> Quando o cálcio do sangue cai, o hormônio <em>Paratormônio (PTH)</em> manda os <em>osteoclastos</em> dissolverem um pouquinho de osso para devolver cálcio ao sangue. Quando o cálcio sobe demais, a <em>Calcitonina</em> freia os osteoclastos."
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: "conj-p4",
+                        label: "Passo 4: Tecido Sanguíneo & Coagulação",
+                        title: "O Sangue em Movimento e o Mecanismo de Cicatrização Vascular",
+                        summary: "Como as hemácias regulam o oxigênio tecidual e como a cascata de coagulação usa o feedback positivo para salvar vidas (Guyton Cap. 1 & 33).",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "Por que o Sangue é um Tecido Conjuntivo?",
+                                analogy: "É o único tecido conjuntivo em que a matriz extracelular (o plasma) é totalmente líquida.",
+                                content: "O sangue representa cerca de 7% a 8% do peso corporal (~5 litros no adulto) e tem duas partes:",
+                                bullets: [
+                                    "<strong>Plasma (~55%):</strong> Água (91%), proteínas plasmáticas (albumina, globulinas, fibrinogênio), íons e nutrientes.",
+                                    "<strong>Elementos Figurados (~45%):</strong> Hemácias, leucócitos e plaquetas, todos fabricados na medula óssea vermelha a partir de células-tronco hematopoiéticas.",
+                                    "<strong>Função Tampão de Oxigênio (Guyton Cap. 1):</strong> A hemoglobina dentro das hemácias segura o oxigênio firmemente nos pulmões, mas o solta automaticamente quando passa por um tecido que está trabalhando duro e com pouco oxigênio."
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "Hemostasia: Como o Corpo Estanca um Sangramento (Guyton Cap. 37)",
+                                analogy: "Uma reação em dominó (feedback positivo) que constrói uma rede de proteínas para fechar o buraco do vaso.",
+                                content: "Quando um vaso sanguíneo se rompe, três etapas acontecem em sequência:",
+                                bullets: [
+                                    "<strong>1. Espasmo Vascular:</strong> O músculo da parede do vaso contrai na hora para diminuir a perda de sangue.",
+                                    "<strong>2. Tampão Plaquetário:</strong> As plaquetas grudam no colágeno exposto do vaso machucado, incham, soltam substâncias grudentas e chamam mais plaquetas.",
+                                    "<strong>3. Coagulação Sanguínea:</strong> Fatores de coagulação ativam uns aos outros em cascata até transformar o <em>fibrinogênio</em> (solúvel) em fios sólidos de <strong>fibrina</strong>, formando uma rede que prende hemácias e fecha o corte."
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                quiz: [
+                    {
+                        q: "Qual célula do tecido conjuntivo é a principal responsável por fabricar fibras colágenas, elásticas e promover a cicatrização de feridas?",
+                        options: [
+                            "Mastócito",
+                            "Fibroblasto",
+                            "Osteoclasto",
+                            "Pneumócito"
+                        ],
+                        correct: 1,
+                        explanation: "Os fibroblastos são as células construtoras do tecido conjuntivo propriamente dito, sintetizando colágeno, elastina e substância fundamental."
+                    },
+                    {
+                        q: "Qual é a diferença entre Osteoblastos, Osteócitos e Osteoclastos no tecido ósseo?",
+                        options: [
+                            "Osteoblastos destroem osso; Osteócitos produzem gordura; Osteoclastos produzem muco.",
+                            "Osteoblastos constroem matriz óssea nova; Osteócitos mantêm o osso maduro nas lacunas; Osteoclastos reabsorvem e remodelam o osso.",
+                            "Todos os três são tipos de glóbulos brancos do sangue.",
+                            "Osteoblastos ficam apenas na pele; Osteócitos no cérebro; Osteoclastos no pulmão."
+                        ],
+                        correct: 1,
+                        explanation: "'-blasto' constrói (osteoblasto), '-cito' mantém (osteócito) e '-clasto' reabsorve/quebra (osteoclasto) a matriz mineralizada do osso."
+                    },
+                    {
+                        q: "Por que os mastócitos são fundamentais no início de uma reação inflamatória ou alérgica?",
+                        options: [
+                            "Porque liberam histamina (que dilata os vasos sanguíneos e aumenta sua permeabilidade) e heparina.",
+                            "Porque fabricam bainha de mielina ao redor dos nervos.",
+                            "Porque transportam oxigênio ligado ao ferro.",
+                            "Porque bombardeiam bactérias com queratina."
+                        ],
+                        correct: 0,
+                        explanation: "Os mastócitos armazenam grânulos de histamina e heparina; ao serem ativados, liberam histamina, causando vasodilatação e edema local para recrutar células de defesa."
+                    },
+                    {
+                        q: "O que dá ao osso sua extrema dureza para suportar o peso do corpo, e o que evita que ele quebre como vidro ao menor impacto?",
+                        options: [
+                            "Queratina dá dureza; ácido hialurônico evita que quebre.",
+                            "Cristais de hidroxiapatita (cálcio e fosfato) dão dureza; fibras colágenas dão flexibilidade e resistência à tração.",
+                            "Elastina dá dureza; triglicerídios dão resistência.",
+                            "Actina dá dureza; miosina evita fraturas."
+                        ],
+                        correct: 1,
+                        explanation: "A matriz óssea combina sais minerais (hidroxiapatita) para resistência à compressão e fibras colágenas para resistência à tensão."
+                    },
+                    {
+                        q: "Por que uma lesão na cartilagem do joelho (menisco) demora muito mais para cicatrizar do que um corte na pele?",
+                        options: [
+                            "Porque a cartilagem é avascular (não possui vasos sanguíneos diretos), dificultando a chegada de células reparadoras e nutrientes.",
+                            "Porque a cartilagem é feita de neurônios que não se dividem.",
+                            "Porque os osteoclastos impedem qualquer cicatrização articular.",
+                            "Porque não existem proteínas na matriz cartilaginosa."
+                        ],
+                        correct: 0,
+                        explanation: "O tecido cartilaginoso não possui vasos sanguíneos próprios; sua nutrição depende apenas da difusão lenta a partir do pericôndrio ou do líquido sinovial."
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // 3. TECIDO MUSCULAR (TEMA: VERMELHO-CARMESIM / RUBI - MIOGLOBINA & FORÇA)
+            // =========================================================================
+            muscular: {
+                title: "Tecido Muscular",
+                badge: "Tecido Fundamental III • Tema Vermelho-Rubi",
+                subtitle: "Os motores biológicos do corpo humano: células alongadas capazes de transformar energia química (ATP) em movimento, postura, batimentos cardíacos e fluxo nos órgãos.",
+                theme: {
+                    bodyBg: "bg-rose-50/40",
+                    gradient: "from-rose-700 via-red-600 to-rose-600",
+                    tabActive: "bg-rose-600 text-white shadow-sm",
+                    subActive: "bg-rose-700 text-white shadow-sm",
+                    accentText: "text-rose-600",
+                    badgeBg: "bg-rose-50 text-rose-800 border-rose-200",
+                    iconColor: "text-rose-600",
+                    cardBorder: "border-rose-200",
+                    softBg: "bg-rose-50/70"
+                },
+                icon: "fa-dumbbell",
+                parts: [
+                    {
+                        id: "musc-p1",
+                        label: "Passo 1: O que é e os Nomes Especiais",
+                        title: "Entendendo o Tecido Muscular e seu Vocabulário Próprio",
+                        summary: "Por que a célula muscular é chamada de 'fibra' e o significado de sarcolema, sarcoplasma, retículo sarcoplasmático e sarcômero.",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "Por que a Célula Muscular se Chama 'Fibra Muscular'?",
+                                analogy: "Em vez de ser redonda como uma bola, a célula muscular foi esticada até virar um fio comprido capaz de encurtar.",
+                                content: "O tecido muscular compõe quase metade do peso do nosso corpo (~40% só de músculo esquelético). Como suas células são muito alongadas, os anatomistas chamam cada célula de <strong>fibra muscular</strong> (ou <em>miócito</em>). Além disso, as organelas dentro dela ganham o prefixo <strong>sarco-</strong> (que vem do grego <em>sarx</em> = carne/músculo):",
+                                bullets: [
+                                    "<strong>Sarcolema:</strong> É a membrana plasmática que envolve a fibra muscular.",
+                                    "<strong>Sarcoplasma:</strong> É o citoplasma da célula muscular, lotado de mitocôndrias, glicogênio e <em>mioglobina</em> (uma proteína vermelha prima da hemoglobina que guarda oxigênio dentro do músculo).",
+                                    "<strong>Retículo Sarcoplasmático:</strong> É o retículo endoplasmático liso modificado para funcionar como um <strong>cofre gigante de íons Cálcio (Ca²⁺)</strong>. Sem esse cálcio guardado, o músculo não consegue contrair!",
+                                    "<strong>Miofibrilas e Sarcômeros:</strong> Dentro de cada fibra muscular existem milhares de feixes contráteis (miofibrilas), divididos em bloquinhos repetidos chamados <strong>sarcômeros</strong> — a menor unidade que encurta durante a contração."
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "As Proteínas do Sarcômero: Actina, Miosina, Troponina e Tropomiosina",
+                                analogy: "Imagine vários remadores (miosina) puxando cordas (actina) para aproximar as duas paredes do barco (discos Z).",
+                                content: "O sarcômero fica entre duas linhas escuras chamadas <strong>Discos Z</strong> e funciona graças a quatro proteínas principais (Guyton Cap. 6):",
+                                bullets: [
+                                    "<strong>Miosina (Filamento Grosso):</strong> Tem várias 'cabeças' móveis com bracinhos que funcionam como motores microscópicos que queimam ATP.",
+                                    "<strong>Actina (Filamento Fino):</strong> É o trilho onde as cabeças de miosina se agarram e puxam para o centro.",
+                                    "<strong>Tropomiosina (A Trava):</strong> No músculo relaxado, esse fio comprido fica deitado em cima da actina, tampando os locais onde a miosina queria agarrar.",
+                                    "<strong>Troponina (A Fechadura do Cálcio):</strong> É o cadeado que segura a tropomiosina no lugar. Quando o <strong>Cálcio (Ca²⁺)</strong> se encaixa na troponina, ela gira e destrava a actina!"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: "musc-p2",
+                        label: "Passo 2: Os 3 Tipos de Células Musculares",
+                        title: "Comparando as Três Células Musculares do Nosso Corpo",
+                        summary: "Conheça as diferenças anatômicas e fisiológicas entre a fibra esquelética, o cardiomiócito e a fibra muscular lisa.",
+                        isCellsTab: true,
+                        cells: [
+                            {
+                                name: "Fibra Muscular Estriada Esquelética",
+                                location: "Presa aos ossos (bíceps, quadríceps, diafragma, língua)",
+                                role: "Movimentos voluntários, postura e respiração",
+                                description: "É uma célula cilíndrica gigante, com estrias transversais bem visíveis e <strong>vários núcleos</strong> empurrados para a borda (abaixo do sarcolema). Só contrai quando recebe uma ordem direta de um neurônio motor (controle voluntário). Divide-se em fibras lentas (vermelhas, resistentes à fadiga) e rápidas (brancas, de explosão)."
+                            },
+                            {
+                                name: "Cardiomiócito (Fibra Estriada Cardíaca)",
+                                location: "Exclusiva do coração (miocárdio)",
+                                role: "Bombeamento rítmico e involuntário do sangue",
+                                description: "Célula estriada, mais curta, <strong>ramificada em formato de Y</strong> e com 1 ou 2 núcleos bem no centro. Suas pontas são unidas por <strong>discos intercalares</strong> cheios de junções comunicantes, fazendo todas as células baterem juntas como uma única unidade (sincício funcional). Tem contração involuntária e rítmica."
+                            },
+                            {
+                                name: "Fibra Muscular Lisa (Miócito Liso)",
+                                location: "Parede do estômago, intestinos, vasos sanguíneos, bexiga, útero e íris do olho",
+                                role: "Peristaltismo, controle da pressão arterial e diâmetro da pupila",
+                                description: "Célula pequena, em formato de fuso (afinada nas pontas), com <strong>1 único núcleo central</strong> e <strong>SEM estrias</strong> (porque sua actina e miosina ficam organizadas em rede diagonal presa a <em>corpos densos</em>). Sua contração é involuntária, lenta e gasta pouquíssima energia, podendo ficar contraída por horas sem cansar."
+                            },
+                            {
+                                name: "Células Satélites (Células-Tronco Musculares)",
+                                location: "Encostadas na superfície das fibras musculares esqueléticas",
+                                role: "Regeneração e reparo após microlesões de treino ou trauma",
+                                description: "São células-tronco dormentes localizadas entre o sarcolema e a lâmina basal. Quando você faz musculação ou sofre um estiramento muscular, elas acordam, se multiplicam e se fundem às fibras danificadas para reparar e aumentar a massa muscular."
+                            }
+                        ]
+                    },
+                    {
+                        id: "musc-p3",
+                        label: "Passo 3: O Passo a Passo da Contração",
+                        title: "Do Comando do Cérebro até o Encurtamento do Músculo (Guyton Caps. 6 & 7)",
+                        summary: "A sequência completa: Acetilcolina na placa motora, Túbulos T, liberação de Cálcio e ciclo de força da miosina.",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "Etapa 1: O Aviso Chega na Junção Neuromuscular (Placa Motora)",
+                                analogy: "O neurônio libera um mensageiro químico que aperta o botão de partida na membrana do músculo.",
+                                content: "Para o músculo esquelético contrair, o impulso elétrico do nervo precisa atravessar o pequeno espaço (fenda sináptica) até o músculo:",
+                                bullets: [
+                                    "<strong>1. Liberação de Acetilcolina (ACh):</strong> O impulso elétrico chega na ponta do neurônio e libera vesículas do neurotransmissor <em>Acetilcolina</em>.",
+                                    "<strong>2. Abertura de Canais de Sódio:</strong> A acetilcolina encaixa nos receptores da fibra muscular e abre portas para o Sódio (Na⁺) entrar em enxurrada, criando uma onda elétrica (potencial de ação) que corre por todo o sarcolema.",
+                                    "<strong>3. Limpeza pela Acetilcolinesterase:</strong> Logo em seguida, a enzima <em>acetilcolinesterase</em> destrói a acetilcolina para que o músculo não fique travado contraído para sempre."
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "Etapa 2: Acoplamento Excitação-Contração e o Deslizamento",
+                                analogy: "O choque elétrico mergulha por túneis até o cofre de cálcio, abre a porta e libera a chave que destrava o motor.",
+                                content: "Agora o sinal elétrico vira força mecânica real dentro do sarcômero:",
+                                bullets: [
+                                    "<strong>1. Túbulos Transversos (Túbulos T):</strong> São túneis perfurados na membrana que levam a onda elétrica rapidamente até o fundo da fibra muscular.",
+                                    "<strong>2. Liberação de Cálcio (Ca²⁺):</strong> Ao passar pelos Túbulos T, o sinal elétrico abre os portões do <em>Retículo Sarcoplasmático</em>, inundando o interior da célula com cálcio.",
+                                    "<strong>3. Destravamento e Puxão:</strong> O cálcio liga-se à <strong>troponina</strong>, que afasta a <strong>tropomiosina</strong>. As cabeças de <strong>miosina</strong> agarram a <strong>actina</strong> e dobram o pescoço (golpe de força), puxando os discos Z para perto e encurtando o músculo!",
+                                    "<strong>4. Papel Vital do ATP no Relaxamento:</strong> Uma nova molécula de ATP precisa encaixar na cabeça da miosina para ela <em>soltar</em> a actina. Sem ATP após a morte, o músculo fica travado duro (<em>rigor mortis</em>)."
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: "musc-p4",
+                        label: "Passo 4: Segredos do Coração e do Músculo Liso",
+                        title: "Por que o Coração Nunca Cansa e Como o Músculo Liso Funciona Sem Troponina",
+                        summary: "O platô cardíaco (Guyton Cap. 5) e a contração via Calmodulina no músculo liso (Guyton Cap. 8).",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "Músculo Cardíaco: O Platô que Protege o Batimento",
+                                analogy: "Em vez de um choque rápido de milissegundos, o coração mantém a contração firme por quase 0,3 segundos para esvaziar bem as câmaras.",
+                                content: "O músculo cardíaco tem duas adaptações geniais (Guyton Caps. 5 & 9):",
+                                bullets: [
+                                    "<strong>Discos Intercalares:</strong> Conectam uma célula cardíaca à outra com túneis elétricos (junções comunicantes), garantindo que os átrios contraiam juntos e depois os ventrículos contraiam juntos.",
+                                    "<strong>Potencial de Ação com Platô:</strong> No coração, além dos canais rápidos de sódio, abrem-se <em>canais lentos de cálcio-sódio</em>. Isso segura a célula despolarizada por 0,2 a 0,3 segundos, garantindo um bombeamento completo e impedindo que o coração tenha cãibra (tetania)."
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "Músculo Liso: Contração via Calmodulina (Guyton Cap. 8)",
+                                analogy: "O músculo liso não tem troponina; ele usa uma proteína chamada Calmodulina para ligar o motor.",
+                                content: "Nos vasos sanguíneos e no intestino, o processo é mais lento e super econômico:",
+                                bullets: [
+                                    "<strong>Sem Troponina:</strong> Quando o cálcio entra no músculo liso, ele se liga à proteína <strong>Calmodulina</strong>.",
+                                    "<strong>Ativação Enzimática:</strong> O complexo Cálcio-Calmodulina ativa uma enzima (<em>cinase da cadeia leve da miosina</em>) que fosforila a miosina, fazendo-a puxar a actina presa aos <em>corpos densos</em>.",
+                                    "<strong>Mecanismo de Trava:</strong> Depois de contraído, o músculo liso consegue trancar as pontes cruzadas gastando até 300 vezes menos energia que o músculo esquelético — perfeito para manter a pressão arterial o dia inteiro!"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                quiz: [
+                    {
+                        q: "Qual é a função do Retículo Sarcoplasmático dentro da fibra muscular?",
+                        options: [
+                            "Fabricar anticorpos contra infecções bacterianas.",
+                            "Armazenar grandes quantidades de íons Cálcio (Ca²⁺) e liberá-los quando chega um impulso nervoso para iniciar a contração.",
+                            "Produzir mielina para acelerar os impulsos nervosos.",
+                            "Digerir proteínas velhas com enzimas ácidas."
+                        ],
+                        correct: 1,
+                        explanation: "O retículo sarcoplasmático é o reservatório intracelular de Ca²⁺; sua liberação destrava o complexo troponina-tropomiosina."
+                    },
+                    {
+                        q: "No sarcômero do músculo esquelético, qual proteína encobre os locais de ligação da actina no repouso e qual proteína muda de forma ao se ligar ao cálcio?",
+                        options: [
+                            "A tropomiosina encobre a actina; a troponina liga-se ao cálcio e desloca a tropomiosina.",
+                            "A mielina encobre a actina; a queratina liga-se ao cálcio.",
+                            "A hemoglobina encobre a miosina; a albumina liga-se ao cálcio.",
+                            "A calmodulina encobre o disco Z; a titina liga-se ao sódio."
+                        ],
+                        correct: 0,
+                        explanation: "No repouso a tropomiosina bloqueia os sítios ativos da actina; quando o Ca²⁺ se liga à troponina C, ela puxa a tropomiosina para o lado."
+                    },
+                    {
+                        q: "Qual estrutura exclusiva das células musculares cardíacas une uma célula à outra e permite que o impulso elétrico passe rápido por todo o coração?",
+                        options: [
+                            "Microvilosidades apicais",
+                            "Discos intercalares (ricos em junções comunicantes e desmossomos)",
+                            "Nodos de Ranvier",
+                            "Células caliciformes"
+                        ],
+                        correct: 1,
+                        explanation: "Os discos intercalares unem mecanicamente (desmossomos) e eletricamente (junções comunicantes) os cardiomiócitos, formando um sincício funcional."
+                    },
+                    {
+                        q: "O músculo liso (presente nos vasos sanguíneos e intestinos) NÃO possui troponina. Qual proteína ele utiliza para detectar o cálcio e iniciar a contração?",
+                        options: [
+                            "Calmodulina",
+                            "Queratina",
+                            "Fibrina",
+                            "Dineína"
+                        ],
+                        correct: 0,
+                        explanation: "No músculo liso, o Ca²⁺ liga-se à calmodulina, ativando a enzima cinase da cadeia leve da miosina (MLCK)."
+                    },
+                    {
+                        q: "Por que os Túbulos Transversos (Túbulos T) são essenciais para o acoplamento excitação-contração nas fibras musculares esqueléticas?",
+                        options: [
+                            "Porque levam o potencial de ação da superfície (sarcolema) rapidamente para o interior profundo da fibra, atingindo o retículo sarcoplasmático.",
+                            "Porque armazenam oxigênio ligado ao ferro.",
+                            "Porque secretam muco lubrificante entre os tendões.",
+                            "Porque produzem glóbulos vermelhos."
+                        ],
+                        correct: 0,
+                        explanation: "Os túbulos T são invaginações do sarcolema que conduzem a despolarização para o centro da fibra muscular, acionando a liberação de Ca²⁺."
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // 4. TECIDO NERVOSO (TEMA: ÍNDIGO / VIOLETA ELÉTRICO - SINAPSES & IMPULSOS)
+            // =========================================================================
+            nervoso: {
+                title: "Tecido Nervoso",
+                badge: "Tecido Fundamental IV • Tema Índigo & Violeta",
+                subtitle: "A rede de comunicação ultrarrápida do organismo: capta estímulos do ambiente, processa pensamentos e memórias e envia comandos elétricos em milissegundos.",
+                theme: {
+                    bodyBg: "bg-indigo-50/40",
+                    gradient: "from-indigo-700 via-violet-600 to-purple-700",
+                    tabActive: "bg-indigo-600 text-white shadow-sm",
+                    subActive: "bg-indigo-700 text-white shadow-sm",
+                    accentText: "text-indigo-600",
+                    badgeBg: "bg-indigo-50 text-indigo-800 border-indigo-200",
+                    iconColor: "text-indigo-600",
+                    cardBorder: "border-indigo-200",
+                    softBg: "bg-indigo-50/70"
+                },
+                icon: "fa-brain",
+                parts: [
+                    {
+                        id: "nerv-p1",
+                        label: "Passo 1: Anatomia do Neurônio",
+                        title: "As Partes do Neurônio e o Caminho do Impulso Nervoso",
+                        summary: "Entenda como os dendritos recebem mensagens, o corpo celular processa e o axônio dispara o sinal para frente.",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "O Neurônio: Uma Célula Estrelada Feita para Transmitir Informações",
+                                analogy: "Pense em uma árvore: as raízes/galhos (dendritos) captam sinais, o tronco central (corpo celular) decide o que fazer e um cabo longo (axônio) envia a ordem adiante.",
+                                content: "O tecido nervoso tem quase nenhuma matriz extracelular: as células ficam encostadas umas nas outras formando circuitos complexos. A unidade principal é o <strong>neurônio</strong>, dividido em três partes:",
+                                bullets: [
+                                    "<strong>Dendritos (As Antenas Receptoras):</strong> São prolongamentos curtos e muito ramificados que funcionam como antenas para receber mensagens químicas de milhares de outros neurônios e trazê-las até o centro da célula.",
+                                    "<strong>Corpo Celular / Soma / Pericário (O Centro de Comando):</strong> Onde fica o núcleo e os <strong>Corpúsculos de Nissl</strong> (pilhas gigantes de retículo endoplasmático rugoso e ribossomos que fabricam neurotransmissores e proteínas sem parar).",
+                                    "<strong>Axônio (O Cabo de Transmissão):</strong> Um prolongamento único e comprido (pode medir mais de 1 metro, da coluna até o dedão do pé!) que leva o impulso elétrico para longe do corpo celular até os botões terminais."
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "Sentido Único do Sinal e a Bainha de Mielina",
+                                analogy: "A bainha de mielina funciona como a capa plástica isolante de um fio elétrico, impedindo vazamento de energia e fazendo o sinal correr muito mais rápido.",
+                                content: "Para que a informação não se perca no caminho:",
+                                bullets: [
+                                    "<strong>Direção Única:</strong> O sinal sempre entra pelos <em>Dendritos</em> → passa pelo <em>Corpo Celular</em> → sai pelo <em>Axônio</em>.",
+                                    "<strong>Bainha de Mielina:</strong> Muitos axônios são enrolados por várias voltas de uma membrana gordurosa branca chamada <em>esfingomielina</em>. Essa capa funciona como isolante elétrico.",
+                                    "<strong>Nodos de Ranvier e Condução Saltatória (Guyton Cap. 5):</strong> A capa de mielina tem pequenos espaços vazios a cada 1 a 3 milímetros chamados <em>Nodos de Ranvier</em>. Em vez de o impulso elétrico andar devagar por todo o fio, ele <strong>salta de nodo em nodo</strong>! Isso aumenta a velocidade em até 50 vezes (chegando a 100 m/s = 360 km/h) e economiza muita energia."
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: "nerv-p2",
+                        label: "Passo 2: Células da Glia (Neuróglia)",
+                        title: "Quem Cuida dos Neurônios? (As Células da Glia)",
+                        summary: "Para cada neurônio existem cerca de 10 células da glia sustentando, alimentando, defendendo e isolando os circuitos nervosos.",
+                        isCellsTab: true,
+                        cells: [
+                            {
+                                name: "Oligodendrócitos",
+                                location: "Sistema Nervoso Central (Encéfalo e Medula Espinal)",
+                                role: "Fabricação da bainha de mielina no SNC",
+                                description: "Estendem vários 'braços' que se enrolam ao redor de vários axônios vizinhos ao mesmo tempo no cérebro e na medula, formando a bainha de mielina que acelera os impulsos nervosos centrais."
+                            },
+                            {
+                                name: "Células de Schwann",
+                                location: "Sistema Nervoso Periférico (Nervos do corpo)",
+                                role: "Fabricação da bainha de mielina nos nervos periféricos e regeneração",
+                                description: "Diferente do oligodendrócito, cada célula de Schwann enrola apenas <strong>um pedaço de um único axônio</strong> nos nervos periféricos. Além disso, quando um nervo do braço ou perna é cortado, elas formam um túnel guia que ajuda o axônio a crescer de novo!"
+                            },
+                            {
+                                name: "Astrócitos",
+                                location: "Sistema Nervoso Central (entre neurônios e vasos sanguíneos)",
+                                role: "Nutrição, limpeza química e Barreira Hematoencefálica",
+                                description: "São células em formato de estrela que abraçam os capilares sanguíneos do cérebro formando a <strong>Barreira Hematoencefálica</strong> (um filtro rigoroso que impede toxinas do sangue de chegarem aos neurônios). Também limpam o excesso de potássio e neurotransmissores após cada impulso."
+                            },
+                            {
+                                name: "Micróglia",
+                                location: "Espalhada por todo o Sistema Nervoso Central",
+                                role: "Polícia imunológica (macrófagos residentes do cérebro)",
+                                description: "São células pequenas e ágeis que patrulham o cérebro e a medula. Se houver uma infecção, AVC ou neurônios mortos, a micróglia se ativa, engole (fagocita) os restos celulares e microorganismos invasores."
+                            },
+                            {
+                                name: "Células Ependimárias",
+                                location: "Revestimento dos ventrículos cerebrais e canal da medula",
+                                role: "Produção e circulação do Líquor (Líquido Cefalorraquidiano)",
+                                description: "Formam uma camada parecida com um epitélio cúbico ciliado dentro das cavidades do cérebro. No plexo coroide, produzem o <strong>líquor</strong> (o líquido que amortece o cérebro contra pancadas), e seus cílios ajudam a mantê-lo circulando."
+                            }
+                        ]
+                    },
+                    {
+                        id: "nerv-p3",
+                        label: "Passo 3: O Impulso Elétrico (Potencial de Ação)",
+                        title: "Como Nasce a Eletricidade no Neurônio (Guyton Cap. 5)",
+                        summary: "Entenda de forma simples o que é o potencial de repouso (-90 mV), a despolarização pelo Sódio e a repolarização pelo Potássio.",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "O Estado de Repouso (-90 mV): Uma Bateria Carregada",
+                                analogy: "O neurônio em repouso é como uma pilha carregada: cheio de Sódio (Na⁺) esperando do lado de fora e cheio de Potássio (K⁺) do lado de dentro.",
+                                content: "Quando o neurônio está quieto esperando um estímulo, o interior da sua membrana tem carga elétrica negativa (-90 milivolts) em relação ao lado de fora. Por quê?",
+                                bullets: [
+                                    "<strong>Bomba de Sódio e Potássio (Na⁺-K⁺ ATPase):</strong> Trabalha o tempo todo gastando ATP para jogar <strong>3 íons Sódio (Na⁺) para fora</strong> e puxar <strong>2 íons Potássio (K⁺) para dentro</strong>. Como sai mais carga positiva do que entra, o interior fica negativo.",
+                                    "<strong>Vazamento de Potássio:</strong> Existem canais de vazamento que deixam um pouco de K⁺ escapar para fora, deixando proteínas negativas presas lá dentro e reforçando os -90 mV."
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "O Disparo do Impulso: Despolarização e Repolarização",
+                                analogy: "É como uma onda no estádio: abre a porta do Sódio (sobe a voltagem), fecha o Sódio e abre a porta do Potássio (desce a voltagem).",
+                                content: "Quando chega um estímulo forte o suficiente para atingir o <strong>limiar (-65 mV)</strong>, acontece o <em>Potencial de Ação</em>:",
+                                bullets: [
+                                    "<strong>1. Despolarização (Entrada explosiva de Sódio):</strong> Os canais de Sódio (Na⁺) se escancaram! O Na⁺ entra correndo para dentro da célula, mudando a carga interna de -90 mV para <strong>+35 mV</strong> em menos de 1 milissegundo.",
+                                    "<strong>2. Repolarização (Saída de Potássio):</strong> Os canais de Sódio fecham e travam, enquanto os canais de Potássio (K⁺) se abrem. O K⁺ sai da célula, trazendo a carga elétrica de volta para o negativo (-90 mV).",
+                                    "<strong>3. Lei do Tudo ou Nada:</strong> Ou o estímulo atinge o limiar e dispara um potencial de ação completo, ou não dispara nada (não existe meio impulso elétrico)."
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: "nerv-p4",
+                        label: "Passo 4: Sinapses e Neurotransmissores",
+                        title: "Como um Neurônio Conversa com o Outro (Guyton Cap. 46)",
+                        summary: "A ponte química da fenda sináptica e os principais mensageiros: Acetilcolina, Glutamato, GABA, Dopamina e Serotonina.",
+                        steps: [
+                            {
+                                stepNum: "1",
+                                heading: "A Sinapse Química: Traduzindo Eletricidade em Mensagem Química",
+                                analogy: "Como os neurônios não encostam fisicamente um no outro, o sinal elétrico precisa atravessar um pequeno rio (a fenda sináptica) usando barquinhos químicos (neurotransmissores).",
+                                content: "Na ponta final do axônio (terminal pré-sináptico), a transmissão acontece em 4 passos:",
+                                bullets: [
+                                    "<strong>1. Chegada da Onda Elétrica:</strong> O potencial de ação chega ao final do axônio.",
+                                    "<strong>2. Entrada de Cálcio (Ca²⁺):</strong> A eletricidade abre canais de Cálcio na ponta do axônio. O cálcio entra e empurra as bolsinhas (vesículas) cheias de neurotransmissores até a borda.",
+                                    "<strong>3. Liberação na Fenda Sináptica:</strong> As bolsinhas se abrem e jogam os neurotransmissores no espaço entre os dois neurônios.",
+                                    "<strong>4. Encaixe nos Receptores:</strong> Os neurotransmissores atravessam a fenda e encaixam como chave na fechadura nos receptores do neurônio seguinte, excitando-o ou acalmando-o."
+                                ]
+                            },
+                            {
+                                stepNum: "2",
+                                heading: "Os Principais Neurotransmissores do Nosso Corpo",
+                                analogy: "Alguns apertam o acelerador do cérebro (excitatórios), outros pisam no freio (inibitórios).",
+                                content: "Conheça os mensageiros mais importantes:",
+                                bullets: [
+                                    "<strong>Glutamato:</strong> O principal acelerador (excitatório) do cérebro, essencial para aprendizado e memória.",
+                                    "<strong>GABA e Glicina:</strong> Os principais freios (inibitórios) do encéfalo e da medula, acalmando os neurônios para evitar convulsões e ansiedade excessiva.",
+                                    "<strong>Acetilcolina (ACh):</strong> Faz os músculos contraírem, ativa a memória no cérebro e comanda o sistema nervoso parassimpático (repouso e digestão).",
+                                    "<strong>Dopamina e Serotonina:</strong> Regulam prazer, motivação, controle fino dos movimentos (dopamina) e humor, sono e bem-estar (serotonina)."
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                quiz: [
+                    {
+                        q: "Qual é a função dos Astrócitos (células estreladas da glia) no Sistema Nervoso Central?",
+                        options: [
+                            "Produzir osso novo nas articulações.",
+                            "Nutrir os neurônios, regular íons e formar a Barreira Hematoencefálica ao redor dos capilares cerebrais.",
+                            "Fazer os músculos esqueléticos contraírem.",
+                            "Produzir muco nas vias respiratórias."
+                        ],
+                        correct: 1,
+                        explanation: "Os astrócitos dão suporte metabólico aos neurônios, limpam excesso de potássio/neurotransmissores e participam da barreira hematoencefálica."
+                    },
+                    {
+                        q: "Qual célula fabrica a bainha de mielina no Sistema Nervoso Central (cérebro e medula) e qual a fabrica no Sistema Nervoso Periférico (nervos)?",
+                        options: [
+                            "Oligodendrócito no SNC; Célula de Schwann no SNP.",
+                            "Micróglia no SNC; Mastócito no SNP.",
+                            "Célula Ependimária no SNC; Fibroblasto no SNP.",
+                            "Astrócito no SNC; Queratinócito no SNP."
+                        ],
+                        correct: 0,
+                        explanation: "No SNC os oligodendrócitos mielinizam vários axônios; no SNP as células de Schwann envolvem segmentos individuais de axônios."
+                    },
+                    {
+                        q: "Por que a condução saltatória (nos Nodos de Ranvier) é tão vantajosa para o axônio mielinizado (Guyton Cap. 5)?",
+                        options: [
+                            "Porque bloqueia completamente a passagem de impulsos elétricos.",
+                            "Porque o impulso salta de nodo em nodo, aumentando a velocidade em até 50 vezes e economizando muita energia (ATP).",
+                            "Porque transforma neurônios em células musculares.",
+                            "Porque elimina a necessidade de sódio e potássio."
+                        ],
+                        correct: 1,
+                        explanation: "A bainha de mielina isola o axônio, fazendo a despolarização ocorrer apenas nos Nodos de Ranvier, o que acelera a condução e poupa energia da bomba Na⁺-K⁺."
+                    },
+                    {
+                        q: "Durante um Potencial de Ação no neurônio (Guyton Cap. 5), qual íon entra rapidamente causando a Despolarização, e qual íon sai em seguida causando a Repolarização?",
+                        options: [
+                            "Entra Potássio (K⁺) na despolarização; sai Cálcio (Ca²⁺) na repolarização.",
+                            "Entra Sódio (Na⁺) na despolarização; sai Potássio (K⁺) na repolarização.",
+                            "Entra Cloreto (Cl⁻) na despolarização; sai Ferro (Fe²⁺) na repolarização.",
+                            "Entra Magnésio (Mg²⁺) na despolarização; sai Sódio (Na⁺) na repolarização."
+                        ],
+                        correct: 1,
+                        explanation: "A abertura dos canais de Na⁺ promove influxo maciço de sódio (despolarização); em seguida, a abertura dos canais de K⁺ promove efluxo de potássio (repolarização)."
+                    },
+                    {
+                        q: "Qual célula da glia funciona como o 'macrófago residente' do cérebro, defendendo o Sistema Nervoso Central contra infecções e limpando restos celulares?",
+                        options: [
+                            "Micróglia",
+                            "Célula Caliciforme",
+                            "Condrócito",
+                            "Pneumócito Tipo I"
+                        ],
+                        correct: 0,
+                        explanation: "A micróglia representa a defesa fagocitária inata dentro do Sistema Nervoso Central."
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // 5. GLOSSÁRIO & QUIZ DE TERMOS DIFÍCEIS DAS ESTRUTURAS (TEMA: ESMERALDA)
+            // =========================================================================
+            termos: {
+                title: "Glossário & Quiz: Principais Termos das Estruturas",
+                badge: "Dicionário Descomplicado • Tema Esmeralda",
+                subtitle: "Todas aquelas palavras difíceis que aparecem nos livros de Anatomia e Fisiologia traduzidas para uma linguagem simples e fácil de entender, seguidas de um quiz de fixação!",
+                theme: {
+                    bodyBg: "bg-emerald-50/40",
+                    gradient: "from-emerald-700 via-teal-600 to-green-600",
+                    tabActive: "bg-emerald-600 text-white shadow-sm",
+                    subActive: "bg-emerald-700 text-white shadow-sm",
+                    accentText: "text-emerald-600",
+                    badgeBg: "bg-emerald-50 text-emerald-800 border-emerald-200",
+                    iconColor: "text-emerald-600",
+                    cardBorder: "border-emerald-200",
+                    softBg: "bg-emerald-50/70"
+                },
+                icon: "fa-book-medical",
+                dictionary: [
+                    {
+                        term: "Lâmina Basal",
+                        category: "Tecido Epitelial",
+                        simple: "O 'tapete de apoio' feito de proteínas onde as células epiteliais ficam coladas, separando o epitélio do tecido conjuntivo abaixo e filtrando nutrientes."
+                    },
+                    {
+                        term: "Glicocálice",
+                        category: "Tecido Epitelial",
+                        simple: "Camada fofa de açúcares na superfície externa da membrana celular (Guyton Cap. 2) que dá carga negativa, ajuda as células a grudarem e reconhece hormônios."
+                    },
+                    {
+                        term: "Microvilosidades (Borda em Escova)",
+                        category: "Tecido Epitelial",
+                        simple: "Milhares de dobrinhas microscópicas (parecendo dedos de luva) no topo das células do intestino e rins para aumentar a área de absorção de nutrientes."
+                    },
+                    {
+                        term: "Zônula de Oclusão",
+                        category: "Tecido Epitelial",
+                        simple: "Uma costura proteica super apertada ('zíper impermeável') no topo entre duas células epiteliais para impedir que líquidos vazem pelo vão entre elas."
+                    },
+                    {
+                        term: "Desmossomos",
+                        category: "Tecido Epitelial / Cardíaco",
+                        simple: "Botões ou rebites de proteína que prendem fortemente o esqueleto interno de uma célula ao da vizinha para o tecido não rasgar quando puxado."
+                    },
+                    {
+                        term: "Axonema e Dineína",
+                        category: "Tecido Epitelial",
+                        simple: "O 'motor interno' dos cílios móveis (9 pares de microtúbulos ao redor + 2 no centro). A dineína é a proteína motora que queima ATP para fazer o cílio bater."
+                    },
+                    {
+                        term: "Lúmen (Luz do Órgão)",
+                        category: "Anatomia Geral",
+                        simple: "É simplesmente o espaço oco por dentro de um órgão tubular (como o interior do intestino onde passa a comida ou o interior de um vaso onde passa o sangue)."
+                    },
+                    {
+                        term: "Matriz Extracelular (MEC)",
+                        category: "Tecido Conjuntivo",
+                        simple: "Tudo o que fica do lado de fora entre as células: é formada pela gelatina hidratada (substância fundamental) + fibras proteicas (colágeno, elastina e reticulares)."
+                    },
+                    {
+                        term: "Substância Fundamental & Proteoglicanos",
+                        category: "Tecido Conjuntivo",
+                        simple: "Gel transparente rico em ácido hialurônico e proteoglicanos que segura água entre as células, permitindo que nutrientes nadem dos capilares até as células."
+                    },
+                    {
+                        term: "Hidroxiapatita",
+                        category: "Tecido Conjuntivo (Ósseo)",
+                        simple: "Cristais minerais super duros feitos de cálcio e fosfato que se depositam sobre o colágeno para deixar os ossos rígidos."
+                    },
+                    {
+                        term: "Fagocitose e Pinocitose",
+                        category: "Fisiologia Celular",
+                        simple: "Fagocitose é quando a célula 'come' partículas grandes como bactérias (feita por macrófagos e neutrófilos). Pinocitose é quando a célula 'bebe' gotinhas de líquido com nutrientes."
+                    },
+                    {
+                        term: "Hemostasia",
+                        category: "Tecido Conjuntivo (Sanguíneo)",
+                        simple: "Conjunto de mecanismos que o corpo usa para estancar um sangramento quando um vaso rompe (espasmo do vaso + tampão de plaquetas + rede de fibrina)."
+                    },
+                    {
+                        term: "Sarcolema e Sarcoplasma",
+                        category: "Tecido Muscular",
+                        simple: "Nomes especiais dados à membrana plasmática (sarcolema) e ao citoplasma (sarcoplasma) da fibra muscular."
+                    },
+                    {
+                        term: "Sarcômero e Discos Z",
+                        category: "Tecido Muscular",
+                        simple: "O sarcômero é o bloquinho microscópico que encurta para o músculo contrair; os Discos Z são as duas paredes laterais desse bloquinho que são puxadas para perto."
+                    },
+                    {
+                        term: "Retículo Sarcoplasmático",
+                        category: "Tecido Muscular",
+                        simple: "Bolsa interna da célula muscular que funciona como um cofre cheio de íons Cálcio (Ca²⁺), liberando-os para disparar a contração."
+                    },
+                    {
+                        term: "Túbulos Transversos (Túbulos T)",
+                        category: "Tecido Muscular",
+                        simple: "Túneis perfurados na membrana do músculo que levam o impulso elétrico da superfície rapidamente para o interior profundo da fibra muscular."
+                    },
+                    {
+                        term: "Calmodulina",
+                        category: "Tecido Muscular Liso",
+                        simple: "Proteína que substitui a troponina no músculo liso: ela agarra o cálcio e ativa a enzima que faz a miosina puxar a actina."
+                    },
+                    {
+                        term: "Discos Intercalares",
+                        category: "Tecido Muscular Cardíaco",
+                        simple: "Conexões especiais entre as pontas das células do coração que prendem uma célula na outra e deixam a eletricidade passar instantaneamente para todas baterem juntas."
+                    },
+                    {
+                        term: "Pericário (Soma) e Corpúsculos de Nissl",
+                        category: "Tecido Nervoso",
+                        simple: "Pericário é o corpo central do neurônio; Corpúsculos de Nissl são pilhas gigantes de retículo endoplasmático rugoso dentro dele que fabricam proteínas sem parar."
+                    },
+                    {
+                        term: "Bainha de Mielina e Nodos de Ranvier",
+                        category: "Tecido Nervoso",
+                        simple: "A bainha de mielina é a capa isolante de gordura ao redor do axônio; os Nodos de Ranvier são os pequenos intervalos sem capa onde o impulso elétrico 'salta' em alta velocidade."
+                    },
+                    {
+                        term: "Despolarização e Repolarização",
+                        category: "Eletrofisiologia Nervosa",
+                        simple: "Despolarização é a entrada rápida de Sódio (Na⁺) que torna o interior da célula positivo (+35 mV); Repolarização é a saída de Potássio (K⁺) que devolve a carga negativa (-90 mV)."
+                    },
+                    {
+                        term: "Fenda Sináptica e Neurotransmissores",
+                        category: "Tecido Nervoso",
+                        simple: "Fenda sináptica é o microespaço vazio entre dois neurônios; neurotransmissores (como acetilcolina, glutamato e GABA) são os mensageiros químicos que atravessam esse espaço."
+                    }
+                ],
+                quiz: [
+                    {
+                        q: "Nos livros de anatomia, o que significa o termo 'Lúmen' (ou luz de um órgão)?",
+                        options: [
+                            "A camada externa de gordura que envolve o coração.",
+                            "O espaço oco interior de um órgão tubular, como o interior do intestino ou de um vaso sanguíneo.",
+                            "O núcleo central de um neurônio motor.",
+                            "A enzima que digere proteínas no estômago."
+                        ],
+                        correct: 1,
+                        explanation: "Lúmen designa a cavidade interna de estruturas tubulares (intestino, vasos sanguíneos, túbulos renais, traqueia)."
+                    },
+                    {
+                        q: "Se uma questão mencionar 'Discos Intercalares', de qual órgão e estrutura estamos falando?",
+                        options: [
+                            "Do osso, referindo-se aos cristais de cálcio.",
+                            "Do coração, referindo-se às junções que unem as células musculares cardíacas permitindo a passagem rápida do impulso elétrico.",
+                            "Do pulmão, referindo-se aos sacos alveolares.",
+                            "Do cérebro, referindo-se à bainha de mielina."
+                        ],
+                        correct: 1,
+                        explanation: "Os discos intercalares são exclusivos do músculo estriado cardíaco e conectam os cardiomiócitos elétrica e mecanicamente."
+                    },
+                    {
+                        q: "O que são os 'Corpúsculos de Nissl' encontrados no corpo celular (pericário) dos neurônios?",
+                        options: [
+                            "Acúmulos de retículo endoplasmático granular e ribossomos responsáveis pela intensa síntese proteica neuronal.",
+                            "Bolsas de gordura que armazenam triglicerídios.",
+                            "Cílios móveis que empurram o líquor cerebral.",
+                            "Cristais de hidroxiapatita mineralizados."
+                        ],
+                        correct: 0,
+                        explanation: "Os corpúsculos de Nissl correspondem a aglomerados de retículo endoplasmático rugoso (granular) que sustentam a alta produção de proteínas e neurotransmissores do neurônio."
+                    },
+                    {
+                        q: "Qual é a diferença simples entre 'Fagocitose' e 'Pinocitose'?",
+                        options: [
+                            "Fagocitose é a célula engolindo partículas grandes (como bactérias); Pinocitose é a célula englobando pequenas gotículas de líquido extracelular.",
+                            "Fagocitose ocorre apenas nos ossos; Pinocitose ocorre apenas nos cabelos.",
+                            "Fagocitose é a saída de potássio; Pinocitose é a entrada de sódio.",
+                            "São sinônimos para a quebra de glicose sem oxigênio."
+                        ],
+                        correct: 0,
+                        explanation: "Fagocitose ('comer celular') engloba partículas sólidas grandes; pinocitose ('beber celular') absorve fluidos e solutos dissolvidos em pequenas vesículas."
+                    },
+                    {
+                        q: "O que são 'Microvilosidades' (ou borda em escova) e por que existem no intestino?",
+                        options: [
+                            "São neurônios sensitivos que detectam dor abdominal.",
+                            "São projeções microscópicas da membrana apical que aumentam drasticamente a superfície de contato para absorver nutrientes.",
+                            "São fibras colágenas que prendem o intestino à coluna vertebral.",
+                            "São canais de cálcio do retículo sarcoplasmático."
+                        ],
+                        correct: 1,
+                        explanation: "As microvilosidades multiplicam a área da membrana apical dos enterócitos e células tubulares renais, potencializando a absorção."
+                    },
+                    {
+                        q: "O que significa 'Hidroxiapatita' no estudo do tecido ósseo?",
+                        options: [
+                            "É o hormônio produzido pela tireoide para baixar o cálcio.",
+                            "São os cristais minerais de fosfato de cálcio depositados sobre o colágeno que conferem rigidez e dureza ao osso.",
+                            "É a membrana que reveste os pulmões.",
+                            "É o neurotransmissor inibitório da medula espinal."
+                        ],
+                        correct: 1,
+                        explanation: "A hidroxiapatita é o componente mineral inorgânico (fosfato de cálcio cristalino) responsável pela dureza característica do tecido ósseo."
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // 6. PREFIXOS & SUFIXOS (TEMA: CIANO / AZUL-OCEANO)
+            // =========================================================================
+            prefixos: {
+                title: "Prefixos & Sufixos da Anatofisiologia",
+                badge: "Etimologia Científica • Tema Ciano-Oceano",
+                subtitle: "Aprenda a decifrar qualquer palavra da biologia e da medicina quebrando-a em pedacinhos (prefixos e sufixos) — e depois pratique no Quiz!",
+                theme: {
+                    bodyBg: "bg-cyan-50/40",
+                    gradient: "from-cyan-700 via-sky-700 to-blue-700",
+                    tabActive: "bg-cyan-600 text-white shadow-sm",
+                    subActive: "bg-cyan-700 text-white shadow-sm",
+                    accentText: "text-cyan-600",
+                    badgeBg: "bg-cyan-50 text-cyan-800 border-cyan-200",
+                    iconColor: "text-cyan-600",
+                    cardBorder: "border-cyan-200",
+                    softBg: "bg-cyan-50/70"
+                },
+                icon: "fa-spell-check",
+                glossary: [
+                    { term: "-blasto", type: "Sufixo", meaning: "Célula jovem, imatura, que trabalha intensamente fabricando matriz ou se dividindo.", examples: "Fibroblasto, Osteoblasto, Condroblasto, Eritroblasto" },
+                    { term: "-cito", type: "Sufixo", meaning: "Célula madura, adulta, residente, que mantém o tecido funcionando.", examples: "Fibrócito, Osteócito, Condrócito, Adipócito, Cardiomiócito" },
+                    { term: "-clasto", type: "Sufixo", meaning: "Célula que quebra, dissolve, reabsorve ou remodela estruturas.", examples: "Osteoclasto, Condroclasto" },
+                    { term: "Mio- / Sarco-", type: "Prefixo", meaning: "Relativo ao tecido muscular ou à carne (do grego mys e sarx).", examples: "Miocárdio, Miofibrila, Sarcômero, Sarcolema, Sarcoplasma, Retículo Sarcoplasmático" },
+                    { term: "Osteo-", type: "Prefixo", meaning: "Relativo ao osso ou tecido ósseo.", examples: "Osteoblasto, Osteócito, Osteoclasto, Osteoide, Osteoporose" },
+                    { term: "Condro-", type: "Prefixo", meaning: "Relativo à cartilagem.", examples: "Condroblasto, Condrócito, Pericôndrio, Sulfato de Condroitina" },
+                    { term: "Eritro- / Leuco- / Trombo-", type: "Prefixo", meaning: "Vermelho (hemácia) / Branco (glóbulo branco) / Coágulo (plaqueta).", examples: "Eritrócito, Leucócito, Trombócito, Eritropoiese" },
+                    { term: "Neuro- / Glia-", type: "Prefixo / Radical", meaning: "Relativo ao nervo/neurônio / Cola ou sustentação neural.", examples: "Neurotransmissor, Junção Neuromuscular, Neuróglia, Micróglia, Oligodendrócito" },
+                    { term: "Epi- / Peri- / Endo-", type: "Prefixo", meaning: "Sobre (por fora) / Ao redor de / Dentro (interno).", examples: "Epiderme, Epimísio, Pericôndrio, Periósteo, Endotélio, Endomísio, Retículo Endoplasmático" },
+                    { term: "-lema", type: "Sufixo", meaning: "Membrana, envoltório ou bainha celular.", examples: "Sarcolema (membrana da fibra muscular), Axolema, Neurilema" },
+                    { term: "Hemo- / Hemato-", type: "Prefixo", meaning: "Relativo ao sangue.", examples: "Hemoglobina, Hemostasia, Hematopoiese, Barreira Hematoencefálica" },
+                    { term: "Fago- / Pino- / Auto- / -lise", type: "Prefixo / Sufixo", meaning: "Comer / Beber / Próprio / Quebra ou digestão.", examples: "Fagocitose, Pinocitose, Autofagia, Autólise, Lisossomo, Hidrólise" },
+                    { term: "Hiper- / Hipo- / Iso-", type: "Prefixo", meaning: "Acima ou excesso / Abaixo ou deficiência / Igual.", examples: "Hipertrofia, Hiperpolarização, Hipotrofia, Hipocalcemia, Isotônico, Isométrico" },
+                    { term: "-trofia / -plasia", type: "Sufixo", meaning: "Crescimento em tamanho/volume celular / Formação ou multiplicação (número de células).", examples: "Hipertrofia muscular, Atrofia por desnervação, Hiperplasia" },
+                    { term: "Adeno- / -crino", type: "Prefixo / Sufixo", meaning: "Glândula / Secretar ou separar.", examples: "Adenosina (ATP), Glândula Endócrina, Glândula Exócrina, Merócrina, Holócrina" }
+                ],
+                quiz: [
+                    {
+                        q: "Na nomenclatura das células, qual é a diferença prática entre os sufixos '-blasto', '-cito' e '-clasto'?",
+                        options: [
+                            "'-blasto' indica célula que destrói; '-cito' indica célula tronco; '-clasto' indica célula hormonal.",
+                            "'-blasto' indica célula jovem construtora; '-cito' indica célula madura de manutenção; '-clasto' indica célula que reabsorve/dissolve matriz.",
+                            "'-blasto' existe só no cérebro; '-cito' só no sangue; '-clasto' só na pele.",
+                            "São sinônimos exatos sem diferença de função."
+                        ],
+                        correct: 1,
+                        explanation: "Exemplo clássico no osso: Osteoblasto (constrói matriz), Osteócito (mantém o osso maduro) e Osteoclasto (reabsorve osso)."
+                    },
+                    {
+                        q: "Sempre que você vir o prefixo 'Sarco-' (como em sarcômero, sarcolema e retículo sarcoplasmático), a qual tecido ele pertence?",
+                        options: [
+                            "Tecido Cartilaginoso",
+                            "Tecido Epitelial",
+                            "Tecido Muscular",
+                            "Tecido Ósseo"
+                        ],
+                        correct: 2,
+                        explanation: "Do grego 'sarx' (carne/músculo), 'sarco-' identifica estruturas próprias da célula muscular."
+                    },
+                    {
+                        q: "Analisando os prefixos 'Epi-', 'Peri-' e 'Endo-' aplicados às capas do músculo (epimísio, perimísio, endomísio), o que eles significam?",
+                        options: [
+                            "Por dentro, no meio e por fora.",
+                            "Por fora (sobre), ao redor de (feixes) e por dentro (envolvendo cada fibra).",
+                            "Jovem, adulto e velho.",
+                            "Rápido, médio e lento."
+                        ],
+                        correct: 1,
+                        explanation: "'Epi-' = sobre/externo; 'Peri-' = ao redor de; 'Endo-' = dentro/interno."
+                    },
+                    {
+                        q: "Qual é a diferença entre 'Hipertrofia' e 'Hiperplasia'?",
+                        options: [
+                            "Hipertrofia é o aumento do número de células; Hiperplasia é o aumento do tamanho da célula.",
+                            "Hipertrofia é o aumento do tamanho/volume da célula existente; Hiperplasia é o aumento do número de células por divisão.",
+                            "Hipertrofia ocorre só nos ossos; Hiperplasia ocorre só nos neurônios.",
+                            "Ambas significam diminuição do órgão."
+                        ],
+                        correct: 1,
+                        explanation: "'-trofia' significa crescimento em volume/nutrição celular; '-plasia' significa multiplicação do número de células."
+                    },
+                    {
+                        q: "O sufixo '-lema' em palavras como 'Sarcolema' e 'Axolema' significa:",
+                        options: [
+                            "Núcleo celular",
+                            "Membrana plasmática ou envoltório celular",
+                            "Enzima digestiva",
+                            "Filamento de cálcio"
+                        ],
+                        correct: 1,
+                        explanation: "'-lema' designa a membrana externa que envolve a célula muscular (sarcolema) ou o axônio (axolema)."
+                    }
+                ]
+            },
+
+            // =========================================================================
+            // 7. CRÉDITOS (TEMA: GRAFITE / ARDÓSIA)
+            // =========================================================================
+            creditos: {
+                title: "Créditos & Referências",
+                badge: "Autoria & Fontes Científicas • Tema Grafite",
+                subtitle: "Idealização, desenvolvimento didático e bibliografia médica utilizada nesta plataforma.",
+                theme: {
+                    bodyBg: "bg-slate-100/60",
+                    gradient: "from-slate-800 via-slate-900 to-zinc-900",
+                    tabActive: "bg-slate-800 text-white shadow-sm",
+                    subActive: "bg-slate-800 text-white shadow-sm",
+                    accentText: "text-slate-700",
+                    badgeBg: "bg-slate-100 text-slate-800 border-slate-300",
+                    iconColor: "text-slate-700",
+                    cardBorder: "border-slate-200",
+                    softBg: "bg-slate-50"
+                },
+                icon: "fa-award"
+            }
+        };
+
+        // =========================================================================
+        // ESTADO DA APLICAÇÃO
+        // =========================================================================
+        let state = {
+            currentMainTab: 'epitelial',
+            currentSubTab: 'epi-p1',
+            quizAnswers: {},
+            glossaryFilter: '',
+            termsFilter: '',
+            termsCategory: 'Todos'
+        };
+
+        // =========================================================================
+        // INICIALIZAÇÃO E NAVEGAÇÃO COM TEMAS DINÂMICOS
+        // =========================================================================
+        function init() {
+            selectMainTab('epitelial');
+            updateGlobalScore();
+        }
+
+        function selectMainTab(tabKey) {
+            state.currentMainTab = tabKey;
+            const data = DATABASE[tabKey];
+            const theme = data.theme;
+
+            // Aplica cor de fundo suave na página inteira conforme o tecido escolhido
+            const body = document.getElementById('app-body');
+            body.className = `${theme.bodyBg} text-slate-800 antialiased min-h-screen flex flex-col transition-colors duration-500`;
+
+            // Atualiza logotipo e destaque no topo conforme a cor do tecido
+            document.getElementById('brand-logo-box').className = `w-10 h-10 rounded-xl bg-gradient-to-br ${theme.gradient} flex items-center justify-center text-white shadow-md transition-all duration-300`;
+            document.getElementById('brand-accent').className = `${theme.accentText} transition-colors`;
+
+            // Atualiza estilo das abas principais
+            document.querySelectorAll('.main-tab-btn').forEach(btn => {
+                btn.className = "main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900";
+            });
+            const activeBtn = document.getElementById(`tab-${tabKey}`);
+            if (activeBtn) {
+                activeBtn.className = `main-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${theme.tabActive}`;
+            }
+
+            // Atualiza Hero Banner com o gradiente temático
+            const banner = document.getElementById('hero-banner');
+            banner.className = `mb-6 rounded-2xl p-5 sm:p-7 text-white shadow-lg transition-all duration-300 bg-gradient-to-r ${theme.gradient}`;
+            document.getElementById('hero-badge').textContent = data.badge;
+            document.getElementById('hero-title').textContent = data.title;
+            document.getElementById('hero-subtitle').textContent = data.subtitle;
+            document.getElementById('hero-icon-box').innerHTML = `<i class="fa-solid ${data.icon}"></i>`;
+
+            // Configura Sub-abas
+            const subWrapper = document.getElementById('subtabs-wrapper');
+            subWrapper.innerHTML = '';
+
+            if (tabKey === 'creditos') {
+                subWrapper.classList.add('hidden');
+                renderCredits();
+                return;
+            }
+
+            subWrapper.classList.remove('hidden');
+
+            if (tabKey === 'termos') {
+                const subOptions = [
+                    { id: 'termos-lista', label: 'Dicionário dos Principais Termos', icon: 'fa-book-open' },
+                    { id: 'termos-quiz', label: 'Quiz: Termos das Estruturas', icon: 'fa-circle-question' }
+                ];
+                subOptions.forEach(opt => {
+                    subWrapper.appendChild(createSubTabButton(opt.id, opt.label, opt.icon));
+                });
+                selectSubTab('termos-lista');
+            } else if (tabKey === 'prefixos') {
+                const subOptions = [
+                    { id: 'pref-glossario', label: 'Dicionário de Prefixos & Sufixos', icon: 'fa-book-open' },
+                    { id: 'pref-quiz', label: 'Quiz: Prefixos & Sufixos', icon: 'fa-circle-question' }
+                ];
+                subOptions.forEach(opt => {
+                    subWrapper.appendChild(createSubTabButton(opt.id, opt.label, opt.icon));
+                });
+                selectSubTab('pref-glossario');
+            } else {
+                // Subabas para os 4 Tecidos (Passos + Células + Quiz)
+                data.parts.forEach(part => {
+                    const icon = part.isCellsTab ? 'fa-bacteria' : 'fa-book-medical';
+                    subWrapper.appendChild(createSubTabButton(part.id, part.label, icon));
+                });
+                const quizBtn = createSubTabButton(`${tabKey}-quiz`, `Quiz: ${data.title}`, 'fa-clipboard-question');
+                subWrapper.appendChild(quizBtn);
+
+                selectSubTab(data.parts[0].id);
+            }
+        }
+
+        function createSubTabButton(subId, label, iconClass) {
+            const btn = document.createElement('button');
+            btn.id = `subtab-${subId}`;
+            btn.onclick = () => selectSubTab(subId);
+            btn.className = "subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100";
+            btn.innerHTML = `<i class="fa-solid ${iconClass}"></i> <span>${label}</span>`;
+            return btn;
+        }
+
+        function selectSubTab(subId) {
+            state.currentSubTab = subId;
+            const tabKey = state.currentMainTab;
+            const theme = DATABASE[tabKey].theme;
+
+            // Atualiza estilo das sub-abas
+            document.querySelectorAll('.subtab-btn').forEach(btn => {
+                btn.className = "subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100";
+            });
+            const activeSub = document.getElementById(`subtab-${subId}`);
+            if (activeSub) {
+                const isQuiz = subId.includes('quiz');
+                activeSub.className = isQuiz
+                    ? "subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-amber-500 text-white shadow-sm"
+                    : `subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${theme.subActive}`;
+            }
+
+            const viewport = document.getElementById('content-viewport');
+            viewport.classList.remove('animate-fade-in');
+            void viewport.offsetWidth;
+            viewport.classList.add('animate-fade-in');
+
+            if (subId === 'termos-lista') {
+                renderTermsDictionary();
+            } else if (subId === 'pref-glossario') {
+                renderPrefixesGlossary();
+            } else if (subId.endsWith('-quiz')) {
+                renderQuiz(tabKey);
+            } else {
+                const partData = DATABASE[tabKey].parts.find(p => p.id === subId);
+                if (partData.isCellsTab) {
+                    renderCellsTab(partData, tabKey);
+                } else {
+                    renderStudyPart(partData, tabKey);
+                }
+            }
+        }
+
+        // =========================================================================
+        // RENDERIZAÇÃO DOS PASSOS DIDÁTICOS (COM ANALOGIAS E PASSO A PASSO)
+        // =========================================================================
+        function renderStudyPart(part, tabKey) {
+            const viewport = document.getElementById('content-viewport');
+            const theme = DATABASE[tabKey].theme;
+            const partsList = DATABASE[tabKey].parts;
+            const currentIndex = partsList.findIndex(p => p.id === part.id);
+            const nextPart = partsList[currentIndex + 1];
+
+            let stepsHTML = part.steps.map(st => `
+                <div class="bg-white rounded-2xl border ${theme.cardBorder} p-5 sm:p-7 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-9 h-9 rounded-xl ${theme.badgeBg} border font-extrabold text-sm flex items-center justify-center shrink-0">
+                            ${st.stepNum}
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900">${st.heading}</h3>
+                    </div>
+
+                    <!-- Analogia para facilitar o entendimento -->
+                    <div class="mb-4 p-3.5 rounded-xl ${theme.softBg} border ${theme.cardBorder} flex items-start gap-3">
+                        <i class="fa-solid fa-lightbulb ${theme.iconColor} mt-0.5 text-base shrink-0"></i>
+                        <p class="text-xs sm:text-sm text-slate-700">
+                            <strong class="text-slate-900">Analogia Fácil:</strong> ${st.analogy}
+                        </p>
+                    </div>
+
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-4">
+                        ${st.content}
+                    </p>
+
+                    <ul class="space-y-3">
+                        ${st.bullets.map(b => `
+                            <li class="flex items-start gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+                                <i class="fa-solid fa-circle-check ${theme.iconColor} mt-1 shrink-0"></i>
+                                <span>${b}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `).join('');
+
+            const nextButtonHTML = nextPart
+                ? `<button onclick="selectSubTab('${nextPart.id}')" class="px-5 py-3 rounded-xl ${theme.tabActive} hover:opacity-95 text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                        <span>Próximo: ${nextPart.label}</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                   </button>`
+                : `<button onclick="selectSubTab('${tabKey}-quiz')" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-clipboard-question"></i>
+                        <span>Fazer o Quiz deste Tecido</span>
+                   </button>`;
+
+            viewport.innerHTML = `
+                <div class="mb-5 ${theme.softBg} border ${theme.cardBorder} rounded-2xl p-4 sm:p-5">
+                    <span class="text-xs font-bold uppercase tracking-wider ${theme.accentText}">${part.label}</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">${part.title}</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">${part.summary}</p>
+                </div>
+
+                <div class="space-y-6">
+                    ${stepsHTML}
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    ${nextButtonHTML}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // RENDERIZAÇÃO DA SUBABA EXCLUSIVA DAS CÉLULAS DE CADA TECIDO
+        // =========================================================================
+        function renderCellsTab(part, tabKey) {
+            const viewport = document.getElementById('content-viewport');
+            const theme = DATABASE[tabKey].theme;
+            const partsList = DATABASE[tabKey].parts;
+            const currentIndex = partsList.findIndex(p => p.id === part.id);
+            const nextPart = partsList[currentIndex + 1];
+
+            const cellsGridHTML = part.cells.map(cell => `
+                <div class="bg-white rounded-2xl border ${theme.cardBorder} p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-xl ${theme.badgeBg} border flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-circle-dot text-base"></i>
+                                </div>
+                                <h3 class="text-lg font-extrabold text-slate-900 leading-tight">${cell.name}</h3>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5 mb-3 text-xs">
+                            <div class="flex items-center gap-2 text-slate-600">
+                                <i class="fa-solid fa-location-dot ${theme.iconColor} w-4 text-center"></i>
+                                <span><strong>Onde fica:</strong> ${cell.location}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-slate-600">
+                                <i class="fa-solid fa-bolt ${theme.iconColor} w-4 text-center"></i>
+                                <span><strong>Missão principal:</strong> ${cell.role}</span>
+                            </div>
+                        </div>
+
+                        <p class="text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                            ${cell.description}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+
+            viewport.innerHTML = `
+                <div class="mb-6 ${theme.softBg} border ${theme.cardBorder} rounded-2xl p-4 sm:p-5">
+                    <span class="text-xs font-bold uppercase tracking-wider ${theme.accentText}">${part.label}</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">${part.title}</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">${part.summary}</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    ${cellsGridHTML}
+                </div>
+
+                ${nextPart ? `
+                    <div class="mt-8 flex justify-end">
+                        <button onclick="selectSubTab('${nextPart.id}')" class="px-5 py-3 rounded-xl ${theme.tabActive} hover:opacity-95 text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                            <span>Próximo: ${nextPart.label}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        // =========================================================================
+        // RENDERIZAÇÃO DA ABA ÚNICA DE GLOSSÁRIO DOS PRINCIPAIS TERMOS
+        // =========================================================================
+        function renderTermsDictionary() {
+            const viewport = document.getElementById('content-viewport');
+            const items = DATABASE.termos.dictionary;
+            const categories = ['Todos', ...new Set(items.map(i => i.category))];
+
+            const catButtonsHTML = categories.map(cat => {
+                const isActive = state.termsCategory === cat;
+                return `
+                    <button onclick="setTermsCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isActive ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+
+            viewport.innerHTML = `
+                <div class="bg-white rounded-2xl border border-emerald-200 p-5 sm:p-6 shadow-sm mb-6 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Dicionário Descomplicado de Estruturas & Termos Difíceis</h3>
+                            <p class="text-sm text-slate-500">Todos os termos técnicos vistos nos tecidos explicados em linguagem simples e direta.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                <input 
+                                    type="text" 
+                                    oninput="filterTermsDictionary(this.value)"
+                                    value="${state.termsFilter}"
+                                    placeholder="Buscar termo (ex: sarcômero, lúmen)..." 
+                                    class="pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-64"
+                                >
+                            </div>
+                            <button onclick="selectSubTab('termos-quiz')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-play"></i> Fazer Quiz dos Termos
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                        ${catButtonsHTML}
+                    </div>
+                </div>
+
+                <div id="terms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${buildTermsCards(items, state.termsFilter, state.termsCategory)}
+                </div>
+            `;
+        }
+
+        function buildTermsCards(items, filterText, category) {
+            const q = filterText.toLowerCase().trim();
+            const filtered = items.filter(item => {
+                const matchCat = category === 'Todos' || item.category === category;
+                const matchText = item.term.toLowerCase().includes(q) || item.simple.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+                return matchCat && matchText;
+            });
+
+            if (filtered.length === 0) {
+                return `<div class="col-span-full text-center py-10 text-slate-500 bg-white rounded-2xl border border-slate-200">
+                    Nenhum termo encontrado para esta busca.
+                </div>`;
+            }
+
+            return filtered.map(item => `
+                <div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                            <h4 class="text-base font-extrabold text-emerald-900 leading-snug">
+                                ${item.term}
+                            </h4>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                                ${item.category}
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            ${item.simple}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterTermsDictionary(val) {
+            state.termsFilter = val;
+            const grid = document.getElementById('terms-grid');
+            if (grid) {
+                grid.innerHTML = buildTermsCards(DATABASE.termos.dictionary, state.termsFilter, state.termsCategory);
+            }
+        }
+
+        function setTermsCategory(cat) {
+            state.termsCategory = cat;
+            renderTermsDictionary();
+        }
+
+        // =========================================================================
+        // RENDERIZAÇÃO DE PREFIXOS & SUFIXOS
+        // =========================================================================
+        function renderPrefixesGlossary() {
+            const viewport = document.getElementById('content-viewport');
+            const items = DATABASE.prefixos.glossary;
+
+            viewport.innerHTML = `
+                <div class="bg-white rounded-2xl border border-cyan-200 p-5 sm:p-6 shadow-sm mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Radicais, Prefixos e Sufixos Celulares</h3>
+                            <p class="text-sm text-slate-500">Pesquise qualquer prefixo ou sufixo para entender a origem das palavras.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                <input 
+                                    type="text" 
+                                    oninput="filterGlossary(this.value)"
+                                    value="${state.glossaryFilter}"
+                                    placeholder="Buscar radical (ex: sarco, blasto)..." 
+                                    class="pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 w-full sm:w-64"
+                                >
+                            </div>
+                            <button onclick="selectSubTab('pref-quiz')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-play"></i> Fazer Quiz de Prefixos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${buildGlossaryCards(items, state.glossaryFilter)}
+                </div>
+            `;
+        }
+
+        function buildGlossaryCards(items, filterText) {
+            const query = filterText.toLowerCase().trim();
+            const filtered = items.filter(item => 
+                item.term.toLowerCase().includes(query) ||
+                item.meaning.toLowerCase().includes(query) ||
+                item.examples.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                return `<div class="col-span-full text-center py-10 text-slate-500 bg-white rounded-2xl border border-slate-200">
+                    Nenhum prefixo ou sufixo encontrado para "<strong>${filterText}</strong>".
+                </div>`;
+            }
+
+            return filtered.map(item => `
+                <div class="bg-white rounded-2xl border border-cyan-200 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="font-mono text-lg font-bold text-cyan-800 bg-cyan-50 px-3 py-1 rounded-lg border border-cyan-200">
+                                ${item.term}
+                            </span>
+                            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                                ${item.type}
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-700 font-medium leading-relaxed mb-3">
+                            ${item.meaning}
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100">
+                        <span class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Exemplos na Anatofisiologia:</span>
+                        <p class="text-xs text-slate-600 font-medium">${item.examples}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterGlossary(val) {
+            state.glossaryFilter = val;
+            const grid = document.getElementById('glossary-grid');
+            if (grid) {
+                grid.innerHTML = buildGlossaryCards(DATABASE.prefixos.glossary, val);
+            }
+        }
+
+        // =========================================================================
+        // RENDERIZAÇÃO DO QUIZ (TODOS OS MÓDULOS)
+        // =========================================================================
+        function renderQuiz(tabKey) {
+            const viewport = document.getElementById('content-viewport');
+            const theme = DATABASE[tabKey].theme;
+            const questions = DATABASE[tabKey].quiz;
+            const title = DATABASE[tabKey].title;
+
+            let answeredCount = 0;
+            let correctCount = 0;
+
+            questions.forEach((q, idx) => {
+                const key = `${tabKey}-${idx}`;
+                if (state.quizAnswers[key] !== undefined) {
+                    answeredCount++;
+                    if (state.quizAnswers[key] === q.correct) {
+                        correctCount++;
+                    }
+                }
+            });
+
+            const questionsHTML = questions.map((q, qIdx) => {
+                const answerKey = `${tabKey}-${qIdx}`;
+                const userChoice = state.quizAnswers[answerKey];
+                const isAnswered = userChoice !== undefined;
+
+                const optionsHTML = q.options.map((opt, optIdx) => {
+                    let btnClass = "w-full text-left p-3.5 sm:p-4 rounded-xl border text-sm sm:text-[15px] transition-all flex items-start gap-3 ";
+                    let badgeClass = "w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ";
+
+                    if (!isAnswered) {
+                        btnClass += "border-slate-200 hover:border-slate-400 hover:bg-slate-50 text-slate-700 cursor-pointer";
+                        badgeClass += "bg-slate-100 text-slate-600";
+                    } else {
+                        if (optIdx === q.correct) {
+                            btnClass += "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                            badgeClass += "bg-emerald-600 text-white";
+                        } else if (optIdx === userChoice && userChoice !== q.correct) {
+                            btnClass += "border-rose-400 bg-rose-50 text-rose-950";
+                            badgeClass += "bg-rose-600 text-white";
+                        } else {
+                            btnClass += "border-slate-200 bg-slate-50/50 text-slate-400 opacity-75";
+                            badgeClass += "bg-slate-200 text-slate-500";
+                        }
+                    }
+
+                    const letters = ['A', 'B', 'C', 'D'];
+                    return `
+                        <button 
+                            onclick="answerQuestion('${tabKey}', ${qIdx}, ${optIdx})" 
+                            ${isAnswered ? 'disabled' : ''} 
+                            class="${btnClass}">
+                            <span class="${badgeClass}">${letters[optIdx]}</span>
+                            <span class="leading-snug">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const feedbackHTML = isAnswered ? `
+                    <div class="mt-4 p-4 rounded-xl text-sm leading-relaxed ${userChoice === q.correct ? 'bg-emerald-100/70 text-emerald-950 border border-emerald-200' : 'bg-amber-50 text-amber-950 border border-amber-200'}">
+                        <div class="font-bold mb-1 flex items-center gap-2">
+                            ${userChoice === q.correct 
+                                ? '<i class="fa-solid fa-circle-check text-emerald-600"></i> Resposta Correta!' 
+                                : '<i class="fa-solid fa-circle-info text-amber-600"></i> Explicação Didática:'}
+                        </div>
+                        <p>${q.explanation}</p>
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="bg-white rounded-2xl border ${theme.cardBorder} p-5 sm:p-7 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider ${theme.badgeBg} border px-2.5 py-1 rounded-md">
+                                Questão ${qIdx + 1} de ${questions.length}
+                            </span>
+                            ${isAnswered ? (userChoice === q.correct 
+                                ? '<span class="text-xs font-bold text-emerald-600">+1 Acerto</span>' 
+                                : '<span class="text-xs font-bold text-rose-600">Incorreta</span>') : ''}
+                        </div>
+                        <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-4 leading-snug">
+                            ${q.q}
+                        </h4>
+                        <div class="space-y-2.5">
+                            ${optionsHTML}
+                        </div>
+                        ${feedbackHTML}
+                    </div>
+                `;
+            }).join('');
+
+            viewport.innerHTML = `
+                <div class="bg-white rounded-2xl border ${theme.cardBorder} p-5 sm:p-6 shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Quiz de Fixação: ${title}</h3>
+                        <p class="text-sm text-slate-500 mt-0.5">
+                            Seu placar neste módulo: <strong class="${theme.accentText}">${correctCount} acertos</strong> de ${questions.length} questões (${answeredCount} respondidas).
+                        </p>
+                    </div>
+                    ${answeredCount > 0 ? `
+                        <button onclick="resetQuiz('${tabKey}')" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2 self-start sm:self-auto">
+                            <i class="fa-solid fa-rotate-right"></i> Refazer Quiz
+                        </button>
+                    ` : ''}
+                </div>
+
+                <div class="space-y-6">
+                    ${questionsHTML}
+                </div>
+            `;
+        }
+
+        function answerQuestion(tabKey, qIdx, optIdx) {
+            const key = `${tabKey}-${qIdx}`;
+            if (state.quizAnswers[key] !== undefined) return;
+            state.quizAnswers[key] = optIdx;
+            updateGlobalScore();
+            renderQuiz(tabKey);
+        }
+
+        function resetQuiz(tabKey) {
+            const questions = DATABASE[tabKey].quiz;
+            questions.forEach((_, idx) => {
+                delete state.quizAnswers[`${tabKey}-${idx}`];
+            });
+            updateGlobalScore();
+            renderQuiz(tabKey);
+        }
+
+        function updateGlobalScore() {
+            const tabKeys = ['epitelial', 'conjuntivo', 'muscular', 'nervoso', 'termos', 'prefixos'];
+            let totalQuestions = 0;
+            let totalCorrect = 0;
+
+            tabKeys.forEach(k => {
+                const qList = DATABASE[k].quiz;
+                totalQuestions += qList.length;
+                qList.forEach((q, idx) => {
+                    if (state.quizAnswers[`${k}-${idx}`] === q.correct) {
+                        totalCorrect++;
+                    }
+                });
+            });
+
+            const badge = document.getElementById('global-score-badge');
+            if (badge) {
+                badge.textContent = `${totalCorrect} / ${totalQuestions}`;
+            }
+        }
+
+        // =========================================================================
+        // RENDERIZAÇÃO DA ABA FINAL DE CRÉDITOS
+        // =========================================================================
+        function renderCredits() {
+            const viewport = document.getElementById('content-viewport');
+            viewport.innerHTML = `
+                <div class="max-w-3xl mx-auto">
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden">
+                        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-zinc-900 p-8 text-center text-white">
+                            <div class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center mx-auto mb-4 text-3xl shadow-lg">
+                                <i class="fa-solid fa-user-graduate text-sky-300"></i>
+                            </div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Idealização & Desenvolvimento</span>
+                            <h2 class="text-3xl font-extrabold mt-1">Miguel Grijó</h2>
+                            <p class="text-slate-300 text-sm mt-2 max-w-md mx-auto">
+                                Plataforma educacional passo a passo desenvolvida para tornar o estudo de Anatomia, Histologia e Fisiologia claro, visual e acessível.
+                            </p>
+
+                            <div class="mt-6">
+                                <a href="https://www.instagram.com/miiguel.grijo/" target="_blank" rel="noopener noreferrer" 
+                                   class="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow-lg transition transform hover:-translate-y-0.5">
+                                    <i class="fa-brands fa-instagram text-lg"></i>
+                                    <span>@miiguel.grijo</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="p-6 sm:p-8 space-y-6">
+                            <div>
+                                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">
+                                    Referência Bibliográfica Principal
+                                </h3>
+                                <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex items-start gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl shrink-0">
+                                        <i class="fa-solid fa-book-medical"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-base">
+                                            Guyton & Hall — Tratado de Fisiologia Médica (13ª Edição)
+                                        </h4>
+                                        <p class="text-sm text-slate-600 mt-1">
+                                            John E. Hall, PhD • Elsevier Editora Ltda. (Base científica para fisiologia celular, transporte epitelial, tecido conjuntivo e sangue, fisiologia muscular esquelética, lisa e cardíaca e eletrofisiologia neuronal).
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+
+<!-- BioPlay: voltar ao hub -->
+<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+</body>
+</html>
