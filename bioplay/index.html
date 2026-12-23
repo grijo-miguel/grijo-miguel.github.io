@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bioplay — Hub Integrador de Ciências Biológicas</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              green: '#2E933C',
+              'green-dark': '#23732E',
+              'green-light': '#E9F5EB',
+              red: '#C81D25',
+              'red-dark': '#A3161D',
+              'red-light': '#FBEAEC',
+              ink: '#111111',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .glass-nav {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .card-hover {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+    }
+  </style>
+</head>
+<body class="bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- Navbar Fixa -->
+  <header class="sticky top-0 z-40 glass-nav bg-white/85 dark:bg-neutral-950/85 border-b border-neutral-200 dark:border-neutral-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Logo Própria Bioplay (sem logo do IFRJ) -->
+      <a href="#topo" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-brand-green flex items-center justify-center shadow-md shadow-brand-green/25 group-hover:scale-105 transition-transform relative">
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-red border-2 border-white dark:border-neutral-950 absolute -top-1 -right-1"></span>
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            <polygon points="10 8 15 11 10 14 10 8" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-extrabold text-lg tracking-tight text-brand-green">Bioplay</span>
+          <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Hub de Biologia</span>
+        </div>
+      </a>
+
+      <!-- Ações do Topo -->
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <a href="#projetos" class="inline-flex px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-700 hover:text-brand-green dark:text-neutral-300 dark:hover:text-brand-green transition-colors">
+          Projetos
+        </a>
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema claro/escuro" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs sm:text-sm font-semibold text-neutral-800 dark:text-amber-300 transition-colors">
+          <!-- Ícone Sol (visível no dark) -->
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <span class="hidden dark:inline">Tema Claro</span>
+          <!-- Ícone Lua (visível no light) -->
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+          <span class="block dark:hidden">Tema Escuro</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="topo" class="flex-1">
+    <!-- Hero Section Compacto (pula direto para os sites) -->
+    <section class="relative overflow-hidden border-b border-neutral-200 dark:border-neutral-800 bg-gradient-to-b from-brand-green-light via-white to-white dark:from-neutral-900 dark:via-neutral-950 dark:to-neutral-950">
+      <!-- Blobs Decorativos leves -->
+      <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-brand-green/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-brand-red/10 blur-3xl"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-brand-green/20 text-brand-green-dark dark:text-green-300 text-xs font-bold tracking-wide mb-4 border border-brand-green/30 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-brand-red animate-pulse"></span>
+          Hub Integrador de Ciências Biológicas
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-neutral-950 dark:text-white leading-tight">
+          Bem-vindo ao <span class="text-brand-green">Bioplay</span>
+        </h1>
+
+        <p class="mt-3 text-sm sm:text-lg text-neutral-600 dark:text-neutral-300 max-w-2xl mx-auto leading-relaxed">
+          Explore os jogos educativos, plataformas de estudo e ferramentas acadêmicas desenvolvidas por <strong class="text-neutral-950 dark:text-white">Miguel Grijó</strong>.
+        </p>
+
+        <!-- Mascote Macaco-Prego SVG no canto inferior direito -->
+        <div class="hidden sm:flex absolute bottom-2 right-4 lg:right-8 w-20 h-20 lg:w-24 lg:h-24 items-center justify-center animate-float pointer-events-none" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cauda enroladinha -->
+            <path d="M90 88 C108 88, 114 68, 102 60 C94 55, 92 66, 98 68" fill="none" stroke="#6B4423" stroke-width="6" stroke-linecap="round"/>
+            <!-- Orelhas -->
+            <circle cx="28" cy="54" r="11" fill="#6B4423"/>
+            <circle cx="28" cy="54" r="6" fill="#E8C39E"/>
+            <circle cx="92" cy="54" r="11" fill="#6B4423"/>
+            <circle cx="92" cy="54" r="6" fill="#E8C39E"/>
+            <!-- Cabeça -->
+            <circle cx="60" cy="56" r="31" fill="#7C502A"/>
+            <!-- Topete típico do macaco-prego -->
+            <path d="M36 37 C44 19, 76 19, 84 37 C75 31, 45 31, 36 37 Z" fill="#3B2314"/>
+            <!-- Rosto claro -->
+            <ellipse cx="60" cy="60" rx="22" ry="19" fill="#F2D2B3"/>
+            <!-- Bochechas rosadas -->
+            <circle cx="44" cy="64" r="4" fill="#E99695" opacity="0.65"/>
+            <circle cx="76" cy="64" r="4" fill="#E99695" opacity="0.65"/>
+            <!-- Olhos -->
+            <circle cx="51" cy="55" r="4.2" fill="#1F1A17"/>
+            <circle cx="52.4" cy="53.6" r="1.4" fill="#FFFFFF"/>
+            <circle cx="69" cy="55" r="4.2" fill="#1F1A17"/>
+            <circle cx="70.4" cy="53.6" r="1.4" fill="#FFFFFF"/>
+            <!-- Nariz -->
+            <ellipse cx="60" cy="63" rx="3.2" ry="2.2" fill="#6B4423"/>
+            <!-- Sorriso simpático -->
+            <path d="M52 69 Q60 76 68 69" fill="none" stroke="#4A2E1B" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Corpinho / Jaleco Verde Bioplay -->
+            <path d="M38 106 C38 86, 82 86, 82 106 Z" fill="#2E933C"/>
+            <path d="M54 88 L60 100 L66 88" fill="#FFFFFF"/>
+            <!-- Detalhe vermelho (crachá/pin) -->
+            <circle cx="71" cy="97" r="2.6" fill="#C81D25"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção Ecossistema de Projetos (logo abaixo do Bem-vindo) -->
+    <section id="projetos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950 dark:text-white">
+            Ecossistema de <span class="text-brand-green">Projetos</span>
+          </h2>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
+            Escolha uma ferramenta, plataforma de estudo ou jogo educativo para começar.
+          </p>
+        </div>
+
+        <!-- Campo de Busca -->
+        <div class="relative w-full md:w-80">
+          <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            oninput="renderProjects()"
+            placeholder="Buscar projeto, tema ou tag..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-brand-green transition-all"
+          />
+        </div>
+      </div>
+
+      <!-- Filtros por Categoria -->
+      <div id="category-filters" class="flex flex-wrap gap-2 mb-8"></div>
+
+      <!-- Grade de Projetos -->
+      <div id="projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Estado Vazio (nenhum resultado encontrado) -->
+      <div id="empty-state" class="hidden text-center py-14 px-6 rounded-3xl border border-dashed border-neutral-300 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40">
+        <p class="text-base font-bold text-neutral-800 dark:text-neutral-200">Nenhum projeto encontrado</p>
+        <p class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">Tente buscar por outro termo ou limpar os filtros.</p>
+        <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-brand-green hover:bg-brand-green-dark text-white text-sm font-bold transition-colors shadow-sm">
+          Limpar filtros
+        </button>
+      </div>
+    </section>
+
+    <!-- Estatísticas / Resumo (posicionado no final, junto aos créditos) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-5 rounded-2xl bg-brand-green-light/70 dark:bg-neutral-900 border border-brand-green/20 dark:border-neutral-800 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-brand-green">8</div>
+          <div class="text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300 mt-1">Projetos Integrados</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-brand-red-light/70 dark:bg-neutral-900 border border-brand-red/20 dark:border-neutral-800 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-brand-red">100%</div>
+          <div class="text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300 mt-1">Gratuito &amp; Open Source</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white">Bio</div>
+          <div class="text-xs sm:text-sm font-semibold text-neutral-600 dark:text-neutral-400 mt-1">Ciências Biológicas</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white">Local</div>
+          <div class="text-xs sm:text-sm font-semibold text-neutral-600 dark:text-neutral-400 mt-1">Salvo no navegador</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé / Créditos -->
+  <footer class="border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <div class="font-extrabold text-neutral-950 dark:text-white flex items-center justify-center sm:justify-start gap-2">
+          <span class="text-brand-green">Bioplay</span>
+          <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-brand-green-light dark:bg-brand-green/20 text-brand-green-dark dark:text-green-300">Ciências Biológicas</span>
+        </div>
+        <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+          Desenvolvido por <strong class="text-neutral-900 dark:text-neutral-200">Miguel Grijó</strong> · Todos os direitos reservados aos respectivos orientadores e equipes.
+        </p>
+      </div>
+
+      <a
+        href="https://www.instagram.com/miiguel.grijo/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-red hover:bg-brand-red-dark text-white text-sm font-bold shadow-md transition-colors"
+      >
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+        </svg>
+        @miiguel.grijo
+      </a>
+    </div>
+  </footer>
+
+  <!-- Modal de Detalhes do Projeto -->
+  <div id="details-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-xl rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div id="details-header" class="p-6 pb-4 flex items-start justify-between gap-4 border-b border-neutral-100 dark:border-neutral-800">
+        <!-- Preenchido via JS -->
+      </div>
+      <div id="details-body" class="p-6 overflow-y-auto space-y-5">
+        <!-- Preenchido via JS -->
+      </div>
+      <div class="p-4 sm:px-6 bg-neutral-50 dark:bg-neutral-950/60 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-end gap-3">
+        <button onclick="closeDetailsModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors">
+          Fechar
+        </button>
+        <a id="details-open-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand-green hover:bg-brand-green-dark transition-colors shadow-md">
+          Abrir Projeto
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-xl">
+    <span id="toast-msg">Salvo com sucesso!</span>
+  </div>
+
+  <script>
+    const STORAGE_LINKS_KEY = 'bioplay_custom_links_v1';
+    const STORAGE_THEME_KEY = 'bioplay_theme_v1';
+
+    // Banco de dados dos 8 projetos
+    const PROJECTS = [
+      {
+        id: 'ifrj-grade',
+        title: 'Montador de Grade IFRJ',
+        category: 'Ferramenta Acadêmica',
+        subtitle: 'Ciências Biológicas · Campus Rio de Janeiro',
+        shortDesc: 'Monte sua grade semanal alternando entre os fluxogramas Novo e Antigo, com equivalências e alerta de choques.',
+        fullDesc: 'Montador de grade horária semanal para o Bacharelado em Ciências Biológicas do IFRJ Campus Rio de Janeiro. Alterna entre fluxograma Novo e Antigo, mostra equivalências bidirecionais entre parênteses, verifica pré-requisitos (com modo bloquear conflitos), decodifica horários reais do SIGAA e permite bloquear horários de trabalho/estágio.',
+        tags: ['IFRJ', 'SIGAA', 'Fluxograma', 'Planejamento'],
+        defaultUrl: 'ifrj-grade/index.html',
+        team: 'Miguel Grijó',
+        accent: 'emerald',
+        gradient: 'from-emerald-600 to-green-500',
+        badgeBg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        icon: `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="3"/>
+          <path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2M14 18h2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'ecoeras',
+        title: 'EcoEras — Eras Geológicas',
+        category: 'Jogo Educativo',
+        subtitle: 'Botânica, Zoologia & Paleontologia',
+        shortDesc: 'Viagem visual pelas eras geológicas com coluna estratigráfica interativa, tabela oficial e 3 abas de jogos.',
+        fullDesc: 'Viagem visual e didática pelas eras geológicas com estética de Museu de História Natural. Inclui coluna estratigráfica interativa, tabela oficial pesquisável e 3 abas de jogos (Botânica, Zoologia e Desafio Unido 3 em 1 ligando flora, fauna e clima).',
+        tags: ['Botânica', 'Zoologia', 'Paleontologia', '3 Jogos'],
+        defaultUrl: 'ecoeras/index.html',
+        team: 'Miguel Grijó',
+        accent: 'amber',
+        gradient: 'from-amber-500 to-orange-600',
+        badgeBg: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        icon: `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18"/>
+          <circle cx="9" cy="7" r="2"/>
+        </svg>`
+      },
+      {
+        id: 'imunoplay',
+        title: 'ImunoPlay',
+        category: 'Jogo Educativo',
+        subtitle: 'Imunologia · Mascote Iggy',
+        shortDesc: '4 jogos interativos, 13 módulos teóricos com flashcards/quizzes nivelados e banco de casos clínicos.',
+        fullDesc: 'Portal com o mascote Iggy (uma imunoglobulina carismática), 4 jogos interativos (Invasão Antigênica, Jornada do Timócito, Fábrica de Anticorpos e Esquadrão da Imunidade Inata), 13 módulos teóricos completos (com flashcards, completar lacunas, quizzes e discursivas nivelados em Fácil/Médio/Difícil) e banco de casos clínicos.',
+        tags: ['Imunologia', '13 Módulos', 'Casos Clínicos', '4 Jogos'],
+        defaultUrl: 'imunoplay/index.html',
+        team: 'Criador: Miguel Grijó · Orientadores: Joanna Reis e Rodrigo Bisaggio',
+        accent: 'sky',
+        gradient: 'from-sky-500 to-blue-600',
+        badgeBg: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+        icon: `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 12v9M12 12L5 5M12 12l7-7M5 5L3 7M19 5l2 2"/>
+        </svg>`
+      },
+      {
+        id: 'anatofisiologia',
+        title: 'AnatoFisiologia dos Tecidos',
+        category: 'Plataforma de Estudo',
+        subtitle: 'Histologia & Fisiologia',
+        shortDesc: 'Estudo guiado dos 4 tecidos fundamentais baseado em Guyton & Hall, com quizzes e dicionário de radicais.',
+        fullDesc: 'Baseado em Guyton & Hall (13ª ed.), aborda os 4 tecidos fundamentais (Epitelial, Conjuntivo, Muscular e Nervoso) com cores temáticas, explicações passo a passo, quizzes comentados, dicionário/quiz de prefixos e sufixos celulares e glossário geral.',
+        tags: ['Histologia', 'Fisiologia', 'Guyton & Hall', 'Glossário'],
+        defaultUrl: 'anatofisiologia/index.html',
+        team: 'Miguel Grijó',
+        accent: 'rose',
+        gradient: 'from-rose-500 to-pink-600',
+        badgeBg: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
+        icon: `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>`
+      },
+      {
+        id: 'bioquimica',
+        title: 'Plantão Bioquímico',
+        category: 'Jogo Educativo',
+        subtitle: 'Bioquímica Clínica',
+        shortDesc: 'Casos clínicos com valores de referência, bancada interativa (Friedewald, Eletroforese, Gasometria) e glossário.',
+        fullDesc: 'Hub central com casos clínicos, valores de referência explícitos, identificação de doenças e síndromes, bancada interativa (Friedewald, Eletroforese, Gasometria Arterial), caderno didático, quiz relâmpago e glossário com mais de 50 termos técnicos (flashcards e desafio difícil agrupados por categoria).',
+        tags: ['Bioquímica', 'Casos Clínicos', 'Gasometria', '+50 Termos'],
+        defaultUrl: 'bioquimica/index.html',
+        team: 'Miguel Grijó',
+        accent: 'violet',
+        gradient: 'from-violet-600 to-purple-600',
+        badgeBg: 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300',
+        icon: `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v6l-4.5 7.5A2 2 0 007.2 20h9.6a2 2 0 001.7-3.5L14 9V3"/>
+        </svg>`
+      },
+      {
+        id: 'embriologia',
+        title: 'Embriologia em Missão',
+        category: 'Jogo Educativo',
+        subtitle: 'Embriologia Humana',
+        shortDesc: 'Trilha com diagramas SVG clicáveis e recuperação ativa sobre placenta, teratogênese e arcos faríngeos.',
+        fullDesc: 'Trilha interativa com codificação dupla (diagramas SVG clicáveis) e recuperação ativa cobrindo placenta prévia e acretismo, anatomia placentária, vilosidades coriônicas, teratogênese (Zika vírus e princípios), diagnóstico pré-natal, derivados dos folhetos embrionários, intestino primitivo e arcos faríngeos.',
+        tags: ['Embriologia', 'Placenta', 'Teratogênese', 'SVG'],
+        defaultUrl: 'embriologia/index.html',
+        team: 'Miguel Grijó',
+        accent: 'teal',
+        gradient: 'from-teal-500 to-cyan-600',
+        badgeBg: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300',
+        icon: `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8"/>
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 4v5M12 15v5M4 12h5M15 12h5" stroke-linecap="round" opacity="0.7"/>
+        </svg>`
+      },
+      {
+        id: 'amerdolado',
+        title: 'Aventuras Intestinais (Amerdolado)',
+        category: 'Jogo Educativo',
+        subtitle: 'Anatomia & Fisiologia Intestinal',
+        shortDesc: 'Tabuleiro ilustrado com Amerdolado e Milo, o Quilo sobre PTH, cálcio e Escala de Bristol (Tipos 1 a 7).',
+        fullDesc: 'Jogo educativo sobre Hiperparatireoidismo, PTH, cálcio e constipação na Escala de Bristol (Tipos 1 a 7). Conta com os personagens jogáveis Amerdolado e Milo, o Quilo, camarim de roupas e pets (incluindo o Croninho e a arara-canindé Sueli), tabuleiro anatômico ilustrado com dado animado, Momento Aprendizado e quiz desafio.',
+        tags: ['Bristol', 'PTH', 'Tabuleiro', 'Anatomia'],
+        defaultUrl: 'amerdolado/index.html',
+        team: 'Equipe: Kezia Santiago, Mariana Nunes, Miguel Grijó · Orientadora: Fabrícia Viana Fonseca',
+        accent: 'orange',
+        gradient: 'from-orange-500 to-amber-600',
+        badgeBg: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300',
+        icon: `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 3.8 4.2.6-3 3 .7 4.2-3.8-2-3.8 2 .7-4.2-3-3 4.2-.6L12 3z"/>
+          <path stroke-linecap="round" d="M5 20h14"/>
+        </svg>`
+      },
+      {
+        id: 'zooplay',
+        title: 'ZooPlay IFRJ',
+        category: 'Jogo Educativo',
+        subtitle: 'Zoologia · Ciências Biológicas',
+        shortDesc: 'Revisão lúdica de Zoologia I, Zoologia II e Mastozoologia, com quizzes nivelados e técnicas de campo.',
+        fullDesc: 'Plataforma de revisão lúdica de Ciências Biológicas do IFRJ, cobrindo Zoologia de Invertebrados, Zoologia de Vertebrados e Mastozoologia, com questões niveladas, anatomia comparada, ecologia e técnicas de campo e ética em mastozoologia.',
+        tags: ['Zoologia', 'Mastozoologia', 'Quizzes', 'IFRJ'],
+        defaultUrl: 'zooplay/index.html',
+        team: 'Miguel Grijó',
+        accent: 'lime',
+        gradient: 'from-lime-500 to-emerald-600',
+        badgeBg: 'bg-lime-100 text-lime-800 dark:bg-lime-900/40 dark:text-lime-300',
+        icon: `<svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 20A7 7 0 0 1 4 13c0-5 4-9 12-10 1 8-1 14-5 17Z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 21c4-6 8-10 12-13"/>
+        </svg>`
+      }
+    ];
+
+
+    const COVERS = {
+      'ifrj-grade': 'assets/capas/ifrj-grade.webp',
+      'ecoeras': 'assets/capas/ecoeras.webp',
+      'imunoplay': 'assets/capas/imunoplay.webp',
+      'anatofisiologia': 'assets/capas/anatofisiologia.webp',
+      'bioquimica': 'assets/capas/bioquimica.webp',
+      'embriologia': 'assets/capas/embriologia.webp',
+      'amerdolado': 'assets/capas/amerdolado.webp',
+      'zooplay': 'assets/capas/zooplay.webp'
+    };
+
+    const CATEGORIES = ['Todos', 'Jogo Educativo', 'Plataforma de Estudo', 'Ferramenta Acadêmica'];
+    let activeCategory = 'Todos';
+    let customLinks = loadLinks();
+
+    function loadLinks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_LINKS_KEY));
+        if (saved && typeof saved === 'object') return saved;
+      } catch (_) {}
+      return {};
+    }
+
+    function getProjectUrl(project) {
+      const val = customLinks[project.id];
+      return (val && val.trim()) ? val.trim() : project.defaultUrl;
+    }
+
+    // Tema Claro / Escuro (Tema Claro como padrão alegre)
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_THEME_KEY);
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    // Renderizar Filtros
+    function renderFilters() {
+      const container = document.getElementById('category-filters');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat === activeCategory;
+        const count = cat === 'Todos'
+          ? PROJECTS.length
+          : PROJECTS.filter(p => p.category === cat).length;
+        const label = cat === 'Jogo Educativo' ? 'Jogos Educativos'
+                    : cat === 'Plataforma de Estudo' ? 'Plataformas de Estudo'
+                    : cat;
+        return `
+          <button
+            onclick="setCategory('${cat}')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border ${
+              isActive
+                ? 'bg-brand-green text-white border-brand-green shadow-md shadow-brand-green/20'
+                : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 hover:border-brand-green'
+            }"
+          >
+            <span>${label}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[11px] ${
+              isActive ? 'bg-white/20 text-white' : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400'
+            }">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderProjects();
+    }
+
+    function resetFilters() {
+      activeCategory = 'Todos';
+      document.getElementById('search-input').value = '';
+      renderFilters();
+      renderProjects();
+    }
+
+    // Renderizar Grade de Projetos
+    function renderProjects() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const filtered = PROJECTS.filter(p => {
+        const matchCat = activeCategory === 'Todos' || p.category === activeCategory;
+        const haystack = `${p.title} ${p.subtitle} ${p.shortDesc} ${p.fullDesc} ${p.tags.join(' ')} ${p.category}`.toLowerCase();
+        const matchSearch = !query || haystack.includes(query);
+        return matchCat && matchSearch;
+      });
+
+      const grid = document.getElementById('projects-grid');
+      const empty = document.getElementById('empty-state');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(p => {
+        const url = getProjectUrl(p);
+        return `
+          <article class="card-hover group rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm hover:shadow-xl hover:border-brand-green flex flex-col overflow-hidden">
+            <!-- Capa do projeto -->
+            <div class="relative h-44 overflow-hidden">
+              <img src="${COVERS[p.id]}" alt="Capa do projeto ${p.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"></div>
+              <div class="absolute left-4 bottom-3 w-12 h-12 rounded-2xl bg-gradient-to-br ${p.gradient} flex items-center justify-center shadow-lg ring-2 ring-white/70">
+                ${p.icon}
+              </div>
+              <span class="absolute right-3 top-3 px-2.5 py-1 rounded-full text-[11px] font-bold ${p.badgeBg} shadow">
+                ${p.category}
+              </span>
+            </div>
+
+            <!-- Conteúdo -->
+            <div class="px-6 pt-4 flex-1">
+              <h3 class="text-lg font-extrabold text-neutral-950 dark:text-white leading-snug group-hover:text-brand-green transition-colors">
+                ${p.title}
+              </h3>
+              <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 mt-0.5">${p.subtitle}</p>
+              <p class="text-sm text-neutral-600 dark:text-neutral-300 mt-3 leading-relaxed">
+                ${p.shortDesc}
+              </p>
+
+              <!-- Tags -->
+              <div class="flex flex-wrap gap-1.5 mt-4">
+                ${p.tags.map(tag => `
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
+                    #${tag}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Ações -->
+            <div class="p-6 pt-5 mt-auto flex items-center gap-2.5">
+              <a
+                href="${escapeAttr(url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-neutral-950 hover:bg-brand-green dark:bg-brand-green dark:hover:bg-brand-green-dark transition-colors shadow-sm"
+              >
+                Abrir Projeto
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+              </a>
+              <button
+                onclick="openDetailsModal('${p.id}')"
+                class="px-3.5 py-2.5 rounded-xl text-sm font-bold bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 transition-colors"
+              >
+                Detalhes
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Modal de Detalhes
+    function openDetailsModal(projectId) {
+      const p = PROJECTS.find(x => x.id === projectId);
+      if (!p) return;
+
+      const url = getProjectUrl(p);
+      document.getElementById('details-header').innerHTML = `
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${p.gradient} flex items-center justify-center shadow-md shrink-0">
+            ${p.icon}
+          </div>
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${p.badgeBg} mb-1">${p.category}</span>
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white leading-tight">${p.title}</h3>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${p.subtitle}</p>
+          </div>
+        </div>
+        <button onclick="closeDetailsModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      `;
+
+      document.getElementById('details-body').innerHTML = `
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Sobre o projeto</h4>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${p.fullDesc}</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Equipe & Orientação</h4>
+          <p class="text-sm font-medium text-slate-800 dark:text-slate-200">${p.team}</p>
+        </div>
+      `;
+
+      document.getElementById('details-open-btn').href = url;
+      const modal = document.getElementById('details-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailsModal() {
+      const modal = document.getElementById('details-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSingleLink(projectId) {
+      const input = document.getElementById('quick-link-input');
+      const val = input.value.trim();
+      customLinks[projectId] = val;
+      localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(customLinks));
+      document.getElementById('details-open-btn').href = val || PROJECTS.find(p => p.id === projectId).defaultUrl;
+      renderProjects();
+      showToast('Link atualizado e salvo!');
+    }
+
+    // Modal de Gerenciamento de Todos os Links
+    function openLinksModal() {
+      const container = document.getElementById('links-form-container');
+      container.innerHTML = PROJECTS.map(p => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label class="text-sm font-bold text-slate-800 dark:text-slate-100">${p.title}</label>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">${p.category}</span>
+          </div>
+          <input
+            type="text"
+            data-project-id="${p.id}"
+            value="${escapeAttr(getProjectUrl(p))}"
+            placeholder="${p.defaultUrl}"
+            class="link-config-input w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('links-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLinksModal() {
+      const modal = document.getElementById('links-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveAllLinks() {
+      const inputs = document.querySelectorAll('.link-config-input');
+      inputs.forEach(inp => {
+        const id = inp.getAttribute('data-project-id');
+        customLinks[id] = inp.value.trim();
+      });
+      localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(customLinks));
+      renderProjects();
+      closeLinksModal();
+      showToast('Todos os links foram salvos no navegador!');
+    }
+
+    function resetDefaultLinks() {
+      customLinks = {};
+      localStorage.removeItem(STORAGE_LINKS_KEY);
+      renderProjects();
+      openLinksModal();
+      showToast('Links restaurados para o padrão.');
+    }
+
+    function exportLinksJSON() {
+      const payload = {};
+      PROJECTS.forEach(p => payload[p.id] = getProjectUrl(p));
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bioplay-links.json';
+      a.click();
+      showToast('Backup JSON exportado!');
+    }
+
+    function importLinksJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && typeof parsed === 'object') {
+            customLinks = parsed;
+            localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(customLinks));
+            renderProjects();
+            openLinksModal();
+            showToast('Configuração JSON importada com sucesso!');
+          }
+        } catch (_) {
+          showToast('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 3000);
+    }
+
+    // Fechar modais ao clicar fora
+    document.getElementById('details-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'details-modal') closeDetailsModal();
+    });
+
+    // Inicialização
+    initTheme();
+    renderFilters();
+    renderProjects();
+  </script>
+
+<!-- BioPlay: voltar ao hub -->
+<a href="../" aria-label="Voltar ao início" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; Início</a>
+</body>
+</html>
