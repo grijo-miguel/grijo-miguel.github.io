@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aventuras Intestinais • Fisiologia Intestinal & Escala de Bristol</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 45%, #fed7aa 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .mascot-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.25s ease-out forwards;
+    }
+    @keyframes diceTumble {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-18deg) scale(1.12); }
+      50% { transform: rotate(16deg) scale(1.15); }
+      75% { transform: rotate(-10deg) scale(1.08); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: diceTumble 0.45s ease-in-out infinite;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.95); }
+      100% { opacity: 0; transform: translateY(-34px) scale(1.05); }
+    }
+    .floating-badge {
+      animation: floatUpFade 1.5s ease-out forwards;
+    }
+    .game-btn {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
+    }
+    .game-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22);
+    }
+    .game-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-amber-300 selection:text-amber-950">
+
+  <!-- ===================================================================== -->
+  <!-- TELA INICIAL DE BOAS-VINDAS                                           -->
+  <!-- ===================================================================== -->
+  <div id="welcome-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-amber-200 via-orange-100 to-emerald-100 overflow-y-auto">
+    <div class="max-w-lg w-full bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-amber-800 text-center pop-in my-auto">
+      <!-- Ilustração dupla da capa: Amerdolado + Milo, o Quilo -->
+      <div class="w-44 h-36 mx-auto mb-3 mascot-float">
+        <svg viewBox="0 0 240 185" class="w-full h-full drop-shadow-lg">
+          <ellipse cx="120" cy="170" rx="92" ry="11" fill="rgba(120, 53, 15, 0.22)" />
+
+          <!-- AMERDOLADO (Esquerda) -->
+          <g transform="translate(76, 95) scale(0.84)">
+            <path d="M -52 55 C -68 35, -52 12, -32 8 C -46 -8, -32 -30, -10 -34 C -14 -56, 8 -74, 24 -78 C 14 -60, 28 -44, 32 -34 C 52 -30, 62 -8, 46 8 C 66 14, 72 36, 56 55 C 40 74, -36 74, -52 55 Z"
+                  fill="#854218" stroke="#3b1808" stroke-width="4" />
+            <ellipse cx="-14" cy="14" rx="11" ry="14" fill="#fff" stroke="#3b1808" stroke-width="2.5" />
+            <circle cx="-11" cy="14" r="6" fill="#1e293b" />
+            <circle cx="-9" cy="11" r="2.2" fill="#fff" />
+            <ellipse cx="16" cy="14" rx="11" ry="14" fill="#fff" stroke="#3b1808" stroke-width="2.5" />
+            <circle cx="13" cy="14" r="6" fill="#1e293b" />
+            <circle cx="15" cy="11" r="2.2" fill="#fff" />
+            <path d="M -14 34 Q 1 50 16 34 Z" fill="#450a0a" stroke="#3b1808" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M -11 35 Q 1 40 13 35" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+            <!-- Chapéu Aventureiro -->
+            <g transform="rotate(-10 0 -30)">
+              <ellipse cx="0" cy="-28" rx="48" ry="12" fill="#e7cfa6" stroke="#451a03" stroke-width="3.5" />
+              <path d="M -34 -30 C -34 -64, 34 -64, 34 -30 C 12 -23, -12 -23, -34 -30 Z" fill="#d6b682" stroke="#451a03" stroke-width="3.5" />
+              <path d="M -33 -34 Q 0 -26 33 -34" fill="none" stroke="#78350f" stroke-width="5.5" stroke-linecap="round" />
+              <path d="M -38 -33 Q -51 -42 -45 -49 Q -35 -44 -38 -33 Z" fill="#65a30d" stroke="#1a2e05" stroke-width="2" />
+            </g>
+          </g>
+
+          <!-- MILO, O QUILO (Direita) -->
+          <g transform="translate(166, 98) scale(0.82)">
+            <path d="M -52 55 C -68 35, -52 12, -32 8 C -46 -8, -32 -30, -10 -34 C -14 -56, 8 -74, 24 -78 C 14 -60, 28 -44, 32 -34 C 52 -30, 62 -8, 46 8 C 66 14, 72 36, 56 55 C 40 74, -36 74, -52 55 Z"
+                  fill="#924c1b" stroke="#3b1808" stroke-width="4" />
+            <!-- Grãos de milho e alface -->
+            <ellipse cx="-32" cy="34" rx="6" ry="4.5" fill="#facc15" stroke="#854d0e" stroke-width="1.8" />
+            <ellipse cx="34" cy="36" rx="6" ry="4.5" fill="#facc15" stroke="#854d0e" stroke-width="1.8" />
+            <path d="M -18 52 Q -8 47 -5 55 Q -14 59 -18 52 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.6" />
+            <path d="M 24 14 Q 33 10 35 18 Q 27 21 24 14 Z" fill="#4ade80" stroke="#14532d" stroke-width="1.6" />
+            <!-- Olhos e Sorriso -->
+            <ellipse cx="-14" cy="14" rx="11" ry="14" fill="#fff" stroke="#3b1808" stroke-width="2.5" />
+            <circle cx="-11" cy="14" r="6" fill="#1e293b" />
+            <circle cx="-9" cy="11" r="2.2" fill="#fff" />
+            <ellipse cx="16" cy="14" rx="11" ry="14" fill="#fff" stroke="#3b1808" stroke-width="2.5" />
+            <circle cx="13" cy="14" r="6" fill="#1e293b" />
+            <circle cx="15" cy="11" r="2.2" fill="#fff" />
+            <path d="M -13 35 Q 1 48 15 35" fill="none" stroke="#3b1808" stroke-width="3.5" stroke-linecap="round" />
+            <!-- Chapéu de Palha da Roça -->
+            <g transform="rotate(8 0 -30)">
+              <ellipse cx="0" cy="-28" rx="52" ry="13" fill="#fde047" stroke="#854d0e" stroke-width="3.5" />
+              <path d="M -34 -30 C -32 -64, 32 -64, 34 -30 C 12 -23, -12 -23, -34 -30 Z" fill="#facc15" stroke="#854d0e" stroke-width="3.5" />
+              <path d="M -33 -34 Q 0 -26 33 -34" fill="none" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 mb-2">
+        Jogo Educacional Interativo
+      </span>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold text-amber-950 tracking-tight">
+        Aventuras Intestinais
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+        Jogue com o <b>Amerdolado</b> ou com o <b>Milo, o Quilo</b>! Personalize o visual, explore a <b>Escala de Bristol</b>, percorra o <b>Tabuleiro Intestinal</b> e descubra como o <b>PTH</b>, o <b>Cálcio</b> e a <b>Hidratação</b> transformam o trânsito intestinal!
+      </p>
+
+      <button type="button" onclick="startGame()" class="game-btn mt-6 w-full py-4 px-6 rounded-2xl font-display font-bold text-lg sm:text-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white border-2 border-emerald-800 shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+        <span>🚀 Começar Aventura</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SHELL PRINCIPAL DO JOGO                                               -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden">
+
+    <!-- Cabeçalho -->
+    <header class="bg-gradient-to-r from-amber-800 via-amber-700 to-orange-700 text-white shadow-lg border-b-4 border-amber-950">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="bg-amber-100 p-2 rounded-2xl border-2 border-amber-900 shadow-inner">
+            <span class="text-2xl">💩🌽</span>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-wide text-amber-50 drop-shadow">
+              Aventuras Intestinais
+            </h1>
+            <p class="text-xs sm:text-sm text-amber-200 font-semibold">
+              Trânsito Intestinal, PTH, Cálcio & Escala de Bristol
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-music-toggle" onclick="toggleMusic()" class="game-btn bg-sky-500 hover:bg-sky-400 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm border-2 border-sky-900 flex items-center gap-1.5">
+            <span id="music-icon">🔊</span>
+            <span id="music-label">Música</span>
+          </button>
+          <button type="button" onclick="resetGame()" class="game-btn bg-amber-500 hover:bg-amber-400 text-amber-950 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm border-2 border-amber-950 flex items-center gap-1.5">
+            <span>🔄</span>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- =================================================================== -->
+      <!-- COLUNA ESQUERDA (4 colunas no desktop): Personagem + Fisiologia      -->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-4 flex flex-col gap-4">
+
+        <!-- Card do Personagem -->
+        <div class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 shadow-xl border-4 border-amber-800/20 relative overflow-hidden">
+          <!-- Seletor Rápido de Avatar: Amerdolado vs Milo, o Quilo -->
+          <div class="grid grid-cols-2 gap-1.5 bg-amber-100/90 p-1.5 rounded-2xl border border-amber-300 mb-3">
+            <button type="button" onclick="selectAvatar('amerdolado')" id="avatar-btn-amerdolado" class="py-2 px-2 rounded-xl font-display font-bold text-xs bg-amber-800 text-white shadow-sm transition flex items-center justify-center gap-1">
+              <span>💩</span>
+              <span>Amerdolado</span>
+            </button>
+            <button type="button" onclick="selectAvatar('milo')" id="avatar-btn-milo" class="py-2 px-2 rounded-xl font-display font-bold text-xs bg-white/90 hover:bg-white text-amber-950 transition flex items-center justify-center gap-1">
+              <span>🌽</span>
+              <span>Milo, o Quilo</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between mb-2">
+            <span id="bristol-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
+              Tipo 4 • Ideal
+            </span>
+            <button type="button" onclick="switchTab('wardrobe')" class="text-xs font-bold text-amber-700 hover:text-amber-900 underline flex items-center gap-1">
+              👕 Trocar Visual
+            </button>
+          </div>
+
+          <!-- Palco SVG do Personagem -->
+          <div class="relative bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-100/70 rounded-2xl p-3 border-2 border-amber-200 flex items-center justify-center min-h-[245px]">
+            <div id="floating-alerts" class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-20"></div>
+            <div id="mascot-stage" class="w-56 h-56 flex items-center justify-center mascot-float"></div>
+          </div>
+
+          <!-- Descrição do Formato Atual -->
+          <div class="mt-3 text-center">
+            <h2 id="mascot-form-title" class="text-lg font-bold text-amber-950">
+              Amerdolado • Tipo 4: Salsicha Lisa e Macia
+            </h2>
+            <p id="mascot-form-desc" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+              Equilíbrio perfeito entre PTH, cálcio, água e fibras! Trânsito intestinal saudável.
+            </p>
+          </div>
+        </div>
+
+        <!-- Painel de Variáveis Fisiológicas & Controle Claro de PTH -->
+        <div class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 shadow-xl border-4 border-amber-800/20">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-amber-950 flex items-center gap-2">
+              <span>🧬</span> Monitor Fisiológico & PTH
+            </h3>
+            <span id="calcium-pill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300">
+              Ca²⁺: 9.5 mg/dL
+            </span>
+          </div>
+
+          <div class="space-y-3">
+            <!-- Barra PTH -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-purple-900">Hormônio PTH (Paratireoides)</span>
+                <span id="val-pth" class="text-purple-700">45 pg/mL (Normal)</span>
+              </div>
+              <div class="w-full h-3 bg-purple-100 rounded-full overflow-hidden border border-purple-200">
+                <div id="bar-pth" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-600 transition-all duration-300" style="width: 45%"></div>
+              </div>
+            </div>
+
+            <!-- Barra Hidratação -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-sky-900">Hidratação (Água no Lúmen)</span>
+                <span id="val-water" class="text-sky-700">65%</span>
+              </div>
+              <div class="w-full h-3 bg-sky-100 rounded-full overflow-hidden border border-sky-200">
+                <div id="bar-water" class="h-full bg-gradient-to-r from-sky-400 to-blue-600 transition-all duration-300" style="width: 65%"></div>
+              </div>
+            </div>
+
+            <!-- Barra Fibras -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-emerald-900">Fibras & Alimentação</span>
+                <span id="val-fiber" class="text-emerald-700">60%</span>
+              </div>
+              <div class="w-full h-3 bg-emerald-100 rounded-full overflow-hidden border border-emerald-200">
+                <div id="bar-fiber" class="h-full bg-gradient-to-r from-emerald-400 to-green-600 transition-all duration-300" style="width: 60%"></div>
+              </div>
+            </div>
+
+            <!-- Barra Motilidade -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-amber-900">Motilidade (Peristaltismo)</span>
+                <span id="val-motility" class="text-amber-700">65% • Normal</span>
+              </div>
+              <div class="w-full h-3 bg-amber-100 rounded-full overflow-hidden border border-amber-200">
+                <div id="bar-motility" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 65%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ações Rápidas de Ambiente (Água e Fibras) -->
+          <div class="grid grid-cols-2 gap-2 mt-4">
+            <button type="button" onclick="applyAction('water')" class="game-btn bg-sky-500 hover:bg-sky-400 text-white font-bold py-2.5 px-3 rounded-xl text-xs border-2 border-sky-800 flex items-center justify-center gap-1.5">
+              <span>💧</span>
+              <span>Beber Água (+15%)</span>
+            </button>
+            <button type="button" onclick="applyAction('fiber')" class="game-btn bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-2.5 px-3 rounded-xl text-xs border-2 border-emerald-800 flex items-center justify-center gap-1.5">
+              <span>🥗</span>
+              <span>Comer Fibras (+15%)</span>
+            </button>
+          </div>
+
+          <!-- Controles Explícitos: O que Aumenta PTH vs O que Diminui PTH -->
+          <div class="mt-4 pt-3 border-t border-slate-200 space-y-2.5">
+            <div class="bg-purple-50 p-2.5 rounded-2xl border border-purple-200">
+              <p class="text-[11px] font-extrabold text-purple-950 uppercase tracking-wide mb-1.5 flex items-center gap-1">
+                <span>📈</span> O que AUMENTA o PTH (+PTH):
+              </p>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="triggerPthCause('adenoma')" class="p-1.5 rounded-xl bg-white hover:bg-purple-100 border border-purple-300 text-left transition">
+                  <span class="block text-[11px] font-bold text-purple-900">🧬 Adenoma (+30)</span>
+                  <span class="block text-[10px] text-slate-600">Tumor paratireoide</span>
+                </button>
+                <button type="button" onclick="triggerPthCause('vitd')" class="p-1.5 rounded-xl bg-white hover:bg-purple-100 border border-purple-300 text-left transition">
+                  <span class="block text-[11px] font-bold text-purple-900">☀️ Falta Vit. D (+20)</span>
+                  <span class="block text-[10px] text-slate-600">↓ Absorção de Ca²⁺</span>
+                </button>
+                <button type="button" onclick="triggerPthCause('renal')" class="p-1.5 rounded-xl bg-white hover:bg-purple-100 border border-purple-300 text-left transition">
+                  <span class="block text-[11px] font-bold text-purple-900">🫘 Doença Renal (+25)</span>
+                  <span class="block text-[10px] text-slate-600">Retém fosfato</span>
+                </button>
+                <button type="button" onclick="triggerPthCause('low_ca')" class="p-1.5 rounded-xl bg-white hover:bg-purple-100 border border-purple-300 text-left transition">
+                  <span class="block text-[11px] font-bold text-purple-900">🥛 Baixo Ca²⁺ (+15)</span>
+                  <span class="block text-[10px] text-slate-600">Dieta pobre em Ca²⁺</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-teal-50 p-2.5 rounded-2xl border border-teal-200">
+              <p class="text-[11px] font-extrabold text-teal-950 uppercase tracking-wide mb-1.5 flex items-center gap-1">
+                <span>📉</span> O que DIMINUI o PTH (-PTH):
+              </p>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="decreasePthCause('ca_vitd')" class="p-1.5 rounded-xl bg-white hover:bg-teal-100 border border-teal-300 text-left transition">
+                  <span class="block text-[11px] font-bold text-teal-900">💊 Ca²⁺ + Vit. D (-25)</span>
+                  <span class="block text-[10px] text-slate-600">Feedback no CaSR</span>
+                </button>
+                <button type="button" onclick="decreasePthCause('treatment')" class="p-1.5 rounded-xl bg-white hover:bg-teal-100 border border-teal-300 text-left transition">
+                  <span class="block text-[11px] font-bold text-teal-900">🏥 Tratamento (-35)</span>
+                  <span class="block text-[10px] text-slate-600">Controle clínico</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- COLUNA DIREITA (8 colunas no desktop): 6 Abas Interativas           -->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-8 flex flex-col gap-4">
+
+        <!-- Navegação Principal (6 Abas) -->
+        <nav class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 bg-white/85 backdrop-blur p-2 rounded-2xl shadow-md border-2 border-amber-800/15">
+          <button type="button" id="tab-wardrobe" onclick="switchTab('wardrobe')" class="tab-btn py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 bg-amber-700 text-white shadow">
+            <span>👕</span><span>Visual & Roupas</span>
+          </button>
+          <button type="button" id="tab-bristol" onclick="switchTab('bristol')" class="tab-btn py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 text-slate-700 hover:bg-amber-100">
+            <span>📊</span><span>Escala Bristol</span>
+          </button>
+          <button type="button" id="tab-board" onclick="switchTab('board')" class="tab-btn py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 text-slate-700 hover:bg-amber-100">
+            <span>🗺️</span><span>Tabuleiro</span>
+          </button>
+          <button type="button" id="tab-guide" onclick="switchTab('guide')" class="tab-btn py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 text-slate-700 hover:bg-amber-100">
+            <span>📚</span><span>Aprendizado</span>
+          </button>
+          <button type="button" id="tab-quiz" onclick="switchTab('quiz')" class="tab-btn py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 text-slate-700 hover:bg-amber-100">
+            <span>🎯</span><span>Quiz Desafio</span>
+          </button>
+          <button type="button" id="tab-credits" onclick="switchTab('credits')" class="tab-btn py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 text-slate-700 hover:bg-amber-100">
+            <span>✨</span><span>Créditos</span>
+          </button>
+        </nav>
+
+        <!-- ================================================================= -->
+        <!-- ABA 1: VISUAL & ROUPAS (EM 1º LUGAR!)                             -->
+        <!-- ================================================================= -->
+        <div id="panel-wardrobe" class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-amber-800/20 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-amber-950 flex items-center gap-2">
+                👕 Camarim, Personagens, Feições & Pets
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                Alterne entre o <b>Amerdolado</b> e o <b>Milo, o Quilo</b>, mude expressões, roupas, chapéus e companheiros!
+              </p>
+            </div>
+            <button type="button" onclick="switchTab('bristol')" class="game-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white border-2 border-emerald-800">
+              Ver Escala de Bristol →
+            </button>
+          </div>
+
+          <!-- SELETOR DE PERSONAGEM JOGÁVEL -->
+          <div class="bg-gradient-to-r from-amber-100 via-yellow-50 to-lime-100 p-4 rounded-2xl border-2 border-amber-300 mb-4">
+            <h3 class="font-display font-bold text-base text-amber-950 mb-2.5 flex items-center gap-1.5">
+              🎭 Escolha seu Personagem Jogável
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" onclick="selectAvatar('amerdolado')" id="wardrobe-avatar-amerdolado" class="p-3 rounded-2xl border-2 border-amber-700 bg-white shadow-sm text-left flex items-center gap-3 transition ring-2 ring-amber-400/50">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-2xl shrink-0">
+                  💩🧭
+                </div>
+                <div>
+                  <span class="font-display font-bold text-sm sm:text-base text-amber-950 block">Amerdolado</span>
+                  <span class="text-[11px] text-slate-600 block">O clássico explorador liso e aventureiro do trato intestinal!</span>
+                </div>
+              </button>
+
+              <button type="button" onclick="selectAvatar('milo')" id="wardrobe-avatar-milo" class="p-3 rounded-2xl border-2 border-slate-200 bg-white/85 hover:bg-white text-left flex items-center gap-3 transition">
+                <div class="w-12 h-12 rounded-2xl bg-lime-100 border-2 border-lime-500 flex items-center justify-center text-2xl shrink-0">
+                  🌽🥬
+                </div>
+                <div>
+                  <span class="font-display font-bold text-sm sm:text-base text-lime-950 block">Milo, o Quilo (Da Roça)</span>
+                  <span class="text-[11px] text-slate-600 block">Cocô caipira cheio de grãos de milho, alface e chapéu de palha!</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- FEIÇÕES & EXPRESSÕES -->
+          <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200 mb-4">
+            <h3 class="font-display font-bold text-base text-rose-950 mb-2.5">😊 Feições & Expressões do Rosto</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" onclick="setOutfit('expression', 'auto')" id="opt-expression-auto" class="outfit-btn p-2.5 rounded-xl border-2 border-rose-600 bg-rose-100 font-bold text-xs flex flex-col items-center gap-1">
+                <span class="text-xl">🎭</span><span>Automático</span>
+              </button>
+              <button type="button" onclick="setOutfit('expression', 'smile')" id="opt-expression-smile" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-rose-50 font-bold text-xs flex flex-col items-center gap-1">
+                <span class="text-xl">🙂</span><span>Sorriso Clássico</span>
+              </button>
+              <button type="button" onclick="setOutfit('expression', 'grin')" id="opt-expression-grin" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-rose-50 font-bold text-xs flex flex-col items-center gap-1">
+                <span class="text-xl">😄</span><span>Sorrisão Alegre</span>
+              </button>
+              <button type="button" onclick="setOutfit('expression', 'serious')" id="opt-expression-serious" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-rose-50 font-bold text-xs flex flex-col items-center gap-1">
+                <span class="text-xl">😐</span><span>Sério / Focado</span>
+              </button>
+              <button type="button" onclick="setOutfit('expression', 'closed_eyes')" id="opt-expression-closed_eyes" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-rose-50 font-bold text-xs flex flex-col items-center gap-1">
+                <span class="text-xl">😌</span><span>Olhos Fechados</span>
+              </button>
+              <button type="button" onclick="setOutfit('expression', 'wink')" id="opt-expression-wink" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-rose-50 font-bold text-xs flex flex-col items-center gap-1">
+                <span class="text-xl">😉</span><span>Piscadinha</span>
+              </button>
+              <button type="button" onclick="setOutfit('expression', 'curious')" id="opt-expression-curious" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-rose-50 font-bold text-xs flex flex-col items-center gap-1">
+                <span class="text-xl">🧐</span><span>Curioso</span>
+              </button>
+              <button type="button" onclick="setOutfit('expression', 'surprised')" id="opt-expression-surprised" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-rose-50 font-bold text-xs flex flex-col items-center gap-1">
+                <span class="text-xl">😮</span><span>Surpreso</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Chapéus / Cabeça -->
+            <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+              <h3 class="font-display font-bold text-base text-amber-900 mb-2.5">🎩 Chapéu / Cabeça</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="setOutfit('hat', 'explorer')" id="opt-hat-explorer" class="outfit-btn p-2.5 rounded-xl border-2 border-amber-600 bg-amber-100 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🤠</span><span>Aventureiro</span>
+                </button>
+                <button type="button" onclick="setOutfit('hat', 'straw')" id="opt-hat-straw" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-amber-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">👒</span><span>Palha (Roça)</span>
+                </button>
+                <button type="button" onclick="setOutfit('hat', 'doctor')" id="opt-hat-doctor" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-amber-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🩺</span><span>Médico</span>
+                </button>
+                <button type="button" onclick="setOutfit('hat', 'crown')" id="opt-hat-crown" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-amber-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">👑</span><span>Coroa Real</span>
+                </button>
+                <button type="button" onclick="setOutfit('hat', 'cap')" id="opt-hat-cap" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-amber-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🧢</span><span>Boné Esporte</span>
+                </button>
+                <button type="button" onclick="setOutfit('hat', 'none')" id="opt-hat-none" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-amber-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">✨</span><span>Sem Chapéu</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Acessórios & Colares -->
+            <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200">
+              <h3 class="font-display font-bold text-base text-sky-900 mb-2.5">🧭 Acessório & Colar</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="setOutfit('acc', 'compass')" id="opt-acc-compass" class="outfit-btn p-2.5 rounded-xl border-2 border-sky-600 bg-sky-100 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🧭</span><span>Bússola</span>
+                </button>
+                <button type="button" onclick="setOutfit('acc', 'bandana')" id="opt-acc-bandana" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-sky-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🧣</span><span>Lenço Caipira</span>
+                </button>
+                <button type="button" onclick="setOutfit('acc', 'stetho')" id="opt-acc-stetho" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-sky-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🩺</span><span>Estetoscópio</span>
+                </button>
+                <button type="button" onclick="setOutfit('acc', 'glasses')" id="opt-acc-glasses" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-sky-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🤓</span><span>Óculos Grau</span>
+                </button>
+                <button type="button" onclick="setOutfit('acc', 'sunglasses')" id="opt-acc-sunglasses" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-sky-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">😎</span><span>Óculos Escuros</span>
+                </button>
+                <button type="button" onclick="setOutfit('acc', 'none')" id="opt-acc-none" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-sky-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🚫</span><span>Nenhum</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Roupas, Mochila & Equipamento -->
+            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+              <h3 class="font-display font-bold text-base text-emerald-900 mb-2.5">🧥 Roupas, Mochila & Mão</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="setOutfit('gear', 'explorer_pack')" id="opt-gear-explorer_pack" class="outfit-btn p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-100 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🎒</span><span>Mochila+Placa</span>
+                </button>
+                <button type="button" onclick="setOutfit('gear', 'overalls')" id="opt-gear-overalls" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-emerald-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">👖</span><span>Jardineira Roça</span>
+                </button>
+                <button type="button" onclick="setOutfit('gear', 'biker_jacket')" id="opt-gear-biker_jacket" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-emerald-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🧥</span><span>Jaqueta Moto</span>
+                </button>
+                <button type="button" onclick="setOutfit('gear', 'water_bottle')" id="opt-gear-water_bottle" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-emerald-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🧴</span><span>Cantil Água</span>
+                </button>
+                <button type="button" onclick="setOutfit('gear', 'super_cape')" id="opt-gear-super_cape" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-emerald-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🦸</span><span>Capa Herói</span>
+                </button>
+                <button type="button" onclick="setOutfit('gear', 'book')" id="opt-gear-book" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-emerald-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">📘</span><span>Atlas Anato</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Calçados -->
+            <div class="bg-orange-50 p-4 rounded-2xl border border-orange-200">
+              <h3 class="font-display font-bold text-base text-orange-900 mb-2.5">👟 Calçados</h3>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="setOutfit('shoes', 'sneakers')" id="opt-shoes-sneakers" class="outfit-btn p-2.5 rounded-xl border-2 border-orange-600 bg-orange-100 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">👟</span><span>Tênis Aventura</span>
+                </button>
+                <button type="button" onclick="setOutfit('shoes', 'boots')" id="opt-shoes-boots" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-orange-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🥾</span><span>Botas Trilha</span>
+                </button>
+                <button type="button" onclick="setOutfit('shoes', 'slippers')" id="opt-shoes-slippers" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-orange-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🩴</span><span>Pantufas</span>
+                </button>
+                <button type="button" onclick="setOutfit('shoes', 'barefoot')" id="opt-shoes-barefoot" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-orange-50 font-bold text-xs flex flex-col items-center gap-1">
+                  <span class="text-xl">🦶</span><span>Descalço</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEÇÃO DE PETS / COMPANHEIROS (Incluindo Sueli Arara-Canindé e Croninho!) -->
+          <div class="mt-4 bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 p-4 rounded-2xl border-2 border-purple-200">
+            <h3 class="font-display font-bold text-base text-purple-950 mb-2.5 flex items-center gap-2">
+              🐾 Companheiros & Pets de Jornada
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+              <button type="button" onclick="setOutfit('pet', 'none')" id="opt-pet-none" class="outfit-btn p-2.5 rounded-xl border-2 border-purple-600 bg-purple-100 font-bold text-xs flex flex-col items-center justify-center gap-1">
+                <span class="text-2xl">🚫</span>
+                <span>Sem Pet</span>
+              </button>
+              <button type="button" onclick="setOutfit('pet', 'monkey')" id="opt-pet-monkey" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-purple-50 font-bold text-xs flex flex-col items-center justify-center gap-1">
+                <span class="text-2xl">🐒</span>
+                <span>Macaquinho</span>
+              </button>
+              <button type="button" onclick="setOutfit('pet', 'dog')" id="opt-pet-dog" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-purple-50 font-bold text-xs flex flex-col items-center justify-center gap-1">
+                <span class="text-2xl">🐶</span>
+                <span>Cachorrinho</span>
+              </button>
+              <button type="button" onclick="setOutfit('pet', 'parrot')" id="opt-pet-parrot" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-purple-50 font-bold text-xs flex flex-col items-center justify-center gap-1">
+                <span class="text-2xl">🦜</span>
+                <span>Papagaio</span>
+              </button>
+              <!-- Sueli: Arara-Canindé (Azul e Amarela) -->
+              <button type="button" onclick="setOutfit('pet', 'sueli')" id="opt-pet-sueli" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-sky-50 font-bold text-xs flex flex-col items-center justify-center gap-1">
+                <svg viewBox="0 0 40 40" class="w-7 h-7">
+                  <path d="M 15 35 L 12 40 L 17 37 L 20 40 L 20 35 Z" fill="#0284c7" />
+                  <ellipse cx="20" cy="24" rx="7" ry="10" fill="#facc15" stroke="#854d0e" stroke-width="1.5" />
+                  <path d="M 21 15 C 27 17, 29 26, 23 33 C 20 27, 19 20, 21 15 Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.5" />
+                  <circle cx="19" cy="12" r="6" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.5" />
+                  <path d="M 15 7 Q 19 4 23 7" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" />
+                  <ellipse cx="17" cy="11" rx="3" ry="2.5" fill="#ffffff" />
+                  <circle cx="16.5" cy="11" r="1.2" fill="#0f172a" />
+                  <path d="M 13 11 C 10 11, 10 15, 13 15 Z" fill="#1e293b" />
+                </svg>
+                <span>Sueli</span>
+              </button>
+              <!-- Croninho: Cérebrozinho fofo -->
+              <button type="button" onclick="setOutfit('pet', 'croninho')" id="opt-pet-croninho" class="outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-pink-50 font-bold text-xs flex flex-col items-center justify-center gap-1">
+                <svg viewBox="0 0 40 40" class="w-7 h-7">
+                  <path d="M 10 22 C 6 19, 7 12, 12 11 C 14 7, 20 6, 20 9 C 20 6, 26 7, 28 11 C 33 12, 34 19, 30 22 C 32 27, 26 31, 20 29 C 14 31, 8 27, 10 22 Z"
+                        fill="#f472b6" stroke="#831843" stroke-width="1.8" />
+                  <line x1="20" y1="9" x2="20" y2="28" stroke="#be185d" stroke-width="1.4" />
+                  <circle cx="16" cy="18" r="1.6" fill="#1e293b" />
+                  <circle cx="24" cy="18" r="1.6" fill="#1e293b" />
+                  <path d="M 17 22 Q 20 25 23 22" fill="none" stroke="#831843" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <span>Croninho</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- ABA 2: ESCALA DE BRISTOL INTERATIVA (TIPOS 1 A 7)                 -->
+        <!-- ================================================================= -->
+        <div id="panel-bristol" class="hidden bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-sky-800/20 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-sky-950 flex items-center gap-2">
+                📊 Escala de Bristol • Metamorfose Intestinal
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                Clique em qualquer um dos 7 tipos abaixo para simular como o <b>PTH</b>, o <b>Cálcio</b> e a <b>Água</b> moldam o formato do bolo fecal!
+              </p>
+            </div>
+            <button type="button" onclick="switchTab('board')" class="game-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-amber-600 text-white border-2 border-amber-900">
+              Ir para Tabuleiro →
+            </button>
+          </div>
+
+          <div id="bristol-catalog" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- ABA 3: TABULEIRO INTESTINAL AMPLIADO PARA CELULAR                 -->
+        <!-- ================================================================= -->
+        <div id="panel-board" class="hidden bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-emerald-800/20 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-emerald-950 flex items-center gap-2">
+                🗺️ Trilha Anatômica do Trato Gastrointestinal
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                Role o dado ou clique nas casas para percorrer o <b>Estômago</b>, <b>Intestino Delgado</b>, <b>Eixo PTH/Rim</b> e <b>Intestino Grosso</b>!
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleBoardZoom()" id="btn-board-zoom" class="sm:hidden px-3 py-1.5 rounded-2xl font-bold text-xs bg-amber-100 text-amber-950 border border-amber-400 shadow-sm">
+                🔍 Zoom: Grande
+              </button>
+              <div class="flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-2xl border border-emerald-200">
+                <span class="text-xs font-bold text-emerald-900">Jogadas:</span>
+                <span id="turn-counter" class="font-display font-bold text-lg text-emerald-700">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dica de rolagem horizontal no celular -->
+          <div id="mobile-scroll-hint" class="sm:hidden text-[11px] font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-xl border border-amber-200 mb-2 flex items-center justify-between">
+            <span>👆 Arraste o mapa para os lados ou role o dado!</span>
+            <span class="text-emerald-700">Auto-foco ativo</span>
+          </div>
+
+          <!-- Mapa Anatômico SVG Interativo -->
+          <div id="board-svg-wrapper" class="w-full rounded-2xl overflow-x-auto border-2 border-amber-300 shadow-inner bg-amber-50/40 mb-4 scroll-smooth">
+            <!-- Renderizado via JS -->
+          </div>
+
+          <!-- Dado Visual + Cartão "Onde o personagem está passando" -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+            <!-- Dado Visual Animado -->
+            <div class="md:col-span-4 bg-gradient-to-br from-amber-100 to-orange-100 p-4 rounded-2xl border-2 border-amber-300 flex flex-col items-center justify-between text-center">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Dado de Avanço</span>
+              <div id="visual-dice-box" class="my-2 w-20 h-20 flex items-center justify-center"></div>
+              <button type="button" id="btn-roll-dice" onclick="rollDice()" class="game-btn w-full py-2.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white border-2 border-amber-950">
+                🎲 Rolar Dado
+              </button>
+            </div>
+
+            <!-- Cartão de Explicação da Estação Atual -->
+            <div id="tile-info-card" class="md:col-span-8 bg-gradient-to-br from-emerald-50 to-sky-50 p-4 rounded-2xl border-2 border-emerald-200 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <span id="tile-region-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-950">
+                    Casa 1 • Estômago
+                  </span>
+                  <span id="tile-effect-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white text-slate-700 border border-slate-300">
+                    Digestão Inicial
+                  </span>
+                </div>
+                <h3 id="tile-title" class="font-display font-bold text-lg text-slate-900">
+                  Estação 1: Estômago & Pepsina Gástrica
+                </h3>
+                <p id="tile-desc" class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+                  O alimento recebe suco gástrico ácido (HCl) e pepsina, iniciando a quebra proteica antes de seguir como quimo para o intestino delgado.
+                </p>
+              </div>
+              <div class="mt-3 pt-2 border-t border-emerald-200/70 flex items-center justify-between text-[11px] font-bold text-emerald-900">
+                <span>💡 Dica: Clique em qualquer bolinha numerada do mapa para inspecionar!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- ABA 4: MOMENTO APRENDIZADO (5 SUB-ABAS ORGANIZADAS)               -->
+        <!-- ================================================================= -->
+        <div id="panel-guide" class="hidden bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-purple-800/20 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-purple-950 flex items-center gap-2">
+                📚 Momento Aprendizado • Anatomia & Fisiologia
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                Explore os tópicos abaixo antes de encarar o <b>Quiz Desafio</b>!
+              </p>
+            </div>
+            <button type="button" onclick="switchTab('quiz')" class="game-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-purple-600 text-white border-2 border-purple-900">
+              Ir para o Quiz →
+            </button>
+          </div>
+
+          <!-- Sub-navegação interna do Momento Aprendizado -->
+          <div class="flex flex-wrap gap-1.5 bg-purple-50 p-2 rounded-2xl border border-purple-200 mb-4">
+            <button type="button" onclick="switchLearnSubtab('cascade')" id="subtab-cascade" class="subtab-btn px-3 py-2 rounded-xl font-bold text-xs bg-purple-700 text-white shadow-sm">
+              🔄 Cascata PTH → Constipação
+            </button>
+            <button type="button" onclick="switchLearnSubtab('hormones')" id="subtab-hormones" class="subtab-btn px-3 py-2 rounded-xl font-bold text-xs text-purple-900 hover:bg-purple-100">
+              🧪 Hormônios & Enzimas
+            </button>
+            <button type="button" onclick="switchLearnSubtab('organs')" id="subtab-organs" class="subtab-btn px-3 py-2 rounded-xl font-bold text-xs text-purple-900 hover:bg-purple-100">
+              🫀 Órgãos do Eixo
+            </button>
+            <button type="button" onclick="switchLearnSubtab('concepts')" id="subtab-concepts" class="subtab-btn px-3 py-2 rounded-xl font-bold text-xs text-purple-900 hover:bg-purple-100">
+              🔬 Estruturas & Conceitos
+            </button>
+            <button type="button" onclick="switchLearnSubtab('history')" id="subtab-history" class="subtab-btn px-3 py-2 rounded-xl font-bold text-xs text-purple-900 hover:bg-purple-100">
+              📜 Momento História: Bristol
+            </button>
+          </div>
+
+          <!-- Conteúdo dinâmico das sub-abas -->
+          <div id="learn-subcontent"></div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- ABA 5: QUIZ DESAFIO (12 PERGUNTAS: FÁCIL, MÉDIO E DIFÍCIL)        -->
+        <!-- ================================================================= -->
+        <div id="panel-quiz" class="hidden bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-indigo-800/20 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-indigo-950 flex items-center gap-2">
+                🎯 Quiz Desafio • Teste seus Conhecimentos
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                12 perguntas misturadas (Fácil, Médio e Difícil) sobre PTH, Cálcio, Eixo Cérebro-Intestino e Escala de Bristol!
+              </p>
+            </div>
+            <div class="bg-indigo-100 px-3.5 py-1.5 rounded-2xl border border-indigo-300 text-xs font-extrabold text-indigo-950">
+              Acertos: <span id="quiz-score">0</span> / 12
+            </div>
+          </div>
+
+          <div id="quiz-container"></div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- ABA 6: CRÉDITOS ILUSTRADOS                                        -->
+        <!-- ================================================================= -->
+        <div id="panel-credits" class="hidden bg-gradient-to-br from-amber-50 via-orange-50 to-emerald-50 rounded-3xl p-5 sm:p-7 shadow-xl border-4 border-amber-800/25 relative overflow-hidden pop-in">
+          <!-- Decoração SVG de fundo com mini mascotes e órgãos do eixo -->
+          <svg viewBox="0 0 600 400" class="absolute inset-0 w-full h-full opacity-15 pointer-events-none select-none">
+            <!-- Mini Amerdolado canto superior esquerdo -->
+            <g transform="translate(65, 65) scale(0.75)">
+              <path d="M -35 35 C -45 20, -35 5, -20 2 C -30 -10, -20 -25, -5 -28 C -8 -42, 6 -55, 18 -58 C 10 -45, 20 -34, 24 -28 C 38 -25, 45 -10, 34 2 C 48 6, 52 22, 40 35 Z" fill="#854218" />
+            </g>
+            <!-- Mini Croninho (Cérebro) canto superior direito -->
+            <g transform="translate(530, 70) scale(1.4)">
+              <path d="M -14 4 C -20 0, -18 -10, -10 -12 C -8 -18, 0 -20, 0 -15 C 0 -20, 8 -18, 10 -12 C 18 -10, 20 0, 14 4 C 16 12, 8 18, 0 15 C -8 18, -16 12, -14 4 Z" fill="#ec4899" />
+            </g>
+            <!-- Alça Intestinal inferior -->
+            <path d="M 40 340 Q 180 280 300 340 T 560 330" fill="none" stroke="#d97706" stroke-width="26" stroke-linecap="round" />
+            <!-- Rim -->
+            <path d="M 85 210 C 60 210, 55 260, 85 260 C 100 260, 95 245, 90 235 C 95 225, 100 210, 85 210 Z" fill="#b91c1c" />
+            <!-- Milo com milho canto inferior direito -->
+            <g transform="translate(525, 285) scale(0.8)">
+              <path d="M -35 35 C -45 20, -35 5, -20 2 C -30 -10, -20 -25, -5 -28 C -8 -42, 6 -55, 18 -58 C 10 -45, 20 -34, 24 -28 C 38 -25, 45 -10, 34 2 C 48 6, 52 22, 40 35 Z" fill="#924c1b" />
+              <circle cx="-12" cy="15" r="5" fill="#facc15" />
+              <circle cx="14" cy="18" r="5" fill="#facc15" />
+            </g>
+          </svg>
+
+          <div class="relative z-10">
+            <div class="text-center mb-6">
+              <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-200/90 text-amber-950 border border-amber-400 shadow-sm mb-2">
+                💩🌽🧠 Equipe & Realização • Anatomia & Fisiologia
+              </span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-950 drop-shadow-sm">
+                ✨ Créditos das Aventuras Intestinais
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-700 mt-1 max-w-xl mx-auto font-semibold">
+                Projeto educacional desenvolvido para unir ciência, humor e interatividade no estudo do eixo neuro-endócrino-intestinal!
+              </p>
+            </div>
+
+            <div class="space-y-3 max-w-2xl mx-auto">
+              <!-- Criadora 1: Kezia Santiago -->
+              <div class="bg-white/95 backdrop-blur-sm p-4 rounded-2xl border-2 border-amber-300 shadow-md flex flex-wrap items-center justify-between gap-3 hover:border-amber-500 transition">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-white font-display font-bold text-lg flex items-center justify-center shadow-sm border-2 border-amber-900">
+                    KS
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-base sm:text-lg text-slate-900">Kezia Santiago</h4>
+                    <span class="text-xs font-bold text-amber-800">Criadora & Desenvolvedora</span>
+                  </div>
+                </div>
+                <a href="https://www.instagram.com/asantiagogomes/" target="_blank" rel="noopener noreferrer"
+                   class="game-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white border-2 border-rose-800 flex items-center gap-2 shadow-sm">
+                  <span>📸 Instagram</span>
+                  <span class="bg-white/20 px-2 py-0.5 rounded-lg text-[11px]">@asantiagogomes</span>
+                </a>
+              </div>
+
+              <!-- Criadora 2: Mariana Nunes -->
+              <div class="bg-white/95 backdrop-blur-sm p-4 rounded-2xl border-2 border-emerald-300 shadow-md flex flex-wrap items-center justify-between gap-3 hover:border-emerald-500 transition">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white font-display font-bold text-lg flex items-center justify-center shadow-sm border-2 border-emerald-800">
+                    MN
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-base sm:text-lg text-slate-900">Mariana Nunes</h4>
+                    <span class="text-xs font-bold text-emerald-800">Criadora & Desenvolvedora</span>
+                  </div>
+                </div>
+                <a href="https://www.instagram.com/mari_janoni/" target="_blank" rel="noopener noreferrer"
+                   class="game-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white border-2 border-rose-800 flex items-center gap-2 shadow-sm">
+                  <span>📸 Instagram</span>
+                  <span class="bg-white/20 px-2 py-0.5 rounded-lg text-[11px]">@mari_janoni</span>
+                </a>
+              </div>
+
+              <!-- Criador 3: Miguel Grijó -->
+              <div class="bg-white/95 backdrop-blur-sm p-4 rounded-2xl border-2 border-sky-300 shadow-md flex flex-wrap items-center justify-between gap-3 hover:border-sky-500 transition">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 text-white font-display font-bold text-lg flex items-center justify-center shadow-sm border-2 border-sky-900">
+                    MG
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-base sm:text-lg text-slate-900">Miguel Grijó</h4>
+                    <span class="text-xs font-bold text-sky-800">Criador & Desenvolvedor</span>
+                  </div>
+                </div>
+                <a href="https://www.instagram.com/miiguel.grijo/" target="_blank" rel="noopener noreferrer"
+                   class="game-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white border-2 border-rose-800 flex items-center gap-2 shadow-sm">
+                  <span>📸 Instagram</span>
+                  <span class="bg-white/20 px-2 py-0.5 rounded-lg text-[11px]">@miiguel.grijo</span>
+                </a>
+              </div>
+
+              <!-- Orientadora: Fabrícia Viana Fonseca -->
+              <div class="mt-4 bg-gradient-to-r from-purple-100 via-pink-50 to-amber-100 p-4 rounded-2xl border-2 border-purple-400 shadow-md flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-600 to-fuchsia-700 text-white font-display font-bold text-lg flex items-center justify-center shadow-sm border-2 border-purple-950">
+                    🧠
+                  </div>
+                  <div>
+                    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-purple-200 text-purple-950 mb-0.5">
+                      Orientadora
+                    </span>
+                    <h4 class="font-display font-bold text-base sm:text-lg text-purple-950">Fabrícia Viana Fonseca</h4>
+                  </div>
+                </div>
+                <a href="https://www.instagram.com/cronobiologia.ifrj/" target="_blank" rel="noopener noreferrer"
+                   class="game-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white border-2 border-purple-950 flex items-center gap-2 shadow-sm">
+                  <span>📸 Instagram</span>
+                  <span class="bg-white/20 px-2 py-0.5 rounded-lg text-[11px]">@cronobiologia.ifrj</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT COMPLETO DO JOGO                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. ÁUDIO / MÚSICA DE FUNDO SINTETIZADA (WEB AUDIO API)
+    // =========================================================================
+    let audioCtx = null;
+    let musicInterval = null;
+    let isMusicPlaying = false;
+    let noteStep = 0;
+
+    const melodyNotes = [
+      261.63, 329.63, 392.00, 523.25,
+      440.00, 392.00, 329.63, 293.66,
+      349.23, 440.00, 523.25, 440.00,
+      392.00, 329.63, 293.66, 261.63
+    ];
+
+    function startMusic() {
+      try {
+        if (isMusicPlaying) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        isMusicPlaying = true;
+        updateMusicUI();
+
+        musicInterval = setInterval(() => {
+          if (!isMusicPlaying || !audioCtx) return;
+          const freq = melodyNotes[noteStep % melodyNotes.length];
+          noteStep++;
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.34);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.36);
+        }, 380);
+      } catch (e) {
+        // Ignora bloqueio de autoplay caso ocorra
+      }
+    }
+
+    function stopMusic() {
+      isMusicPlaying = false;
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+      updateMusicUI();
+    }
+
+    function toggleMusic() {
+      if (isMusicPlaying) stopMusic();
+      else startMusic();
+    }
+
+    function updateMusicUI() {
+      const icon = document.getElementById('music-icon');
+      const label = document.getElementById('music-label');
+      if (icon && label) {
+        icon.textContent = isMusicPlaying ? '🔊' : '🔇';
+        label.textContent = isMusicPlaying ? 'Música' : 'Mudo';
+      }
+    }
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL DO JOGO E FISIOLOGIA
+    // =========================================================================
+    const state = {
+      avatar: 'amerdolado', // 'amerdolado' | 'milo'
+      boardZoomMobile: true,
+      position: 0,
+      turns: 0,
+      isMoving: false,
+      lastDiceValue: 1,
+      pth: 45,       // 10 a 100 (Normal ~ 30-55)
+      calcium: 9.5,  // Calculado a partir do PTH
+      water: 65,     // 10 a 100%
+      fiber: 60,     // 10 a 100%
+      bristolType: 4,
+      learnSubtab: 'cascade',
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      outfit: {
+        expression: 'auto',
+        hat: 'explorer',
+        acc: 'compass',
+        gear: 'explorer_pack',
+        shoes: 'sneakers',
+        pet: 'none'
+      }
+    };
+
+    // =========================================================================
+    // 3. DADOS DA ESCALA DE BRISTOL (1 A 7)
+    // =========================================================================
+    const bristolData = {
+      1: {
+        type: 1,
+        badge: 'Tipo 1 • Constipação Grave',
+        badgeClass: 'bg-red-100 text-red-900 border-red-300',
+        name: 'Tipo 1: Caroços Duros e Separados',
+        short: 'Bolinhas duras (tipo nozes), difíceis de evacuar.',
+        desc: 'Excesso de PTH → Hipercalcemia reduz a excitabilidade neuromuscular e o peristaltismo! O trânsito muito lento permite reabsorção excessiva de água.',
+        sim: { pth: 92, water: 20, fiber: 22 }
+      },
+      2: {
+        type: 2,
+        badge: 'Tipo 2 • Constipação Leve',
+        badgeClass: 'bg-orange-100 text-orange-900 border-orange-300',
+        name: 'Tipo 2: Salsicha Encaroçada',
+        short: 'Formato alongado, porém grumoso e ressecado.',
+        desc: 'Trânsito intestinal lento por PTH elevado ou baixa hidratação/fibras. As fezes perdem água no cólon descendente.',
+        sim: { pth: 76, water: 35, fiber: 35 }
+      },
+      3: {
+        type: 3,
+        badge: 'Tipo 3 • Normal (Firme)',
+        badgeClass: 'bg-lime-100 text-lime-900 border-lime-300',
+        name: 'Tipo 3: Salsicha com Fissuras',
+        short: 'Bem formada com pequenas rachaduras na superfície.',
+        desc: 'Trânsito normal! Um pouco mais de água e fibras deixa o bolo fecal ainda mais macio.',
+        sim: { pth: 54, water: 52, fiber: 50 }
+      },
+      4: {
+        type: 4,
+        badge: 'Tipo 4 • Ideal',
+        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        name: 'Tipo 4: Salsicha Lisa e Macia',
+        short: 'Padrão ouro! Lisa, macia e fácil de evacuar.',
+        desc: 'Equilíbrio perfeito entre PTH, cálcio sérico, água e fibras! Motilidade intestinal fisiológica.',
+        sim: { pth: 45, water: 68, fiber: 65 }
+      },
+      5: {
+        type: 5,
+        badge: 'Tipo 5 • Tendência Amolecida',
+        badgeClass: 'bg-teal-100 text-teal-900 border-teal-300',
+        name: 'Tipo 5: Pedaços Macios com Bordas Nítidas',
+        short: 'Fragmentos macios que passam com facilidade.',
+        desc: 'Trânsito ligeiramente acelerado ou alta ingestão hídrica com pouca fibra solúvel.',
+        sim: { pth: 35, water: 82, fiber: 42 }
+      },
+      6: {
+        type: 6,
+        badge: 'Tipo 6 • Diarreia Leve',
+        badgeClass: 'bg-sky-100 text-sky-900 border-sky-300',
+        name: 'Tipo 6: Pedaços Pastosos e Irregulares',
+        short: 'Consistência pastosa com bordas esfarrapadas.',
+        desc: 'Peristaltismo acelerado! Pouco tempo para o cólon reabsorver a água do quimo.',
+        sim: { pth: 24, water: 92, fiber: 78 }
+      },
+      7: {
+        type: 7,
+        badge: 'Tipo 7 • Diarreia Líquida',
+        badgeClass: 'bg-blue-100 text-blue-900 border-blue-300',
+        name: 'Tipo 7: Totalmente Líquida',
+        short: 'Sem pedaços sólidos; trânsito muito rápido.',
+        desc: 'Motilidade muito rápida impede a absorção de água nos colonócitos, resultando em fezes líquidas.',
+        sim: { pth: 15, water: 98, fiber: 88 }
+      }
+    };
+
+    // =========================================================================
+    // 4. ESTAÇÕES DO TABULEIRO ANATÔMICO (12 CASAS)
+    // =========================================================================
+    const boardTiles = [
+      {
+        id: 1, x: 95, y: 92, short: 'Estômago',
+        region: 'Casa 1 • Estômago', effect: 'Pepsina & Quimo',
+        title: 'Estação 1: Estômago & Pepsina Gástrica',
+        desc: 'O alimento é misturado ao suco gástrico (HCl + Pepsina), formando o quimo ácido antes de passar pelo piloro.',
+        action: () => {}
+      },
+      {
+        id: 2, x: 215, y: 120, short: 'Duodeno (Ca²⁺)',
+        region: 'Casa 2 • Intestino Delgado', effect: 'Absorção Ativa Ca²⁺',
+        title: 'Estação 2: Duodeno & Absorção de Cálcio',
+        desc: 'Principal local de absorção ativa de cálcio! Depende do Calcitriol (Vitamina D ativa) estimulado pelo PTH.',
+        action: () => { state.water = clamp(state.water + 5, 10, 100); }
+      },
+      {
+        id: 3, x: 335, y: 105, short: 'Jejuno (Quilo)',
+        region: 'Casa 3 • Intestino Delgado', effect: 'Formação do Quilo',
+        title: 'Estação 3: Jejuno, Quilo & Vilosidades',
+        desc: 'Com bile e suco pancreático, o quimo vira Quilo. As vilosidades dos enterócitos ampliam a área de absorção!',
+        action: () => { state.fiber = clamp(state.fiber + 8, 10, 100); }
+      },
+      {
+        id: 4, x: 465, y: 82, short: 'Paratireoides',
+        region: 'Casa 4 • Eixo Endócrino', effect: '+25 PTH (Pico!)',
+        title: 'Estação 4: Glândulas Paratireoides (Pico de PTH)',
+        desc: 'As 4 glândulas atrás da tireoide liberam PTH em excesso! O cálcio sobe no sangue (hipercalcemia), freando o intestino.',
+        action: () => { state.pth = clamp(state.pth + 25, 10, 100); }
+      },
+      {
+        id: 5, x: 590, y: 78, short: 'Osso & Rim',
+        region: 'Casa 5 • Eixo Ósseo-Renal', effect: 'Calcitriol & Poliúria',
+        title: 'Estação 5: Osteoclastos Ósseos & Túbulos Renais',
+        desc: 'O PTH libera cálcio dos ossos e ativa o Calcitriol nos rins. Porém, a hipercalcemia prejudica a concentração da urina, causando desidratação!',
+        action: () => { state.water = clamp(state.water - 12, 10, 100); }
+      },
+      {
+        id: 6, x: 700, y: 125, short: 'Íleo & Válvula',
+        region: 'Casa 6 • Transição Íleo-Cecal', effect: '+10% Hidratação',
+        title: 'Estação 6: Íleo Terminal & Válvula Ileocecal',
+        desc: 'O resíduo alimentar cruza a válvula ileocecal rumo ao intestino grosso, onde água e eletrólitos serão ajustados.',
+        action: () => { state.water = clamp(state.water + 10, 10, 100); }
+      },
+      {
+        id: 7, x: 675, y: 235, short: 'Cólon Ascend.',
+        region: 'Casa 7 • Intestino Grosso', effect: 'Absorção de Água',
+        title: 'Estação 7: Ceco & Cólon Ascendente',
+        desc: 'O conteúdo chega líquido ao ceco. Colonócitos iniciam a absorção de água e sódio (regulada pela Aldosterona).',
+        action: () => { state.fiber = clamp(state.fiber + 8, 10, 100); }
+      },
+      {
+        id: 8, x: 550, y: 268, short: 'Cólon Transv.',
+        region: 'Casa 8 • Intestino Grosso', effect: 'Haustrações',
+        title: 'Estação 8: Cólon Transverso & Movimentos de Massa',
+        desc: 'As haustrações misturam o bolo fecal. Se houver hipercalcemia por excesso de PTH, o músculo liso fica hipoativo!',
+        action: () => {}
+      },
+      {
+        id: 9, x: 415, y: 255, short: 'Reforço Água',
+        region: 'Casa 9 • Hidratação & Fibras', effect: '+15% Água / +12% Fibra',
+        title: 'Estação 9: Oásis de Hidratação & Fibras Solúveis',
+        desc: 'Água e fibras retêm umidade no lúmen intestinal, restaurando a consistência ideal (Tipo 4 de Bristol)!',
+        action: () => {
+          state.water = clamp(state.water + 15, 10, 100);
+          state.fiber = clamp(state.fiber + 12, 10, 100);
+          state.pth = clamp(state.pth - 15, 10, 100);
+        }
+      },
+      {
+        id: 10, x: 280, y: 270, short: 'Cólon Descend.',
+        region: 'Casa 10 • Intestino Grosso', effect: 'Moldagem Fecal',
+        title: 'Estação 10: Cólon Descendente (Secagem Fecal)',
+        desc: 'Se o trânsito demorar muito aqui, as fezes ressecam e viram caroços endurecidos (Bristol Tipos 1 e 2).',
+        action: () => {}
+      },
+      {
+        id: 11, x: 165, y: 295, short: 'Sigmoide',
+        region: 'Casa 11 • Intestino Grosso', effect: 'Reserva Fecal',
+        title: 'Estação 11: Cólon Sigmoide',
+        desc: 'Segmento em formato de "S" que armazena as fezes formadas antes de impulsioná-las para o reto.',
+        action: () => {}
+      },
+      {
+        id: 12, x: 75, y: 325, short: 'Reto (Meta!)',
+        region: 'Casa 12 • Chegada!', effect: 'Reflexo Evacuação',
+        title: 'Estação 12: Reto & Reflexo da Evacuação',
+        desc: 'Parabéns! Você completou o percurso anatômico! Veja como ficou a classificação final na Escala de Bristol.',
+        action: () => {}
+      }
+    ];
+
+    // =========================================================================
+    // 5. QUIZ DESAFIO (12 PERGUNTAS: FÁCIL, MÉDIO E DIFÍCIL)
+    // =========================================================================
+    const quizQuestions = [
+      {
+        level: 'Fácil',
+        q: 'Qual é o tipo considerado o padrão ouro (ideal) na Escala de Bristol?',
+        options: ['Tipo 1 (Caroços separados)', 'Tipo 4 (Salsicha lisa e macia)', 'Tipo 7 (Totalmente líquida)', 'Tipo 2 (Salsicha encaroçada)'],
+        correct: 1,
+        exp: 'O Tipo 4 representa fezes macias, lisas e bem formadas, indicando trânsito intestinal e hidratação equilibrados.'
+      },
+      {
+        level: 'Fácil',
+        q: 'Onde estão localizadas as glândulas paratireoides, produtoras do PTH?',
+        options: ['No topo dos rins', 'Atrás da glândula tireoide, no pescoço', 'Dentro do intestino grosso', 'No pâncreas'],
+        correct: 1,
+        exp: 'São geralmente quatro pequenas glândulas localizadas na face posterior da glândula tireoide.'
+      },
+      {
+        level: 'Fácil',
+        q: 'Qual é a principal função fisiológica do paratormônio (PTH)?',
+        options: ['Diminuir a glicose no sangue', 'Aumentar os níveis de cálcio no sangue quando estão baixos', 'Produzir ácido clorídrico no estômago', 'Acelerar os batimentos cardíacos'],
+        correct: 1,
+        exp: 'O PTH atua nos ossos, rins e indiretamente no intestino (via calcitriol) para elevar a calcemia.'
+      },
+      {
+        level: 'Fácil',
+        q: 'Os Tipos 1 e 2 da Escala de Bristol estão clinicamente associados a qual condição?',
+        options: ['Diarreia infecciosa aguda', 'Constipação intestinal (fezes ressecadas e endurecidas)', 'Excesso de ingestão de fibras e água', 'Trânsito intestinal acelerado'],
+        correct: 1,
+        exp: 'Tipos 1 e 2 indicam trânsito lento e maior reabsorção de água no cólon, caracterizando constipação.'
+      },
+      {
+        level: 'Médio',
+        q: 'Como o PTH estimula indiretamente a absorção de cálcio no intestino delgado?',
+        options: ['Estimulando os rins a produzirem Calcitriol (forma ativa da Vitamina D)', 'Aumentando a produção de pepsina no estômago', 'Bloqueando o nervo vago', 'Inibindo os enterócitos do duodeno'],
+        correct: 0,
+        exp: 'O PTH ativa a enzima 1-alfa-hidroxilase renal, convertendo vitamina D em Calcitriol, que aumenta canais de cálcio nos enterócitos.'
+      },
+      {
+        level: 'Médio',
+        q: 'Por que a hipercalcemia causada pelo hiperparatireoidismo pode levar à constipação?',
+        options: ['Porque destrói as bactérias da flora intestinal', 'Porque reduz a excitabilidade neuromuscular, diminuindo os movimentos peristálticos', 'Porque transforma fibras em gordura', 'Porque aumenta demais a secreção de água no reto'],
+        correct: 1,
+        exp: 'O excesso de Ca²⁺ extracelular estabiliza membranas excitáveis e reduz a contratilidade do músculo liso gastrointestinal.'
+      },
+      {
+        level: 'Médio',
+        q: 'Além de reduzir o peristaltismo, como o excesso de cálcio afeta os rins contribuindo para fezes secas?',
+        options: ['Prejudica a capacidade renal de concentrar a urina, gerando poliúria e desidratação', 'Bloqueia completamente a filtração glomerular em 1 minuto', 'Aumenta a retenção de água nas fezes', 'Transforma urina em bile'],
+        correct: 0,
+        exp: 'A hipercalcemia reduz a resposta renal ao ADH (vasopressina), aumentando a perda de água na urina e favorecendo a desidratação.'
+      },
+      {
+        level: 'Médio',
+        q: 'O que é o "Quilo" no sistema digestório?',
+        options: ['O hormônio produzido pela tireoide', 'O conteúdo alimentar fluido e leitoso no intestino delgado rico em nutrientes absorvíveis', 'Uma válvula entre o esôfago e o estômago', 'O nome científico da diarreia'],
+        correct: 1,
+        exp: 'Após receber bile e suco pancreático no intestino delgado, o quimo torna-se o quilo, pronto para absorção pelos enterócitos.'
+      },
+      {
+        level: 'Difícil',
+        q: 'Qual mecanismo explica a redução fisiológica do PTH quando ingerimos cálcio e vitamina D adequadamente?',
+        options: ['Feedback negativo via receptores sensores de cálcio (CaSR) nas células principais das paratireoides', 'Estímulo direto da pepsina gástrica', 'Ativação dos osteoclastos ósseos', 'Bloqueio da aldosterona no cólon'],
+        correct: 0,
+        exp: 'O aumento de Ca²⁺ ionizado ativa o receptor CaSR nas paratireoides, inibindo a secreção de PTH por retroalimentação negativa.'
+      },
+      {
+        level: 'Difícil',
+        q: 'Na Doença Renal Crônica, por que ocorre hiperparatireoidismo secundário (pico de PTH)?',
+        options: ['Pela retenção de fosfato e menor produção renal de calcitriol, levando à hipocalcemia que estimula o PTH', 'Porque os rins passam a produzir PTH em excesso', 'Pelo excesso de vitamina D ativa no sangue', 'Pela aceleração do peristaltismo no cólon sigmoide'],
+        correct: 0,
+        exp: 'A falência renal reduz a ativação da vitamina D (calcitriol) e retém fosfato, reduzindo o cálcio livre e disparando o PTH.'
+      },
+      {
+        level: 'Difícil',
+        q: 'Qual é o papel da Aldosterona no intestino grosso?',
+        options: ['Estimular a reabsorção de sódio (Na⁺) e água pelos colonócitos, ajudando a consolidar as fezes', 'Quebrar proteínas no estômago em pH ácido', 'Inibir a absorção de cálcio nos ossos', 'Produzir muco no esôfago'],
+        correct: 0,
+        exp: 'Assim como nos néfrons renais, a aldosterona aumenta canais de sódio (ENaC) no cólon distal, promovendo reabsorção de sódio e água.'
+      },
+      {
+        level: 'Difícil',
+        q: 'Como o Cérebro participa do trânsito intestinal no Eixo Cérebro-Intestino?',
+        options: ['Via Nervo Vago (parassimpático) que estimula o peristaltismo, além do hipotálamo regular sede e ADH', 'Produzindo PTH diretamente no córtex cerebral', 'Absorvendo cálcio através das meninges', 'Substituindo os enterócitos na digestão'],
+        correct: 0,
+        exp: 'O sistema nervoso autônomo (especialmente o nervo vago) modula o Sistema Nervoso Entérico, acelerando ou freando a motilidade.'
+      }
+    ];
+
+    // =========================================================================
+    // 6. INICIALIZAÇÃO & NAVEGAÇÃO ENTRE ABAS
+    // =========================================================================
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function startGame() {
+      const welcome = document.getElementById('welcome-screen');
+      const shell = document.getElementById('app-shell');
+      if (welcome) {
+        welcome.style.display = 'none';
+        welcome.classList.add('hidden');
+      }
+      if (shell) {
+        shell.classList.remove('hidden');
+      }
+      selectAvatar('amerdolado');
+      switchTab('wardrobe');
+      startMusic();
+    }
+
+    function resetGame() {
+      state.position = 0;
+      state.turns = 0;
+      state.lastDiceValue = 1;
+      state.pth = 45;
+      state.water = 65;
+      state.fiber = 60;
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+      document.getElementById('turn-counter').textContent = '0';
+      document.getElementById('quiz-score').textContent = '0';
+      recalculatePhysiology();
+      renderQuiz();
+      spawnFloatingBadge('🔄 Jogo Reiniciado!', 'bg-amber-600 text-white border-amber-950');
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['wardrobe', 'bristol', 'board', 'guide', 'quiz', 'credits'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (panel) {
+          if (t === tabName) panel.classList.remove('hidden');
+          else panel.classList.add('hidden');
+        }
+        if (btn) {
+          if (t === tabName) {
+            btn.className = 'tab-btn py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 bg-amber-700 text-white shadow';
+          } else {
+            btn.className = 'tab-btn py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 text-slate-700 hover:bg-amber-100';
+          }
+        }
+      });
+
+      if (tabName === 'board') {
+        renderBoard();
+      } else if (tabName === 'guide') {
+        renderLearnSubtab(state.learnSubtab);
+      } else if (tabName === 'quiz') {
+        renderQuiz();
+      }
+    }
+
+    function spawnFloatingBadge(text, colorClass) {
+      const container = document.getElementById('floating-alerts');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = `floating-badge px-3 py-1.5 rounded-full text-xs font-extrabold border-2 shadow-lg mb-1 ${colorClass}`;
+      el.textContent = text;
+      container.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 1500);
+    }
+
+    // =========================================================================
+    // 7. AVATAR (AMERDOLADO VS MILO, O QUILO) & GUARDA-ROUPA
+    // =========================================================================
+    function selectAvatar(avatarId) {
+      state.avatar = avatarId;
+
+      if (avatarId === 'milo') {
+        state.outfit.hat = 'straw';
+        state.outfit.acc = 'bandana';
+        state.outfit.gear = 'overalls';
+        state.outfit.shoes = 'boots';
+        spawnFloatingBadge('🌽 Milo, o Quilo (Da Roça)!', 'bg-lime-600 text-white border-lime-900');
+      } else {
+        state.outfit.hat = 'explorer';
+        state.outfit.acc = 'compass';
+        state.outfit.gear = 'explorer_pack';
+        state.outfit.shoes = 'sneakers';
+        spawnFloatingBadge('💩 Amerdolado Aventureiro!', 'bg-amber-700 text-white border-amber-950');
+      }
+
+      const isMilo = avatarId === 'milo';
+      const btnAmer = document.getElementById('avatar-btn-amerdolado');
+      const btnMilo = document.getElementById('avatar-btn-milo');
+      if (btnAmer && btnMilo) {
+        btnAmer.className = !isMilo
+          ? 'py-2 px-2 rounded-xl font-display font-bold text-xs bg-amber-800 text-white shadow-sm transition flex items-center justify-center gap-1'
+          : 'py-2 px-2 rounded-xl font-display font-bold text-xs bg-white/90 hover:bg-white text-amber-950 transition flex items-center justify-center gap-1';
+        btnMilo.className = isMilo
+          ? 'py-2 px-2 rounded-xl font-display font-bold text-xs bg-lime-700 text-white shadow-sm transition flex items-center justify-center gap-1'
+          : 'py-2 px-2 rounded-xl font-display font-bold text-xs bg-white/90 hover:bg-white text-amber-950 transition flex items-center justify-center gap-1';
+      }
+
+      const wAmer = document.getElementById('wardrobe-avatar-amerdolado');
+      const wMilo = document.getElementById('wardrobe-avatar-milo');
+      if (wAmer && wMilo) {
+        wAmer.className = !isMilo
+          ? 'p-3 rounded-2xl border-2 border-amber-700 bg-white shadow-sm text-left flex items-center gap-3 transition ring-2 ring-amber-400/50'
+          : 'p-3 rounded-2xl border-2 border-slate-200 bg-white/85 hover:bg-white text-left flex items-center gap-3 transition';
+        wMilo.className = isMilo
+          ? 'p-3 rounded-2xl border-2 border-lime-700 bg-white shadow-sm text-left flex items-center gap-3 transition ring-2 ring-lime-400/50'
+          : 'p-3 rounded-2xl border-2 border-slate-200 bg-white/85 hover:bg-white text-left flex items-center gap-3 transition';
+      }
+
+      setOutfit('hat', state.outfit.hat);
+      setOutfit('acc', state.outfit.acc);
+      setOutfit('gear', state.outfit.gear);
+      setOutfit('shoes', state.outfit.shoes);
+      recalculatePhysiology();
+    }
+
+    function setOutfit(category, value) {
+      state.outfit[category] = value;
+
+      const categories = {
+        expression: ['auto', 'smile', 'grin', 'serious', 'closed_eyes', 'wink', 'curious', 'surprised'],
+        hat: ['explorer', 'straw', 'doctor', 'crown', 'cap', 'none'],
+        acc: ['compass', 'bandana', 'stetho', 'glasses', 'sunglasses', 'none'],
+        gear: ['explorer_pack', 'overalls', 'biker_jacket', 'water_bottle', 'super_cape', 'book'],
+        shoes: ['sneakers', 'boots', 'slippers', 'barefoot'],
+        pet: ['none', 'monkey', 'dog', 'parrot', 'sueli', 'croninho']
+      };
+
+      const activeClasses = {
+        expression: 'border-rose-600 bg-rose-100',
+        hat: 'border-amber-600 bg-amber-100',
+        acc: 'border-sky-600 bg-sky-100',
+        gear: 'border-emerald-600 bg-emerald-100',
+        shoes: 'border-orange-600 bg-orange-100',
+        pet: 'border-purple-600 bg-purple-100'
+      };
+
+      if (categories[category]) {
+        categories[category].forEach(opt => {
+          const el = document.getElementById(`opt-${category}-${opt}`);
+          if (!el) return;
+          if (opt === value) {
+            el.className = `outfit-btn p-2.5 rounded-xl border-2 ${activeClasses[category]} font-bold text-xs flex flex-col items-center justify-center gap-1`;
+          } else {
+            el.className = 'outfit-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-bold text-xs flex flex-col items-center justify-center gap-1';
+          }
+        });
+      }
+
+      renderMascotSVG();
+      renderBoard();
+    }
+
+    // =========================================================================
+    // 8. CÁLCULO FISIOLÓGICO & ESCALA DE BRISTOL
+    // =========================================================================
+    function applyAction(type) {
+      if (type === 'water') {
+        state.water = clamp(state.water + 15, 10, 100);
+        spawnFloatingBadge('+15% Água no Lúmen 💧', 'bg-sky-600 text-white border-sky-900');
+      } else if (type === 'fiber') {
+        state.fiber = clamp(state.fiber + 15, 10, 100);
+        spawnFloatingBadge('+15% Fibras 🥗', 'bg-emerald-600 text-white border-emerald-900');
+      }
+      recalculatePhysiology();
+    }
+
+    function triggerPthCause(cause) {
+      const map = {
+        adenoma: { delta: 30, label: '+30 PTH (Adenoma Paratireoide) 🧬' },
+        vitd: { delta: 20, label: '+20 PTH (Falta de Vitamina D) ☀️' },
+        renal: { delta: 25, label: '+25 PTH (Doença Renal Crônica) 🫘' },
+        low_ca: { delta: 15, label: '+15 PTH (Baixo Cálcio na Dieta) 🥛' }
+      };
+      const item = map[cause];
+      if (!item) return;
+      state.pth = clamp(state.pth + item.delta, 10, 100);
+      if (cause === 'adenoma') {
+        state.water = clamp(state.water - 8, 10, 100);
+      }
+      spawnFloatingBadge(item.label, 'bg-purple-700 text-white border-purple-950');
+      recalculatePhysiology();
+    }
+
+    function decreasePthCause(cause) {
+      const map = {
+        ca_vitd: { delta: -25, label: '-25 PTH (Feedback Negativo CaSR) 💊' },
+        treatment: { delta: -35, label: '-35 PTH (Controle Clínico) 🏥' }
+      };
+      const item = map[cause];
+      if (!item) return;
+      state.pth = clamp(state.pth + item.delta, 10, 100);
+      spawnFloatingBadge(item.label, 'bg-teal-600 text-white border-teal-900');
+      recalculatePhysiology();
+    }
+
+    function simulateBristolType(type) {
+      const target = bristolData[type];
+      if (!target) return;
+      state.pth = target.sim.pth;
+      state.water = target.sim.water;
+      state.fiber = target.sim.fiber;
+      spawnFloatingBadge(`Simulando Tipo ${type}!`, 'bg-sky-700 text-white border-sky-950');
+      recalculatePhysiology();
+    }
+
+    function recalculatePhysiology() {
+      // Cálcio sérico sobe com PTH alto
+      state.calcium = Number((8.2 + (state.pth / 100) * 3.6).toFixed(1));
+
+      // Motilidade sobe com água e fibras, e cai com PTH/Hipercalcemia
+      const rawMotility = (state.water * 0.45) + (state.fiber * 0.40) - ((state.pth - 45) * 0.65) + 12;
+      const motility = clamp(Math.round(rawMotility), 5, 100);
+
+      // Classificação na Escala de Bristol (1 a 7)
+      let bType = 4;
+      if (motility < 22) bType = 1;
+      else if (motility < 38) bType = 2;
+      else if (motility < 52) bType = 3;
+      else if (motility < 68) bType = 4;
+      else if (motility < 80) bType = 5;
+      else if (motility < 91) bType = 6;
+      else bType = 7;
+
+      state.bristolType = bType;
+
+      // Atualiza Barras e Textos
+      const pthStatus = state.pth > 60 ? 'Alto • Hiperparatireoidismo' : (state.pth < 25 ? 'Baixo' : 'Normal');
+      document.getElementById('val-pth').textContent = `${state.pth} pg/mL (${pthStatus})`;
+      document.getElementById('bar-pth').style.width = `${state.pth}%`;
+
+      const caStatus = state.calcium > 10.5 ? 'Hipercalcemia!' : (state.calcium < 8.5 ? 'Hipocalcemia' : 'Normal');
+      const caPill = document.getElementById('calcium-pill');
+      caPill.textContent = `Ca²⁺: ${state.calcium} mg/dL (${caStatus})`;
+      caPill.className = state.calcium > 10.5
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-red-100 text-red-900 border border-red-300'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300';
+
+      document.getElementById('val-water').textContent = `${state.water}%`;
+      document.getElementById('bar-water').style.width = `${state.water}%`;
+
+      document.getElementById('val-fiber').textContent = `${state.fiber}%`;
+      document.getElementById('bar-fiber').style.width = `${state.fiber}%`;
+
+      const motStatus = motility < 38 ? 'Lento (Constipação)' : (motility > 78 ? 'Acelerado' : 'Normal');
+      document.getElementById('val-motility').textContent = `${motility}% • ${motStatus}`;
+      document.getElementById('bar-motility').style.width = `${motility}%`;
+
+      const bInfo = bristolData[bType];
+      const badge = document.getElementById('bristol-badge');
+      badge.textContent = bInfo.badge;
+      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${bInfo.badgeClass}`;
+
+      const charPrefix = state.avatar === 'milo' ? 'Milo, o Quilo' : 'Amerdolado';
+      document.getElementById('mascot-form-title').textContent = `${charPrefix} • ${bInfo.name}`;
+      document.getElementById('mascot-form-desc').textContent = bInfo.desc;
+
+      renderMascotSVG();
+      renderBristolCatalog();
+      renderBoard();
+    }
+
+    // =========================================================================
+    // 9. RENDERIZAÇÃO DO PERSONAGEM EM SVG (TODOS OS 7 FORMATOS + ROUPAS/PETS)
+    // =========================================================================
+    function renderMascotSVG() {
+      const stage = document.getElementById('mascot-stage');
+      if (!stage) return;
+
+      const t = state.bristolType;
+      const isMilo = state.avatar === 'milo';
+      const { expression, hat, acc, gear, shoes, pet } = state.outfit;
+
+      const mainBrown = isMilo
+        ? (t <= 2 ? '#6e3718' : (t >= 6 ? '#a86428' : '#924c1b'))
+        : (t <= 2 ? '#5c2d16' : (t >= 6 ? '#9a5b25' : '#854218'));
+      const highlightBrown = isMilo
+        ? (t <= 2 ? '#8f4d26' : (t >= 6 ? '#cc863d' : '#b5672c'))
+        : (t <= 2 ? '#7c4224' : (t >= 6 ? '#c27d38' : '#a85824'));
+      const strokeBrown = '#3b1808';
+
+      const hasHat = hat !== 'none';
+      const hatOffsetY = (t === 1) ? 4 : (t === 5) ? 10 : (t === 6) ? 18 : (t === 7) ? 30 : 0;
+
+      // 1. Equipamento Traseiro (Mochila ou Capa)
+      let backGearSVG = '';
+      if (gear === 'explorer_pack') {
+        backGearSVG = `
+          <g transform="translate(36, 102)">
+            <rect x="0" y="6" width="32" height="58" rx="12" fill="#4d7c0f" stroke="#1a2e05" stroke-width="3.5" />
+            <rect x="4" y="18" width="24" height="22" rx="6" fill="#65a30d" stroke="#1a2e05" stroke-width="2.5" />
+            <ellipse cx="16" cy="4" rx="14" ry="7" fill="#65a30d" stroke="#1a2e05" stroke-width="3" />
+          </g>
+        `;
+      } else if (gear === 'super_cape') {
+        backGearSVG = `
+          <path d="M 70 112 L 32 184 L 188 184 L 150 112 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="3.5" stroke-linejoin="round" />
+        `;
+      }
+
+      // 2. Pernas & Calçados
+      let legsSVG = '';
+      if (shoes === 'sneakers') {
+        legsSVG = `
+          <g>
+            <rect x="78" y="174" width="14" height="22" rx="6" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3" />
+            <rect x="128" y="174" width="14" height="22" rx="6" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3" />
+            <path d="M 62 198 C 62 186, 98 186, 98 198 L 98 206 L 62 206 Z" fill="#92400e" stroke="#451a03" stroke-width="3" />
+            <rect x="60" y="203" width="40" height="6" rx="3" fill="#ffffff" stroke="#451a03" stroke-width="2.5" />
+            <path d="M 122 198 C 122 186, 158 186, 158 198 L 158 206 L 122 206 Z" fill="#92400e" stroke="#451a03" stroke-width="3" />
+            <rect x="120" y="203" width="40" height="6" rx="3" fill="#ffffff" stroke="#451a03" stroke-width="2.5" />
+          </g>
+        `;
+      } else if (shoes === 'boots') {
+        legsSVG = `
+          <g>
+            <rect x="76" y="172" width="18" height="26" rx="4" fill="#78350f" stroke="#291204" stroke-width="3" />
+            <rect x="126" y="172" width="18" height="26" rx="4" fill="#78350f" stroke="#291204" stroke-width="3" />
+            <path d="M 58 198 C 58 186, 98 186, 98 198 L 98 207 L 58 207 Z" fill="#92400e" stroke="#291204" stroke-width="3" />
+            <rect x="56" y="204" width="44" height="6" rx="2" fill="#1e293b" />
+            <line x1="80" y1="184" x2="90" y2="184" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="80" y1="190" x2="90" y2="190" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M 122 198 C 122 186, 162 186, 162 198 L 162 207 L 122 207 Z" fill="#92400e" stroke="#291204" stroke-width="3" />
+            <rect x="120" y="204" width="44" height="6" rx="2" fill="#1e293b" />
+            <line x1="130" y1="184" x2="140" y2="184" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="130" y1="190" x2="140" y2="190" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+        `;
+      } else if (shoes === 'slippers') {
+        legsSVG = `
+          <g>
+            <rect x="78" y="174" width="14" height="22" rx="6" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3" />
+            <rect x="128" y="174" width="14" height="22" rx="6" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3" />
+            <ellipse cx="80" cy="202" rx="20" ry="9" fill="#38bdf8" stroke="#0369a1" stroke-width="3" />
+            <circle cx="66" cy="197" r="4" fill="#ffffff" stroke="#0369a1" stroke-width="2" />
+            <ellipse cx="140" cy="202" rx="20" ry="9" fill="#38bdf8" stroke="#0369a1" stroke-width="3" />
+            <circle cx="154" cy="197" r="4" fill="#ffffff" stroke="#0369a1" stroke-width="2" />
+          </g>
+        `;
+      } else {
+        legsSVG = `
+          <g>
+            <rect x="78" y="174" width="14" height="24" rx="7" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3" />
+            <rect x="128" y="174" width="14" height="24" rx="7" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3" />
+          </g>
+        `;
+      }
+
+      // 3. Corpo conforme Escala de Bristol (Tipos 1 a 7)
+      let bodySVG = '';
+      if (t === 1) {
+        bodySVG = `
+          <g>
+            <circle cx="80" cy="156" r="24" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            <circle cx="140" cy="156" r="24" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            <circle cx="110" cy="162" r="26" fill="${highlightBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            <circle cx="84" cy="116" r="22" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            <circle cx="136" cy="116" r="22" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            <circle cx="110" cy="114" r="26" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            ${!hasHat ? `<circle cx="110" cy="78" r="16" fill="${highlightBrown}" stroke="${strokeBrown}" stroke-width="3.5" />` : ''}
+          </g>
+        `;
+      } else if (t === 2) {
+        bodySVG = `
+          <g>
+            <path d="M 60 156 C 48 140, 62 122, 76 122 C 66 105, 84 88, 102 88 ${!hasHat ? 'C 98 66, 118 52, 130 48 C 122 64, 134 78, 136 88' : 'C 114 84, 126 84, 136 88'} C 154 88, 164 106, 150 122 C 166 124, 174 144, 160 158 C 168 174, 146 186, 128 182 C 116 188, 104 188, 92 182 C 72 186, 52 172, 60 156 Z"
+                  fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="74" cy="144" r="8" fill="${highlightBrown}" opacity="0.6" />
+            <circle cx="146" cy="142" r="8" fill="${highlightBrown}" opacity="0.6" />
+          </g>
+        `;
+      } else if (t === 3 || t === 4) {
+        const cracksSVG = t === 3 ? `
+          <path d="M 70 152 L 82 148 M 148 150 L 136 146 M 78 112 L 88 115" stroke="${strokeBrown}" stroke-width="2.5" stroke-linecap="round" />
+        ` : '';
+        bodySVG = `
+          <g>
+            <path d="M 56 154 C 44 136, 58 118, 76 114 C 64 98, 82 80, 102 78 ${!hasHat ? 'C 98 56, 118 42, 132 38 C 122 54, 134 68, 136 78' : 'C 114 74, 126 74, 136 78'} C 156 80, 166 100, 150 114 C 168 118, 178 138, 164 156 C 150 182, 70 182, 56 154 Z"
+                  fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" stroke-linejoin="round" />
+            <path d="M 74 148 C 86 168, 134 168, 146 148" fill="none" stroke="${highlightBrown}" stroke-width="5" stroke-linecap="round" opacity="0.55" />
+            ${cracksSVG}
+          </g>
+        `;
+      } else if (t === 5) {
+        bodySVG = `
+          <g>
+            <ellipse cx="78" cy="162" rx="26" ry="20" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            <ellipse cx="142" cy="162" rx="26" ry="20" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            <ellipse cx="110" cy="166" rx="30" ry="20" fill="${highlightBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            <ellipse cx="110" cy="122" rx="44" ry="28" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            ${!hasHat ? `<path d="M 98 94 C 98 78, 114 68, 122 66 C 116 78, 124 88, 124 94 Z" fill="${highlightBrown}" stroke="${strokeBrown}" stroke-width="3.5" />` : ''}
+          </g>
+        `;
+      } else if (t === 6) {
+        bodySVG = `
+          <g>
+            <path d="M 46 172 C 36 160, 48 144, 64 142 C 58 122, 82 102, 110 102 C 138 102, 162 122, 156 142 C 172 144, 184 160, 174 172 C 158 186, 62 186, 46 172 Z"
+                  fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" stroke-linejoin="round" />
+          </g>
+        `;
+      } else {
+        bodySVG = `
+          <g>
+            <ellipse cx="110" cy="184" rx="76" ry="18" fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            <path d="M 58 178 C 58 135, 85 112, 110 112 C 135 112, 162 135, 162 178 Z"
+                  fill="${mainBrown}" stroke="${strokeBrown}" stroke-width="3.5" />
+            <circle cx="42" cy="172" r="5" fill="#38bdf8" />
+            <circle cx="178" cy="168" r="6" fill="#38bdf8" />
+          </g>
+        `;
+      }
+
+      // 3A. Textura exclusiva do Milo, o Quilo (Milho + Alface)
+      let miloTextureSVG = '';
+      if (isMilo) {
+        const yShift = (t >= 6) ? 10 : (t === 5 ? 5 : 0);
+        miloTextureSVG = `
+          <g transform="translate(0, ${yShift})">
+            <g transform="translate(76, 146) rotate(-18)">
+              <ellipse cx="0" cy="0" rx="5.5" ry="4" fill="#facc15" stroke="#854d0e" stroke-width="1.8" />
+              <circle cx="-1.5" cy="-1" r="1.2" fill="#fef9c3" />
+            </g>
+            <g transform="translate(145, 148) rotate(22)">
+              <ellipse cx="0" cy="0" rx="5.5" ry="4" fill="#facc15" stroke="#854d0e" stroke-width="1.8" />
+              <circle cx="-1.5" cy="-1" r="1.2" fill="#fef9c3" />
+            </g>
+            <g transform="translate(88, 170) rotate(12)">
+              <ellipse cx="0" cy="0" rx="5" ry="3.8" fill="#eab308" stroke="#854d0e" stroke-width="1.8" />
+            </g>
+            <g transform="translate(133, 169) rotate(-15)">
+              <ellipse cx="0" cy="0" rx="5" ry="3.8" fill="#facc15" stroke="#854d0e" stroke-width="1.8" />
+            </g>
+            <path d="M 66 158 Q 73 153 77 161 Q 70 165 66 158 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.6" />
+            <path d="M 143 132 Q 152 128 154 136 Q 146 139 143 132 Z" fill="#4ade80" stroke="#14532d" stroke-width="1.6" />
+            <path d="M 105 174 Q 114 170 117 177 Q 109 181 105 174 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.6" />
+          </g>
+        `;
+      }
+
+      // 3B. Roupas do Corpo (Jaqueta de Motoqueiro ou Jardineira Jeans da Roça)
+      let jacketSVG = '';
+      if (gear === 'biker_jacket') {
+        jacketSVG = `
+          <g>
+            <path d="M 66 144 C 58 158, 64 176, 82 182 L 106 182 L 106 154 L 84 142 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />
+            <path d="M 154 144 C 162 158, 156 176, 138 182 L 114 182 L 114 154 L 136 142 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />
+            <polygon points="84,142 104,154 92,164 76,152" fill="#334155" stroke="#0f172a" stroke-width="2" />
+            <polygon points="136,142 116,154 128,164 144,152" fill="#334155" stroke="#0f172a" stroke-width="2" />
+            <line x1="115" y1="154" x2="118" y2="181" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="3 2" />
+            <rect x="76" y="176" width="68" height="6" rx="2" fill="#0f172a" />
+            <rect x="105" y="175" width="10" height="8" rx="1.5" fill="none" stroke="#facc15" stroke-width="2" />
+          </g>
+        `;
+      } else if (gear === 'overalls') {
+        jacketSVG = `
+          <g>
+            <path d="M 78 142 L 86 164" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round" />
+            <path d="M 142 142 L 134 164" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round" />
+            <path d="M 80 160 L 140 160 L 146 181 C 125 186, 95 186, 74 181 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="3" stroke-linejoin="round" />
+            <rect x="97" y="166" width="26" height="12" rx="3" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2" />
+            <line x1="97" y1="170" x2="123" y2="170" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3 2" />
+            <circle cx="86" cy="163" r="3" fill="#facc15" stroke="#854d0e" stroke-width="1.5" />
+            <circle cx="134" cy="163" r="3" fill="#facc15" stroke="#854d0e" stroke-width="1.5" />
+          </g>
+        `;
+      }
+
+      // 4. Rosto & Feições (Sem língua e sem corte branco bugado!)
+      const faceY = (t >= 6) ? 136 : (t === 5 ? 128 : 118);
+      let activeExpr = expression;
+      if (expression === 'auto') {
+        if (t <= 2) activeExpr = 'serious';
+        else if (t >= 6) activeExpr = 'surprised';
+        else activeExpr = 'grin';
+      }
+
+      let eyesSVG = `
+        <g>
+          <ellipse cx="95" cy="${faceY}" rx="12" ry="15" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+          <circle cx="98" cy="${faceY}" r="6.5" fill="#0f172a" />
+          <circle cx="100" cy="${faceY - 3}" r="2.5" fill="#ffffff" />
+          <ellipse cx="125" cy="${faceY}" rx="12" ry="15" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+          <circle cx="122" cy="${faceY}" r="6.5" fill="#0f172a" />
+          <circle cx="124" cy="${faceY - 3}" r="2.5" fill="#ffffff" />
+        </g>
+      `;
+
+      let browsSVG = `
+        <path d="M 84 ${faceY - 19} Q 95 ${faceY - 25} 104 ${faceY - 19}" fill="none" stroke="${strokeBrown}" stroke-width="3" stroke-linecap="round" />
+        <path d="M 116 ${faceY - 19} Q 125 ${faceY - 25} 136 ${faceY - 19}" fill="none" stroke="${strokeBrown}" stroke-width="3" stroke-linecap="round" />
+      `;
+
+      let mouthSVG = '';
+
+      if (activeExpr === 'smile') {
+        mouthSVG = `<path d="M 96 ${faceY + 21} Q 110 ${faceY + 34} 124 ${faceY + 21}" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />`;
+      } else if (activeExpr === 'grin') {
+        mouthSVG = `
+          <path d="M 94 ${faceY + 19} Q 110 ${faceY + 38} 126 ${faceY + 19} Z" fill="#7f1d1d" stroke="#1e293b" stroke-width="3" stroke-linejoin="round" />
+        `;
+      } else if (activeExpr === 'serious') {
+        browsSVG = `
+          <line x1="85" y1="${faceY - 19}" x2="104" y2="${faceY - 15}" stroke="${strokeBrown}" stroke-width="3.5" stroke-linecap="round" />
+          <line x1="135" y1="${faceY - 19}" x2="116" y2="${faceY - 15}" stroke="${strokeBrown}" stroke-width="3.5" stroke-linecap="round" />
+        `;
+        mouthSVG = `<line x1="98" y1="${faceY + 24}" x2="122" y2="${faceY + 24}" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />`;
+      } else if (activeExpr === 'closed_eyes') {
+        eyesSVG = `
+          <path d="M 85 ${faceY + 2} Q 95 ${faceY + 10} 105 ${faceY + 2}" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M 115 ${faceY + 2} Q 125 ${faceY + 10} 135 ${faceY + 2}" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />
+        `;
+        mouthSVG = `<path d="M 98 ${faceY + 21} Q 110 ${faceY + 32} 122 ${faceY + 21}" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />`;
+      } else if (activeExpr === 'wink') {
+        eyesSVG = `
+          <ellipse cx="95" cy="${faceY}" rx="12" ry="15" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+          <circle cx="98" cy="${faceY}" r="6.5" fill="#0f172a" />
+          <circle cx="100" cy="${faceY - 3}" r="2.5" fill="#ffffff" />
+          <path d="M 115 ${faceY} Q 125 ${faceY - 8} 135 ${faceY}" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />
+        `;
+        mouthSVG = `<path d="M 96 ${faceY + 21} Q 110 ${faceY + 34} 124 ${faceY + 21}" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />`;
+      } else if (activeExpr === 'curious') {
+        browsSVG = `
+          <path d="M 84 ${faceY - 23} Q 95 ${faceY - 30} 104 ${faceY - 22}" fill="none" stroke="${strokeBrown}" stroke-width="3.5" stroke-linecap="round" />
+          <line x1="116" y1="${faceY - 17}" x2="135" y2="${faceY - 17}" stroke="${strokeBrown}" stroke-width="3.5" stroke-linecap="round" />
+        `;
+        mouthSVG = `<path d="M 101 ${faceY + 24} Q 112 ${faceY + 20} 121 ${faceY + 25}" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />`;
+      } else if (activeExpr === 'surprised') {
+        mouthSVG = `<ellipse cx="110" cy="${faceY + 24}" rx="8" ry="10" fill="#7f1d1d" stroke="#1e293b" stroke-width="3" />`;
+      }
+
+      const faceSVG = `<g>${browsSVG}${eyesSVG}${mouthSVG}</g>`;
+
+      // 5. Acessórios
+      let accSVG = '';
+      if (acc === 'compass') {
+        accSVG = `
+          <g>
+            <path d="M 84 148 Q 110 176 136 148" fill="none" stroke="#451a03" stroke-width="3.5" />
+            <circle cx="110" cy="172" r="12" fill="#facc15" stroke="#78350f" stroke-width="3" />
+            <circle cx="110" cy="172" r="8" fill="#fef9c3" />
+            <polygon points="110,165 113,172 110,179 107,172" fill="#dc2626" />
+          </g>
+        `;
+      } else if (acc === 'bandana') {
+        accSVG = `
+          <g>
+            <path d="M 76 146 Q 110 166 144 146 L 136 158 Q 110 174 84 158 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="102,160 118,160 110,178" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="110" cy="166" r="1.8" fill="#ffffff" />
+            <circle cx="106" cy="163" r="1.5" fill="#ffffff" />
+            <circle cx="114" cy="163" r="1.5" fill="#ffffff" />
+          </g>
+        `;
+      } else if (acc === 'stetho') {
+        accSVG = `
+          <g>
+            <path d="M 80 144 C 76 174, 144 174, 140 144" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round" />
+            <line x1="110" y1="167" x2="110" y2="180" stroke="#0284c7" stroke-width="4" />
+            <circle cx="110" cy="182" r="7" fill="#cbd5e1" stroke="#334155" stroke-width="2.5" />
+          </g>
+        `;
+      } else if (acc === 'glasses') {
+        accSVG = `
+          <g>
+            <circle cx="95" cy="${faceY}" r="14" fill="rgba(255,255,255,0.2)" stroke="#1e293b" stroke-width="3" />
+            <circle cx="125" cy="${faceY}" r="14" fill="rgba(255,255,255,0.2)" stroke="#1e293b" stroke-width="3" />
+            <line x1="109" y1="${faceY}" x2="111" y2="${faceY}" stroke="#1e293b" stroke-width="3" />
+          </g>
+        `;
+      } else if (acc === 'sunglasses') {
+        accSVG = `
+          <g>
+            <rect x="79" y="${faceY - 10}" width="29" height="19" rx="5" fill="#0f172a" stroke="#000000" stroke-width="2.5" />
+            <rect x="112" y="${faceY - 10}" width="29" height="19" rx="5" fill="#0f172a" stroke="#000000" stroke-width="2.5" />
+            <line x1="108" y1="${faceY - 4}" x2="112" y2="${faceY - 4}" stroke="#000000" stroke-width="3" />
+            <line x1="84" y1="${faceY - 6}" x2="92" y2="${faceY + 4}" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="117" y1="${faceY - 6}" x2="125" y2="${faceY + 4}" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+        `;
+      }
+
+      // 6. Chapéus (Sem glitch de topete)
+      let hatSVG = '';
+      if (hat === 'explorer') {
+        hatSVG = `
+          <g transform="translate(0, ${hatOffsetY})">
+            <g transform="rotate(-10 108 86)">
+              <ellipse cx="108" cy="88" rx="55" ry="14" fill="#e7cfa6" stroke="#451a03" stroke-width="3.5" />
+              <path d="M 68 86 C 68 46, 148 46, 148 86 C 124 94, 92 94, 68 86 Z" fill="#d6b682" stroke="#451a03" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M 69 81 Q 108 90 147 81" fill="none" stroke="#78350f" stroke-width="6.5" stroke-linecap="round" />
+              <path d="M 64 82 Q 49 71 56 63 Q 67 69 64 82 Z" fill="#65a30d" stroke="#1a2e05" stroke-width="2" />
+              <path d="M 64 82 Q 48 86 53 95 Q 63 90 64 82 Z" fill="#84cc16" stroke="#1a2e05" stroke-width="2" />
+            </g>
+          </g>
+        `;
+      } else if (hat === 'straw') {
+        hatSVG = `
+          <g transform="translate(0, ${hatOffsetY})">
+            <g transform="rotate(-7 110 86)">
+              <ellipse cx="110" cy="88" rx="60" ry="15" fill="#fde047" stroke="#854d0e" stroke-width="3.5" />
+              <ellipse cx="110" cy="88" rx="52" ry="11" fill="none" stroke="#ca8a04" stroke-width="1.5" stroke-dasharray="5 4" />
+              <path d="M 70 86 C 72 46, 148 46, 150 86 C 125 94, 95 94, 70 86 Z" fill="#facc15" stroke="#854d0e" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M 71 81 Q 110 90 149 81" fill="none" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round" />
+              <path d="M 50 88 L 43 85 M 52 92 L 45 94 M 170 87 L 177 84 M 168 92 L 175 95" stroke="#ca8a04" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+          </g>
+        `;
+      } else if (hat === 'doctor') {
+        hatSVG = `
+          <g transform="translate(0, ${hatOffsetY})">
+            <path d="M 72 86 C 72 52, 148 52, 148 86 Z" fill="#ffffff" stroke="#334155" stroke-width="3.5" />
+            <rect x="68" y="80" width="84" height="10" rx="4" fill="#e2e8f0" stroke="#334155" stroke-width="3" />
+            <circle cx="110" cy="68" r="11" fill="#cbd5e1" stroke="#334155" stroke-width="2.5" />
+            <circle cx="110" cy="68" r="4" fill="#ffffff" />
+          </g>
+        `;
+      } else if (hat === 'crown') {
+        hatSVG = `
+          <g transform="translate(0, ${hatOffsetY})">
+            <polygon points="74,88 76,54 94,72 110,48 126,72 144,54 146,88" fill="#facc15" stroke="#854d0e" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="110" cy="76" r="4.5" fill="#ef4444" />
+            <circle cx="88" cy="78" r="3.5" fill="#3b82f6" />
+            <circle cx="132" cy="78" r="3.5" fill="#10b981" />
+          </g>
+        `;
+      } else if (hat === 'cap') {
+        hatSVG = `
+          <g transform="translate(0, ${hatOffsetY})">
+            <path d="M 72 84 C 72 48, 148 48, 148 84 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="3.5" />
+            <path d="M 102 82 L 164 86 C 166 92, 134 96, 102 88 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="3" />
+          </g>
+        `;
+      }
+
+      // 7. Mãos e Itens (Placa com nome do personagem, Cantil ou Atlas Anato)
+      const signText = isMilo ? 'Milo o Quilo' : 'Amerdolado';
+      let handsSVG = '';
+      if (gear === 'explorer_pack' || gear === 'overalls') {
+        handsSVG = `
+          <g transform="translate(46, 138)">
+            <rect x="4" y="14" width="22" height="20" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+            <rect x="10" y="2" width="9" height="16" rx="4.5" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+          </g>
+          <g>
+            <line x1="168" y1="78" x2="164" y2="168" stroke="#78350f" stroke-width="7" stroke-linecap="round" />
+            <g transform="rotate(6 172 52)">
+              <rect x="128" y="24" width="86" height="44" rx="10" fill="#92400e" stroke="#451a03" stroke-width="3.5" />
+              <text x="171" y="51" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13.5" font-weight="bold" fill="#ffffff">${signText}</text>
+            </g>
+            <circle cx="165" cy="134" r="11" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+          </g>
+        `;
+      } else if (gear === 'water_bottle') {
+        handsSVG = `
+          <g transform="translate(154, 114)">
+            <rect x="4" y="12" width="28" height="42" rx="8" fill="#38bdf8" stroke="#0369a1" stroke-width="3" />
+            <rect x="12" y="4" width="12" height="8" rx="2" fill="#0284c7" stroke="#0369a1" stroke-width="2.5" />
+            <circle cx="12" cy="36" r="11" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+          </g>
+        `;
+      } else if (gear === 'book') {
+        handsSVG = `
+          <g transform="translate(148, 114)">
+            <rect x="0" y="0" width="48" height="54" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="3" />
+            <rect x="6" y="6" width="36" height="42" rx="3" fill="#eff6ff" />
+            <text x="24" y="31" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="10.5" font-weight="bold" fill="#1e3a8a">ANATO</text>
+            <circle cx="8" cy="34" r="10" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+          </g>
+        `;
+      }
+
+      // 8. Pets / Companheiros
+      let petSVG = '';
+      if (pet === 'monkey') {
+        petSVG = `
+          <g transform="translate(26, 178)">
+            <circle cx="0" cy="0" r="16" fill="#78350f" stroke="#3b1808" stroke-width="2.5" />
+            <circle cx="-15" cy="-4" r="6" fill="#fde68a" stroke="#3b1808" stroke-width="2" />
+            <circle cx="15" cy="-4" r="6" fill="#fde68a" stroke="#3b1808" stroke-width="2" />
+            <ellipse cx="0" cy="3" rx="11" ry="9" fill="#fde68a" />
+            <circle cx="-4" cy="-2" r="2" fill="#000" />
+            <circle cx="4" cy="-2" r="2" fill="#000" />
+            <path d="M -4 5 Q 0 9 4 5" fill="none" stroke="#3b1808" stroke-width="2" stroke-linecap="round" />
+          </g>
+        `;
+      } else if (pet === 'dog') {
+        petSVG = `
+          <g transform="translate(28, 180)">
+            <ellipse cx="0" cy="2" rx="16" ry="14" fill="#d97706" stroke="#451a03" stroke-width="2.5" />
+            <ellipse cx="-14" cy="-2" rx="5" ry="10" fill="#92400e" stroke="#451a03" stroke-width="2" />
+            <ellipse cx="14" cy="-2" rx="5" ry="10" fill="#92400e" stroke="#451a03" stroke-width="2" />
+            <circle cx="-5" cy="-2" r="2" fill="#000" />
+            <circle cx="5" cy="-2" r="2" fill="#000" />
+            <ellipse cx="0" cy="4" rx="4" ry="3" fill="#1e293b" />
+          </g>
+        `;
+      } else if (pet === 'parrot') {
+        petSVG = `
+          <g transform="translate(26, 172)">
+            <ellipse cx="0" cy="6" rx="12" ry="16" fill="#16a34a" stroke="#14532d" stroke-width="2.5" />
+            <circle cx="0" cy="-10" r="10" fill="#22c55e" stroke="#14532d" stroke-width="2.5" />
+            <circle cx="-3" cy="-11" r="2" fill="#000" />
+            <path d="M -8 -10 Q -14 -8 -10 -4 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.5" />
+          </g>
+        `;
+      } else if (pet === 'sueli') {
+        // Sueli: Arara-Canindé (Azul-Turquesa, Amarelo-Ouro, Coroa Verde)
+        petSVG = `
+          <g transform="translate(26, 168)">
+            <polygon points="-4,20 -8,34 0,24 6,34 4,20" fill="#0284c7" stroke="#0c4a6e" stroke-width="2" />
+            <ellipse cx="0" cy="6" rx="12" ry="16" fill="#facc15" stroke="#854d0e" stroke-width="2.5" />
+            <path d="M 2 -8 C 12 -4, 15 10, 6 20 C 1 12, 0 0, 2 -8 Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="2.2" />
+            <circle cx="-1" cy="-12" r="10" fill="#0284c7" stroke="#0c4a6e" stroke-width="2.5" />
+            <path d="M -7 -20 Q -1 -24 5 -20" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" />
+            <ellipse cx="-4" cy="-13" rx="5" ry="4" fill="#ffffff" />
+            <circle cx="-5" cy="-13" r="2" fill="#0f172a" />
+            <path d="M -10 -13 C -16 -13, -16 -6, -10 -6 Z" fill="#1e293b" />
+          </g>
+        `;
+      } else if (pet === 'croninho') {
+        // Croninho: Cérebrozinho rosa fofo
+        petSVG = `
+          <g transform="translate(28, 178)">
+            <path d="M -16 4 C -22 -1, -20 -12, -12 -14 C -10 -20, 0 -22, 0 -17 C 0 -22, 10 -20, 12 -14 C 20 -12, 22 -1, 16 4 C 18 13, 10 19, 0 16 C -10 19, -18 13, -16 4 Z"
+                  fill="#f472b6" stroke="#831843" stroke-width="2.5" />
+            <line x1="0" y1="-17" x2="0" y2="15" stroke="#be185d" stroke-width="2" />
+            <circle cx="-6" cy="-2" r="2.2" fill="#0f172a" />
+            <circle cx="6" cy="-2" r="2.2" fill="#0f172a" />
+            <path d="M -5 5 Q 0 10 5 5" fill="none" stroke="#831843" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+        `;
+      }
+
+      stage.innerHTML = `
+        <svg viewBox="0 0 225 225" class="w-full h-full drop-shadow-md">
+          ${backGearSVG}
+          ${legsSVG}
+          ${bodySVG}
+          ${miloTextureSVG}
+          ${jacketSVG}
+          ${accSVG}
+          ${faceSVG}
+          ${hatSVG}
+          ${handsSVG}
+          ${petSVG}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 10. RENDERIZAÇÃO DO CATÁLOGO DA ESCALA DE BRISTOL
+    // =========================================================================
+    function renderBristolCatalog() {
+      const container = document.getElementById('bristol-catalog');
+      if (!container) return;
+
+      container.innerHTML = Object.values(bristolData).map(item => {
+        const isCurrent = item.type === state.bristolType;
+        return `
+          <div onclick="simulateBristolType(${item.type})"
+               class="cursor-pointer p-4 rounded-2xl border-2 transition ${isCurrent ? 'border-amber-600 bg-amber-50 shadow-md ring-2 ring-amber-400/50' : 'border-slate-200 bg-white hover:bg-sky-50'}">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${item.badgeClass}">
+                ${item.badge}
+              </span>
+              ${isCurrent ? '<span class="text-xs font-extrabold text-amber-800">★ Atual</span>' : '<span class="text-[11px] font-bold text-sky-700 underline">Simular →</span>'}
+            </div>
+            <h3 class="font-display font-bold text-base text-slate-900">${item.name}</h3>
+            <p class="text-xs text-slate-600 mt-1">${item.short}</p>
+            <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">${item.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 11. TABULEIRO INTESTINAL AMPLIADO & DADO VISUAL
+    // =========================================================================
+    function toggleBoardZoom() {
+      state.boardZoomMobile = !state.boardZoomMobile;
+      const btn = document.getElementById('btn-board-zoom');
+      const hint = document.getElementById('mobile-scroll-hint');
+      if (btn) btn.textContent = state.boardZoomMobile ? '🔍 Zoom: Grande' : '🗺️ Ver Inteiro';
+      if (hint) hint.style.display = state.boardZoomMobile ? 'flex' : 'none';
+      renderBoard();
+    }
+
+    function selectBoardTile(idx) {
+      state.position = idx;
+      const tile = boardTiles[idx];
+      if (tile && tile.action) tile.action();
+      recalculatePhysiology();
+    }
+
+    function rollDice() {
+      if (state.isMoving) return;
+      state.isMoving = true;
+
+      const diceBox = document.getElementById('visual-dice-box');
+      if (diceBox) diceBox.classList.add('dice-rolling');
+
+      let spins = 0;
+      const spinTimer = setInterval(() => {
+        const tempFace = Math.floor(Math.random() * 6) + 1;
+        renderVisualDice(tempFace, true);
+        spins++;
+        if (spins >= 8) {
+          clearInterval(spinTimer);
+          if (diceBox) diceBox.classList.remove('dice-rolling');
+
+          const finalVal = Math.floor(Math.random() * 6) + 1;
+          state.lastDiceValue = finalVal;
+          renderVisualDice(finalVal, false);
+
+          state.turns++;
+          document.getElementById('turn-counter').textContent = String(state.turns);
+
+          const nextPos = (state.position + finalVal) % boardTiles.length;
+          state.position = nextPos;
+          const tile = boardTiles[nextPos];
+          if (tile && tile.action) tile.action();
+
+          spawnFloatingBadge(`🎲 Tirou ${finalVal}! → Casa ${tile.id}`, 'bg-amber-600 text-white border-amber-950');
+          recalculatePhysiology();
+          state.isMoving = false;
+        }
+      }, 65);
+    }
+
+    function renderVisualDice(val, rolling) {
+      const box = document.getElementById('visual-dice-box');
+      if (!box) return;
+
+      const dotsMap = {
+        1: [[50, 50]],
+        2: [[28, 28], [72, 72]],
+        3: [[25, 25], [50, 50], [75, 75]],
+        4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+        5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
+        6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]]
+      };
+
+      const dots = (dotsMap[val] || dotsMap[1]).map(([cx, cy]) =>
+        `<circle cx="${cx}" cy="${cy}" r="9" fill="${val === 1 ? '#dc2626' : '#1e293b'}" />`
+      ).join('');
+
+      box.innerHTML = `
+        <svg viewBox="0 0 100 100" class="w-16 h-16 drop-shadow-md">
+          <rect x="6" y="6" width="88" height="88" rx="18" fill="#ffffff" stroke="#78350f" stroke-width="6" />
+          ${dots}
+        </svg>
+      `;
+    }
+
+    function renderBoard() {
+      const wrapper = document.getElementById('board-svg-wrapper');
+      if (!wrapper) return;
+
+      const currentTile = boardTiles[state.position] || boardTiles[0];
+
+      // Atualiza painel descritivo da estação atual
+      document.getElementById('tile-region-badge').textContent = currentTile.region;
+      document.getElementById('tile-effect-badge').textContent = currentTile.effect;
+      document.getElementById('tile-title').textContent = currentTile.title;
+      document.getElementById('tile-desc').textContent = currentTile.desc;
+
+      const pathPoints = boardTiles.map((t, i) => `${i === 0 ? 'M' : 'L'} ${t.x} ${t.y}`).join(' ');
+
+      const nodesSVG = boardTiles.map((tile, idx) => {
+        const isActive = idx === state.position;
+        const isVisited = idx < state.position;
+        const circleFill = isActive ? '#f59e0b' : (isVisited ? '#10b981' : '#ffffff');
+        const circleStroke = isActive ? '#78350f' : (isVisited ? '#065f46' : '#0284c7');
+        const textFill = isActive || isVisited ? '#ffffff' : '#0f172a';
+
+        return `
+          <g class="cursor-pointer" onclick="selectBoardTile(${idx})">
+            ${isActive ? `<circle cx="${tile.x}" cy="${tile.y}" r="28" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0.9" />` : ''}
+            <circle cx="${tile.x}" cy="${tile.y}" r="20" fill="${circleFill}" stroke="${circleStroke}" stroke-width="3.5" />
+            <text x="${tile.x}" y="${tile.y + 4.5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="bold" fill="${textFill}">
+              ${tile.id}
+            </text>
+            <rect x="${tile.x - 50}" y="${tile.y + 22}" width="100" height="19" rx="7" fill="rgba(255,255,255,0.97)" stroke="${circleStroke}" stroke-width="1.8" />
+            <text x="${tile.x}" y="${tile.y + 34.5}" text-anchor="middle" font-family="Nunito, sans-serif" font-size="10" font-weight="800" fill="#1e293b">
+              ${tile.short}
+            </text>
+          </g>
+        `;
+      }).join('');
+
+      const miniHatSVG = state.outfit.hat === 'straw' ? `
+        <ellipse cx="0" cy="-9" rx="15" ry="4" fill="#fde047" stroke="#854d0e" stroke-width="1.5" />
+        <path d="M -9 -9 C -8 -17, 8 -17, 9 -9 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.5" />
+        <line x1="-8" y1="-10" x2="8" y2="-10" stroke="#dc2626" stroke-width="2" />
+      ` : (state.outfit.hat === 'explorer' ? `
+        <ellipse cx="0" cy="-9" rx="13" ry="3.5" fill="#e7cfa6" stroke="#451a03" stroke-width="1.5" transform="rotate(-10 0 -9)" />
+        <path d="M -8 -9 C -8 -16, 8 -16, 8 -9 Z" fill="#d6b682" stroke="#451a03" stroke-width="1.5" transform="rotate(-10 0 -9)" />
+      ` : (state.outfit.hat === 'crown' ? `
+        <polygon points="-7,-9 -6,-17 -2,-13 0,-18 2,-13 6,-17 7,-9" fill="#facc15" stroke="#854d0e" stroke-width="1.5" />
+      ` : ''));
+
+      const miniMiloSpecs = state.avatar === 'milo' ? `
+        <ellipse cx="-9" cy="12" rx="2.3" ry="1.6" fill="#facc15" stroke="#854d0e" stroke-width="0.8" />
+        <ellipse cx="10" cy="11" rx="2.3" ry="1.6" fill="#facc15" stroke="#854d0e" stroke-width="0.8" />
+        <path d="M -3 15 L 2 14 L 0 18 Z" fill="#22c55e" />
+      ` : '';
+
+      const tokenSVG = `
+        <g transform="translate(${currentTile.x}, ${currentTile.y - 28}) scale(1.12)">
+          <ellipse cx="0" cy="24" rx="14" ry="5" fill="rgba(0,0,0,0.24)" />
+          <path d="M -14 16 C -18 10, -13 4, -8 3 C -11 -2, -6 -7, 0 -8 C -1 -14, 5 -19, 9 -20 C 6 -15, 10 -11, 11 -8 C 16 -7, 18 -1, 14 3 C 19 5, 20 11, 16 16 C 12 22, -10 22, -14 16 Z"
+                fill="${state.avatar === 'milo' ? '#924c1b' : '#854218'}" stroke="#3b1808" stroke-width="2.5" />
+          ${miniMiloSpecs}
+          <circle cx="-4" cy="6" r="2.5" fill="#fff" />
+          <circle cx="-4" cy="6" r="1.2" fill="#000" />
+          <circle cx="5" cy="6" r="2.5" fill="#fff" />
+          <circle cx="5" cy="6" r="1.2" fill="#000" />
+          <path d="M -4 11 Q 0 15 5 11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+          ${miniHatSVG}
+        </g>
+      `;
+
+      const svgSizingClass = state.boardZoomMobile
+        ? 'min-w-[760px] sm:min-w-full w-full h-auto select-none'
+        : 'w-full h-auto select-none';
+
+      wrapper.innerHTML = `
+        <svg viewBox="0 0 800 375" class="${svgSizingClass}">
+          <defs>
+            <linearGradient id="bgBoardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fefce8" />
+              <stop offset="50%" stop-color="#ecfdf5" />
+              <stop offset="100%" stop-color="#fff7ed" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="800" height="375" fill="url(#bgBoardGrad)" />
+
+          <!-- Ilustração Estômago -->
+          <g transform="translate(55, 42)">
+            <path d="M 20 10 C 60 0, 82 32, 65 65 C 50 92, 10 85, 8 55 C 6 35, 10 15, 20 10 Z" fill="#fda4af" stroke="#be123c" stroke-width="3" />
+            <text x="38" y="102" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="bold" fill="#9f1239">ESTÔMAGO</text>
+          </g>
+
+          <!-- Ilustração Intestino Delgado (Alças fofas) -->
+          <g transform="translate(175, 45)">
+            <rect x="0" y="0" width="210" height="115" rx="28" fill="#fed7aa" stroke="#ea580c" stroke-width="3" opacity="0.65" />
+            <path d="M 25 35 Q 65 15 105 35 T 185 35 M 25 65 Q 65 45 105 65 T 185 65 M 25 92 Q 65 72 105 92 T 185 92"
+                  fill="none" stroke="#fb923c" stroke-width="10" stroke-linecap="round" />
+            <text x="105" y="18" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="bold" fill="#9a3412">INTESTINO DELGADO (QUILO & ENTERÓCITOS)</text>
+          </g>
+
+          <!-- Ilha Eixo Endócrino & Renal (Paratireoides, Osso e Rim) -->
+          <g transform="translate(420, 22)">
+            <rect x="0" y="0" width="235" height="118" rx="26" fill="#f3e8ff" stroke="#7e22ce" stroke-width="3" stroke-dasharray="6 4" />
+            <text x="117" y="18" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="bold" fill="#581c87">EIXO PTH • OSSO • RIM (CALCITRIOL)</text>
+            <!-- Rim fofo -->
+            <path d="M 185 35 C 208 35, 212 85, 185 85 C 170 85, 175 70, 180 60 C 175 50, 170 35, 185 35 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5" />
+          </g>
+
+          <!-- Ilustração Intestino Grosso (Haustrações em gominhos + Apêndice) -->
+          <g transform="translate(38, 195)">
+            <rect x="0" y="0" width="710" height="162" rx="36" fill="#ffedd5" stroke="#c2410c" stroke-width="3.5" opacity="0.7" />
+            <text x="360" y="22" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" font-weight="bold" fill="#7c2d12">INTESTINO GROSSO (CÓLON ASCENDENTE → TRANSVERSO → DESCENDENTE → SIGMOIDE → RETO)</text>
+            <!-- Apêndice vermiforme -->
+            <path d="M 665 65 Q 690 85 680 105" fill="none" stroke="#f97316" stroke-width="9" stroke-linecap="round" />
+          </g>
+
+          <!-- Linha da Trilha -->
+          <path d="${pathPoints}" fill="none" stroke="#92400e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.28" />
+          <path d="${pathPoints}" fill="none" stroke="#d97706" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" stroke-linejoin="round" />
+
+          ${nodesSVG}
+          ${tokenSVG}
+        </svg>
+      `;
+
+      // Auto-foco horizontal suave no celular quando o zoom está ativado
+      if (state.boardZoomMobile && wrapper.scrollWidth > wrapper.clientWidth) {
+        const ratioX = currentTile.x / 800;
+        const targetScroll = (ratioX * wrapper.scrollWidth) - (wrapper.clientWidth / 2);
+        wrapper.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+      }
+
+      renderVisualDice(state.lastDiceValue, false);
+    }
+
+    // =========================================================================
+    // 12. MOMENTO APRENDIZADO (5 SUB-ABAS DIDÁTICAS)
+    // =========================================================================
+    function switchLearnSubtab(sub) {
+      state.learnSubtab = sub;
+      const list = ['cascade', 'hormones', 'organs', 'concepts', 'history'];
+      list.forEach(s => {
+        const btn = document.getElementById(`subtab-${s}`);
+        if (!btn) return;
+        if (s === sub) {
+          btn.className = 'subtab-btn px-3 py-2 rounded-xl font-bold text-xs bg-purple-700 text-white shadow-sm';
+        } else {
+          btn.className = 'subtab-btn px-3 py-2 rounded-xl font-bold text-xs text-purple-900 hover:bg-purple-100';
+        }
+      });
+      renderLearnSubtab(sub);
+    }
+
+    function renderLearnSubtab(sub) {
+      const box = document.getElementById('learn-subcontent');
+      if (!box) return;
+
+      if (sub === 'cascade') {
+        box.innerHTML = `
+          <div class="space-y-3">
+            <h3 class="font-display font-bold text-lg text-purple-950">🔄 Cascata Fisiológica: Como o PTH Elevado Gera Constipação?</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-200">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-200 text-purple-950">Etapa 1</span>
+                <h4 class="font-display font-bold text-base text-purple-950 mt-1">Excesso de PTH (Hiperparatireoidismo)</h4>
+                <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                  Produção excessiva de paratormônio pelas glândulas paratireoides estimula osteoclastos nos ossos e aumenta a reabsorção tubular de cálcio e produção de calcitriol nos rins.
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-200 text-rose-950">Etapa 2</span>
+                <h4 class="font-display font-bold text-base text-rose-950 mt-1">Hipercalcemia (↑ Ca²⁺ no Sangue)</h4>
+                <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                  A elevação da concentração de cálcio sérico reduz a excitabilidade das membranas neuromusculares do trato gastrointestinal.
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-950">Etapa 3</span>
+                <h4 class="font-display font-bold text-base text-amber-950 mt-1">Queda do Peristaltismo + Poliúria Renal</h4>
+                <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                  Com contrações peristálticas mais lentas, o bolo fecal fica retido por mais tempo. Paralelamente, o excesso de Ca²⁺ atrapalha a concentração urinária nos rins, favorecendo desidratação.
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl bg-red-50 border-2 border-red-200">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-200 text-red-950">Etapa 4</span>
+                <h4 class="font-display font-bold text-base text-red-950 mt-1">Constipação (Bristol Tipos 1 e 2)</h4>
+                <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                  O intestino grosso absorve mais água das fezes paradas, tornando-as ressecadas, endurecidas e em caroços (Tipos 1 e 2 de Bristol).
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (sub === 'hormones') {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+              <h4 class="font-display font-bold text-base text-purple-950">🧬 PTH (Paratormônio)</h4>
+              <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                Hormônio peptídico das glândulas paratireoides. Eleva a calcemia via reabsorção óssea, reabsorção renal de Ca²⁺ e síntese de calcitriol.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+              <h4 class="font-display font-bold text-base text-amber-950">☀️ Calcitriol (Vitamina D Ativa)</h4>
+              <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                Ativado nos rins sob estímulo do PTH. Aumenta a expressão de proteínas transportadoras (calbindina) nos enterócitos para absorver cálcio da dieta.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+              <h4 class="font-display font-bold text-base text-sky-950">💧 Aldosterona</h4>
+              <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                Mineralocorticoide produzido pelo córtex da adrenal. Atua nos rins e também nos colonócitos do intestino grosso, aumentando a reabsorção de sódio (Na⁺) e água.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+              <h4 class="font-display font-bold text-base text-rose-950">🧪 Pepsina Gástrica</h4>
+              <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                Enzima digestiva secreta como pepsinogênio pelas células principais do estômago e ativada pelo HCl (pH ácido) para quebrar proteínas em peptídeos.
+              </p>
+            </div>
+          </div>
+        `;
+      } else if (sub === 'organs') {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-pink-50 border-2 border-pink-200">
+              <h4 class="font-display font-bold text-base text-pink-950">🧠 Cérebro & Eixo Cérebro-Intestino (Croninho)</h4>
+              <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                Comunica-se bidirecionalmente com o <b>Sistema Nervoso Entérico</b> via <b>Nervo Vago</b> (estimula motilidade e secreções) e sistema simpático (freia o trânsito). Além disso, o hipotálamo regula a sede e o hormônio ADH (balanço hídrico).
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+              <h4 class="font-display font-bold text-base text-purple-950">🦋 Glândulas Paratireoides</h4>
+              <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                Detectam quedas de Ca²⁺ livre através do receptor CaSR e secretam PTH para restaurar o equilíbrio do cálcio no sangue.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-red-50 border border-red-200">
+              <h4 class="font-display font-bold text-base text-red-950">🫘 Rins & 🦴 Ossos</h4>
+              <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                Os ossos funcionam como reserva mineral de cálcio mobilizada pelos osteoclastos; os rins ativam o calcitriol, reabsorvem cálcio e concentram a urina.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <h4 class="font-display font-bold text-base text-emerald-950">🌀 Intestino Delgado & Intestino Grosso</h4>
+              <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                No delgado, os <b>enterócitos</b> absorvem cálcio e nutrientes do <b>quilo</b>. No grosso, os <b>colonócitos</b> absorvem água e eletrólitos, moldando as fezes.
+              </p>
+            </div>
+          </div>
+        `;
+      } else if (sub === 'concepts') {
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <h4 class="font-display font-bold text-base text-emerald-950">🌊 O que é Peristaltismo?</h4>
+              <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+                São ondas coordenadas de contração e relaxamento da musculatura lisa do trato gastrointestinal (camadas circular e longitudinal) que impulsionam o bolo alimentar/fecal ao longo do tubo digestório.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+              <h4 class="font-display font-bold text-base text-amber-950">📊 O que é a Escala de Bristol?</h4>
+              <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+                Ferramenta clínica padronizada que classifica a forma e consistência das fezes humanas em <b>7 tipos</b>, refletindo diretamente o tempo de trânsito colônico (Tipos 1–2: lento/constipação; Tipos 3–4: normal/ideal; Tipos 5–7: rápido/diarreia).
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+              <h4 class="font-display font-bold text-base text-sky-950">🌽 O que é o Quilo & Enterócitos?</h4>
+              <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
+                <b>Quilo</b> é o fluido leitoso formado no intestino delgado após a digestão enzimática e emulsificação de lipídios. <b>Enterócitos</b> são as células absortivas com microvilosidades que revestem o intestino delgado.
+              </p>
+            </div>
+          </div>
+        `;
+      } else if (sub === 'history') {
+        box.innerHTML = `
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-200 text-amber-950 mb-2">
+              📜 Inglaterra • 1997
+            </span>
+            <h3 class="font-display font-bold text-xl text-amber-950">
+              De onde veio a Escala de Bristol?
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed">
+              O nome vem da cidade de <b>Bristol, na Inglaterra</b>! A escala foi desenvolvida e validada em <b>1997</b> pelos médicos pesquisadores <b>Dr. Stephen J. Lewis</b> e <b>Dr. Kenneth W. Heaton</b> na <i>University of Bristol</i> (Bristol Royal Infirmary).
+            </p>
+            <p class="text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed">
+              Eles observaram que o formato e a consistência das fezes funcionam como um excelente marcador não invasivo do <b>tempo de trânsito intestinal</b>, permitindo que pacientes e profissionais de saúde comuniquem alterações gastrointestinais de forma objetiva e visual.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 13. QUIZ DESAFIO (12 PERGUNTAS)
+    // =========================================================================
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+
+      if (state.quizIndex >= quizQuestions.length) {
+        const pct = Math.round((state.quizScore / quizQuestions.length) * 100);
+        container.innerHTML = `
+          <div class="text-center p-6 rounded-3xl bg-gradient-to-br from-indigo-50 to-emerald-50 border-2 border-indigo-300">
+            <div class="text-5xl mb-3">${pct >= 75 ? '🏆💩🌽' : '📚💩'}</div>
+            <h3 class="font-display font-bold text-2xl text-indigo-950">Quiz Concluído!</h3>
+            <p class="text-base font-bold text-slate-700 mt-2">
+              Você acertou <span class="text-emerald-700">${state.quizScore} de ${quizQuestions.length}</span> perguntas (${pct}%)!
+            </p>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-md mx-auto">
+              ${pct >= 75 ? 'Excelente domínio sobre o eixo PTH, Cálcio, Motilidade Intestinal e Escala de Bristol!' : 'Continue revisando a aba Momento Aprendizado e tente melhorar ainda mais sua pontuação!'}
+            </p>
+            <button type="button" onclick="restartQuiz()" class="game-btn mt-5 px-6 py-3 rounded-2xl font-display font-bold text-sm bg-indigo-600 text-white border-2 border-indigo-950">
+              🔄 Refazer Quiz
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const qObj = quizQuestions[state.quizIndex];
+      const levelColor = qObj.level === 'Fácil'
+        ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+        : (qObj.level === 'Médio' ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-rose-100 text-rose-900 border-rose-300');
+
+      const optionsHTML = qObj.options.map((opt, idx) => `
+        <button type="button" onclick="answerQuiz(${idx})" id="quiz-opt-${idx}"
+                class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-400 font-bold text-xs sm:text-sm text-slate-800 transition flex items-center gap-3">
+          <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-900 font-display font-bold flex items-center justify-center shrink-0">
+            ${String.fromCharCode(65 + idx)}
+          </span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="bg-indigo-50/60 p-4 sm:p-5 rounded-2xl border-2 border-indigo-200">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-extrabold text-indigo-900">Pergunta ${state.quizIndex + 1} de ${quizQuestions.length}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${levelColor}">
+              Nível: ${qObj.level}
+            </span>
+          </div>
+          <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 mb-4 leading-snug">
+            ${qObj.q}
+          </h3>
+          <div class="space-y-2.5">
+            ${optionsHTML}
+          </div>
+          <div id="quiz-feedback" class="hidden mt-4 p-4 rounded-2xl border-2"></div>
+        </div>
+      `;
+    }
+
+    function answerQuiz(chosenIdx) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+
+      const qObj = quizQuestions[state.quizIndex];
+      const isCorrect = chosenIdx === qObj.correct;
+
+      if (isCorrect) {
+        state.quizScore++;
+        document.getElementById('quiz-score').textContent = String(state.quizScore);
+      }
+
+      qObj.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        if (!btn) return;
+        btn.disabled = true;
+        if (idx === qObj.correct) {
+          btn.className = 'w-full text-left p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-100 font-bold text-xs sm:text-sm text-emerald-950 flex items-center gap-3';
+        } else if (idx === chosenIdx) {
+          btn.className = 'w-full text-left p-3.5 rounded-2xl border-2 border-red-600 bg-red-100 font-bold text-xs sm:text-sm text-red-950 flex items-center gap-3';
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.className = isCorrect
+          ? 'mt-4 p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950'
+          : 'mt-4 p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-950';
+        fb.innerHTML = `
+          <p class="font-display font-bold text-sm sm:text-base">
+            ${isCorrect ? '✅ Resposta Correta!' : '❌ Resposta Incorreta!'}
+          </p>
+          <p class="text-xs sm:text-sm mt-1 leading-relaxed">${qObj.exp}</p>
+          <button type="button" onclick="nextQuizQuestion()" class="game-btn mt-3 px-4 py-2 rounded-xl font-bold text-xs bg-indigo-600 text-white border-2 border-indigo-950">
+            ${state.quizIndex + 1 < quizQuestions.length ? 'Próxima Pergunta →' : 'Ver Resultado Final 🏆'}
+          </button>
+        `;
+      }
+    }
+
+    function nextQuizQuestion() {
+      state.quizIndex++;
+      state.quizAnswered = false;
+      renderQuiz();
+    }
+
+    function restartQuiz() {
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+      document.getElementById('quiz-score').textContent = '0';
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // 14. BOOT INICIAL AO CARREGAR A PÁGINA
+    // =========================================================================
+    window.onload = function () {
+      recalculatePhysiology();
+      renderLearnSubtab('cascade');
+      renderQuiz();
+    };
+  </script>
+
+<!-- BioPlay: voltar ao hub -->
+<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+</body>
+</html>
