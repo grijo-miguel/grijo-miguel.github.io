@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <title>Aventuras Intestinais • Fisiologia Intestinal & Escala de Bristol</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,9 @@
       background: linear-gradient(135deg, #fef3c7 0%, #fde68a 45%, #fed7aa 100%);
       min-height: 100vh;
       overflow-x: hidden;
+      padding-bottom: 96px; /* espaço p/ botões flutuantes (voltar/música) */
     }
+    button, [onclick] { user-select: none; }
     h1, h2, h3, .font-display {
       font-family: 'Fredoka', sans-serif;
     }
@@ -70,6 +72,7 @@
       scrollbar-width: none;
     }
   </style>
+  <meta name="referrer" content="no-referrer">
 </head>
 <body class="text-slate-800 selection:bg-amber-300 selection:text-amber-950">
 
@@ -160,9 +163,9 @@
             <span class="text-2xl">💩🌽</span>
           </div>
           <div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-wide text-amber-50 drop-shadow">
+            <h2 class="font-display text-xl sm:text-2xl font-bold tracking-wide text-amber-50 drop-shadow">
               Aventuras Intestinais
-            </h1>
+            </h2>
             <p class="text-xs sm:text-sm text-amber-200 font-semibold">
               Trânsito Intestinal, PTH, Cálcio & Escala de Bristol
             </p>
@@ -206,7 +209,7 @@
 
           <div class="flex items-center justify-between mb-2">
             <span id="bristol-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
-              Tipo 4 • Ideal
+              Tipo 4 • Trânsito normal
             </span>
             <button type="button" onclick="switchTab('wardrobe')" class="text-xs font-bold text-amber-700 hover:text-amber-900 underline flex items-center gap-1">
               👕 Trocar Visual
@@ -237,7 +240,7 @@
               <span>🧬</span> Monitor Fisiológico & PTH
             </h3>
             <span id="calcium-pill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300">
-              Ca²⁺: 9.5 mg/dL
+              Ca total: 9,5 mg/dL (Normal)
             </span>
           </div>
 
@@ -251,6 +254,7 @@
               <div class="w-full h-3 bg-purple-100 rounded-full overflow-hidden border border-purple-200">
                 <div id="bar-pth" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-600 transition-all duration-300" style="width: 45%"></div>
               </div>
+              <p class="text-[11px] text-slate-500 mt-1">Escala do jogo: 10–100 pg/mL de PTH. Faixas de referência reais variam conforme o ensaio do laboratório — isto é uma simulação de estudo, não um exame.</p>
             </div>
 
             <!-- Barra Hidratação -->
@@ -303,40 +307,40 @@
           <div class="mt-4 pt-3 border-t border-slate-200 space-y-2.5">
             <div class="bg-purple-50 p-2.5 rounded-2xl border border-purple-200">
               <p class="text-[11px] font-extrabold text-purple-950 uppercase tracking-wide mb-1.5 flex items-center gap-1">
-                <span>📈</span> O que AUMENTA o PTH (+PTH):
+                <span>📈</span> O que AUMENTA o PTH (+ pg/mL) — primário sobe o cálcio; secundário compensa cálcio baixo/normal:
               </p>
               <div class="grid grid-cols-2 gap-1.5">
                 <button type="button" onclick="triggerPthCause('adenoma')" class="p-1.5 rounded-xl bg-white hover:bg-purple-100 border border-purple-300 text-left transition">
-                  <span class="block text-[11px] font-bold text-purple-900">🧬 Adenoma (+30)</span>
-                  <span class="block text-[10px] text-slate-600">Tumor paratireoide</span>
+                  <span class="block text-[11px] font-bold text-purple-900">🧬 Adenoma (+30 pg/mL)</span>
+                  <span class="block text-[10px] text-slate-600">Primário: tumor da paratireoide → cálcio sobe</span>
                 </button>
                 <button type="button" onclick="triggerPthCause('vitd')" class="p-1.5 rounded-xl bg-white hover:bg-purple-100 border border-purple-300 text-left transition">
-                  <span class="block text-[11px] font-bold text-purple-900">☀️ Falta Vit. D (+20)</span>
-                  <span class="block text-[10px] text-slate-600">↓ Absorção de Ca²⁺</span>
+                  <span class="block text-[11px] font-bold text-purple-900">☀️ Falta Vit. D (+20 pg/mL)</span>
+                  <span class="block text-[10px] text-slate-600">Secundário: ↓ absorção de Ca²⁺, PTH compensa</span>
                 </button>
                 <button type="button" onclick="triggerPthCause('renal')" class="p-1.5 rounded-xl bg-white hover:bg-purple-100 border border-purple-300 text-left transition">
-                  <span class="block text-[11px] font-bold text-purple-900">🫘 Doença Renal (+25)</span>
-                  <span class="block text-[10px] text-slate-600">Retém fosfato</span>
+                  <span class="block text-[11px] font-bold text-purple-900">🫘 Doença Renal (+25 pg/mL)</span>
+                  <span class="block text-[10px] text-slate-600">Secundário: retém fosfato, ↓ calcitriol</span>
                 </button>
                 <button type="button" onclick="triggerPthCause('low_ca')" class="p-1.5 rounded-xl bg-white hover:bg-purple-100 border border-purple-300 text-left transition">
-                  <span class="block text-[11px] font-bold text-purple-900">🥛 Baixo Ca²⁺ (+15)</span>
-                  <span class="block text-[10px] text-slate-600">Dieta pobre em Ca²⁺</span>
+                  <span class="block text-[11px] font-bold text-purple-900">🥛 Baixo Ca²⁺ (+15 pg/mL)</span>
+                  <span class="block text-[10px] text-slate-600">Secundário: dieta pobre em Ca²⁺, PTH compensa</span>
                 </button>
               </div>
             </div>
 
             <div class="bg-teal-50 p-2.5 rounded-2xl border border-teal-200">
               <p class="text-[11px] font-extrabold text-teal-950 uppercase tracking-wide mb-1.5 flex items-center gap-1">
-                <span>📉</span> O que DIMINUI o PTH (-PTH):
+                <span>📉</span> O que DIMINUI o PTH (− pg/mL), tratando a causa:
               </p>
               <div class="grid grid-cols-2 gap-1.5">
                 <button type="button" onclick="decreasePthCause('ca_vitd')" class="p-1.5 rounded-xl bg-white hover:bg-teal-100 border border-teal-300 text-left transition">
-                  <span class="block text-[11px] font-bold text-teal-900">💊 Ca²⁺ + Vit. D (-25)</span>
+                  <span class="block text-[11px] font-bold text-teal-900">💊 Ca²⁺ + Vit. D (-25 pg/mL)</span>
                   <span class="block text-[10px] text-slate-600">Feedback no CaSR</span>
                 </button>
                 <button type="button" onclick="decreasePthCause('treatment')" class="p-1.5 rounded-xl bg-white hover:bg-teal-100 border border-teal-300 text-left transition">
-                  <span class="block text-[11px] font-bold text-teal-900">🏥 Tratamento (-35)</span>
-                  <span class="block text-[10px] text-slate-600">Controle clínico</span>
+                  <span class="block text-[11px] font-bold text-teal-900">🏥 Tratar a causa (-35 pg/mL)</span>
+                  <span class="block text-[10px] text-slate-600">Com a equipe de saúde — o jogo só simula</span>
                 </button>
               </div>
             </div>
@@ -355,7 +359,7 @@
             <span>👕</span><span>Visual & Roupas</span>
           </button>
           <button type="button" id="tab-bristol" onclick="switchTab('bristol')" class="tab-btn py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 text-slate-700 hover:bg-amber-100">
-            <span>📊</span><span>Escala Bristol</span>
+            <span>📊</span><span>Escala de Bristol</span>
           </button>
           <button type="button" id="tab-board" onclick="switchTab('board')" class="tab-btn py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1 text-slate-700 hover:bg-amber-100">
             <span>🗺️</span><span>Tabuleiro</span>
@@ -646,7 +650,7 @@
           <!-- Dica de rolagem horizontal no celular -->
           <div id="mobile-scroll-hint" class="sm:hidden text-[11px] font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-xl border border-amber-200 mb-2 flex items-center justify-between">
             <span>👆 Arraste o mapa para os lados ou role o dado!</span>
-            <span class="text-emerald-700">Auto-foco ativo</span>
+            <span class="text-emerald-700">Autofoco ativo</span>
           </div>
 
           <!-- Mapa Anatômico SVG Interativo -->
@@ -799,7 +803,7 @@
                     KS
                   </div>
                   <div>
-                    <h4 class="font-display font-bold text-base sm:text-lg text-slate-900">Kezia Santiago</h4>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Kezia Santiago</h3>
                     <span class="text-xs font-bold text-amber-800">Criadora & Desenvolvedora</span>
                   </div>
                 </div>
@@ -817,7 +821,7 @@
                     MN
                   </div>
                   <div>
-                    <h4 class="font-display font-bold text-base sm:text-lg text-slate-900">Mariana Nunes</h4>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Mariana Nunes</h3>
                     <span class="text-xs font-bold text-emerald-800">Criadora & Desenvolvedora</span>
                   </div>
                 </div>
@@ -835,7 +839,7 @@
                     MG
                   </div>
                   <div>
-                    <h4 class="font-display font-bold text-base sm:text-lg text-slate-900">Miguel Grijó</h4>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Miguel Grijó</h3>
                     <span class="text-xs font-bold text-sky-800">Criador & Desenvolvedor</span>
                   </div>
                 </div>
@@ -856,7 +860,7 @@
                     <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-purple-200 text-purple-950 mb-0.5">
                       Orientadora
                     </span>
-                    <h4 class="font-display font-bold text-base sm:text-lg text-purple-950">Fabrícia Viana Fonseca</h4>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-purple-950">Fabrícia Viana Fonseca</h3>
                   </div>
                 </div>
                 <a href="https://www.instagram.com/cronobiologia.ifrj/" target="_blank" rel="noopener noreferrer"
@@ -864,6 +868,16 @@
                   <span>📸 Instagram</span>
                   <span class="bg-white/20 px-2 py-0.5 rounded-lg text-[11px]">@cronobiologia.ifrj</span>
                 </a>
+              </div>
+
+              <!-- Bibliografia curta -->
+              <div class="mt-4 bg-white/95 backdrop-blur-sm p-4 rounded-2xl border-2 border-amber-300 shadow-md text-left">
+                <h3 class="font-display font-bold text-base sm:text-lg text-amber-950 mb-1.5">📖 Referências de estudo</h3>
+                <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1">
+                  <li>GUYTON, A. C.; HALL, J. E. <em>Tratado de Fisiologia Médica</em> — fisiologia gastrointestinal e regulação do cálcio/PTH (edição adotada nas aulas).</li>
+                  <li>NETTER, F. H. <em>Atlas de Anatomia Humana</em> — anatomia do trato gastrointestinal e das glândulas paratireoides (edição adotada nas aulas).</li>
+                </ul>
+                <p class="text-[11px] text-slate-500 mt-2">Jogo de estudo com simplificações: os tipos de Bristol aqui indicam trânsito lento, normal ou rápido, sem grau clínico nem diagnóstico.</p>
               </div>
             </div>
           </div>
@@ -960,8 +974,9 @@
       turns: 0,
       isMoving: false,
       lastDiceValue: 1,
-      pth: 45,       // 10 a 100 (Normal ~ 30-55)
-      calcium: 9.5,  // Calculado a partir do PTH
+      pth: 45,       // pg/mL no jogo (faixa ilustrativa 25-60; laboratorios variam)
+      pthMode: 'normal', // normal | primario (hipercalcemia) | secundario (compensacao, Ca baixo/normal)
+        calcium: 9.5,  // Calcio total calculado a partir do PTH e do modo
       water: 65,     // 10 a 100%
       fiber: 60,     // 10 a 100%
       bristolType: 4,
@@ -985,25 +1000,25 @@
     const bristolData = {
       1: {
         type: 1,
-        badge: 'Tipo 1 • Constipação Grave',
+        badge: 'Tipo 1 • Trânsito lento',
         badgeClass: 'bg-red-100 text-red-900 border-red-300',
         name: 'Tipo 1: Caroços Duros e Separados',
         short: 'Bolinhas duras (tipo nozes), difíceis de evacuar.',
-        desc: 'Excesso de PTH → Hipercalcemia reduz a excitabilidade neuromuscular e o peristaltismo! O trânsito muito lento permite reabsorção excessiva de água.',
+        desc: 'Neste cenário do jogo, PTH alto primário → hipercalcemia reduz a excitabilidade neuromuscular e o peristaltismo! O trânsito lento permite reabsorção excessiva de água. (PTH alto secundário, de compensação, não faz isso: o cálcio fica baixo/normal.)',
         sim: { pth: 92, water: 20, fiber: 22 }
       },
       2: {
         type: 2,
-        badge: 'Tipo 2 • Constipação Leve',
+        badge: 'Tipo 2 • Trânsito lento',
         badgeClass: 'bg-orange-100 text-orange-900 border-orange-300',
         name: 'Tipo 2: Salsicha Encaroçada',
         short: 'Formato alongado, porém grumoso e ressecado.',
-        desc: 'Trânsito intestinal lento por PTH elevado ou baixa hidratação/fibras. As fezes perdem água no cólon descendente.',
+        desc: 'Trânsito intestinal lento — no jogo, por hipercalcemia do PTH primário ou por baixa hidratação/fibras. As fezes perdem água no cólon descendente.',
         sim: { pth: 76, water: 35, fiber: 35 }
       },
       3: {
         type: 3,
-        badge: 'Tipo 3 • Normal (Firme)',
+        badge: 'Tipo 3 • Trânsito normal',
         badgeClass: 'bg-lime-100 text-lime-900 border-lime-300',
         name: 'Tipo 3: Salsicha com Fissuras',
         short: 'Bem formada com pequenas rachaduras na superfície.',
@@ -1012,38 +1027,38 @@
       },
       4: {
         type: 4,
-        badge: 'Tipo 4 • Ideal',
+        badge: 'Tipo 4 • Trânsito normal',
         badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
         name: 'Tipo 4: Salsicha Lisa e Macia',
-        short: 'Padrão ouro! Lisa, macia e fácil de evacuar.',
+        short: 'Lisa, macia e fácil de evacuar.',
         desc: 'Equilíbrio perfeito entre PTH, cálcio sérico, água e fibras! Motilidade intestinal fisiológica.',
         sim: { pth: 45, water: 68, fiber: 65 }
       },
       5: {
         type: 5,
-        badge: 'Tipo 5 • Tendência Amolecida',
+        badge: 'Tipo 5 • Trânsito rápido',
         badgeClass: 'bg-teal-100 text-teal-900 border-teal-300',
         name: 'Tipo 5: Pedaços Macios com Bordas Nítidas',
         short: 'Fragmentos macios que passam com facilidade.',
-        desc: 'Trânsito ligeiramente acelerado ou alta ingestão hídrica com pouca fibra solúvel.',
+        desc: 'Trânsito rápido ou alta ingestão hídrica com pouca fibra solúvel.',
         sim: { pth: 35, water: 82, fiber: 42 }
       },
       6: {
         type: 6,
-        badge: 'Tipo 6 • Diarreia Leve',
+        badge: 'Tipo 6 • Trânsito rápido',
         badgeClass: 'bg-sky-100 text-sky-900 border-sky-300',
         name: 'Tipo 6: Pedaços Pastosos e Irregulares',
         short: 'Consistência pastosa com bordas esfarrapadas.',
-        desc: 'Peristaltismo acelerado! Pouco tempo para o cólon reabsorver a água do quimo.',
+        desc: 'Peristaltismo acelerado! Pouco tempo para o cólon reabsorver a água do conteúdo intestinal.',
         sim: { pth: 24, water: 92, fiber: 78 }
       },
       7: {
         type: 7,
-        badge: 'Tipo 7 • Diarreia Líquida',
+        badge: 'Tipo 7 • Trânsito rápido',
         badgeClass: 'bg-blue-100 text-blue-900 border-blue-300',
         name: 'Tipo 7: Totalmente Líquida',
         short: 'Sem pedaços sólidos; trânsito muito rápido.',
-        desc: 'Motilidade muito rápida impede a absorção de água nos colonócitos, resultando em fezes líquidas.',
+        desc: 'Motilidade rápida impede a absorção de água nos colonócitos, resultando em fezes líquidas.',
         sim: { pth: 15, water: 98, fiber: 88 }
       }
     };
@@ -1067,18 +1082,18 @@
         action: () => { state.water = clamp(state.water + 5, 10, 100); }
       },
       {
-        id: 3, x: 335, y: 105, short: 'Jejuno (Quilo)',
-        region: 'Casa 3 • Intestino Delgado', effect: 'Formação do Quilo',
-        title: 'Estação 3: Jejuno, Quilo & Vilosidades',
-        desc: 'Com bile e suco pancreático, o quimo vira Quilo. As vilosidades dos enterócitos ampliam a área de absorção!',
+        id: 3, x: 335, y: 105, short: 'Jejuno (Quimo)',
+        region: 'Casa 3 • Intestino Delgado', effect: 'Quimo no lúmen • Quilo na linfa',
+        title: 'Estação 3: Jejuno, Quimo & Vilosidades',
+        desc: 'No lúmen, o conteúdo continua sendo quimo (com bile e suco pancreático). As vilosidades da mucosa e as microvilosidades dos enterócitos (borda em escova) ampliam a absorção; a gordura absorvida sai como quilomícrons no quilo — a linfa leitosa dos vasos lácteos. Quimo não “vira” quilo!',
         action: () => { state.fiber = clamp(state.fiber + 8, 10, 100); }
       },
       {
         id: 4, x: 465, y: 82, short: 'Paratireoides',
-        region: 'Casa 4 • Eixo Endócrino', effect: '+25 PTH (Pico!)',
+        region: 'Casa 4 • Eixo Endócrino', effect: '+25 pg/mL de PTH (primário!)',
         title: 'Estação 4: Glândulas Paratireoides (Pico de PTH)',
-        desc: 'As 4 glândulas atrás da tireoide liberam PTH em excesso! O cálcio sobe no sangue (hipercalcemia), freando o intestino.',
-        action: () => { state.pth = clamp(state.pth + 25, 10, 100); }
+        desc: 'Cenário primário: as glândulas atrás da tireoide liberam PTH em excesso por conta própria! O cálcio sobe no sangue (hipercalcemia), freando o intestino. (No secundário, o PTH alto compensa cálcio baixo/normal e não gera hipercalcemia.)',
+        action: () => { state.pth = clamp(state.pth + 25, 10, 100); state.pthMode = 'primario'; }
       },
       {
         id: 5, x: 590, y: 78, short: 'Osso & Rim',
@@ -1098,14 +1113,14 @@
         id: 7, x: 675, y: 235, short: 'Cólon Ascend.',
         region: 'Casa 7 • Intestino Grosso', effect: 'Absorção de Água',
         title: 'Estação 7: Ceco & Cólon Ascendente',
-        desc: 'O conteúdo chega líquido ao ceco. Colonócitos iniciam a absorção de água e sódio (regulada pela Aldosterona).',
+        desc: 'O conteúdo chega líquido ao ceco e os colonócitos começam a absorver água e sódio. A aldosterona entra principalmente mais adiante, no cólon distal, aumentando a reabsorção de sódio e água.',
         action: () => { state.fiber = clamp(state.fiber + 8, 10, 100); }
       },
       {
         id: 8, x: 550, y: 268, short: 'Cólon Transv.',
         region: 'Casa 8 • Intestino Grosso', effect: 'Haustrações',
         title: 'Estação 8: Cólon Transverso & Movimentos de Massa',
-        desc: 'As haustrações misturam o bolo fecal. Se houver hipercalcemia por excesso de PTH, o músculo liso fica hipoativo!',
+        desc: 'As haustrações (segmentação) retêm e remexem o conteúdo, dando tempo para absorver água; quem empurra adiante são os movimentos de massa. Se houver hipercalcemia (PTH primário), o músculo liso fica hipoativo!',
         action: () => {}
       },
       {
@@ -1148,7 +1163,7 @@
     const quizQuestions = [
       {
         level: 'Fácil',
-        q: 'Qual é o tipo considerado o padrão ouro (ideal) na Escala de Bristol?',
+        q: 'Qual tipo da Escala de Bristol é o mais associado ao trânsito normal (ideal)?',
         options: ['Tipo 1 (Caroços separados)', 'Tipo 4 (Salsicha lisa e macia)', 'Tipo 7 (Totalmente líquida)', 'Tipo 2 (Salsicha encaroçada)'],
         correct: 1,
         exp: 'O Tipo 4 representa fezes macias, lisas e bem formadas, indicando trânsito intestinal e hidratação equilibrados.'
@@ -1169,10 +1184,10 @@
       },
       {
         level: 'Fácil',
-        q: 'Os Tipos 1 e 2 da Escala de Bristol estão clinicamente associados a qual condição?',
-        options: ['Diarreia infecciosa aguda', 'Constipação intestinal (fezes ressecadas e endurecidas)', 'Excesso de ingestão de fibras e água', 'Trânsito intestinal acelerado'],
+        q: 'Os Tipos 1 e 2 da Escala de Bristol indicam, principalmente, o quê?',
+        options: ['Trânsito muito rápido', 'Trânsito lento (fezes ressecadas e endurecidas; pode acompanhar constipação, sem definir grau clínico)', 'Excesso de ingestão de fibras e água', 'Infecção intestinal aguda'],
         correct: 1,
-        exp: 'Tipos 1 e 2 indicam trânsito lento e maior reabsorção de água no cólon, caracterizando constipação.'
+        exp: 'Tipos 1 e 2 indicam trânsito lento e maior reabsorção de água no cólon. A escala descreve a forma das fezes — sozinha, ela não fecha diagnóstico nem grau de gravidade.'
       },
       {
         level: 'Médio',
@@ -1183,10 +1198,10 @@
       },
       {
         level: 'Médio',
-        q: 'Por que a hipercalcemia causada pelo hiperparatireoidismo pode levar à constipação?',
-        options: ['Porque destrói as bactérias da flora intestinal', 'Porque reduz a excitabilidade neuromuscular, diminuindo os movimentos peristálticos', 'Porque transforma fibras em gordura', 'Porque aumenta demais a secreção de água no reto'],
+        q: 'Por que a hipercalcemia do hiperparatireoidismo primário pode levar à constipação?',
+        options: ['Porque destrói as bactérias da microbiota intestinal', 'Porque reduz a excitabilidade neuromuscular, diminuindo os movimentos peristálticos', 'Porque transforma fibras em gordura', 'Porque aumenta demais a secreção de água no reto'],
         correct: 1,
-        exp: 'O excesso de Ca²⁺ extracelular estabiliza membranas excitáveis e reduz a contratilidade do músculo liso gastrointestinal.'
+        exp: 'No primário, o PTH em excesso eleva o cálcio; o excesso de Ca²⁺ extracelular estabiliza membranas excitáveis e reduz a contratilidade do músculo liso gastrointestinal. No secundário (falta de vitamina D, doença renal, baixo cálcio), o PTH alto compensa cálcio baixo/normal — sem hipercalcemia.',
       },
       {
         level: 'Médio',
@@ -1197,10 +1212,10 @@
       },
       {
         level: 'Médio',
-        q: 'O que é o "Quilo" no sistema digestório?',
-        options: ['O hormônio produzido pela tireoide', 'O conteúdo alimentar fluido e leitoso no intestino delgado rico em nutrientes absorvíveis', 'Uma válvula entre o esôfago e o estômago', 'O nome científico da diarreia'],
+        q: 'O que é o "quilo" no sistema digestório?',
+        options: ['O hormônio produzido pela tireoide', 'A linfa leitosa dos vasos lácteos do intestino, rica em quilomícrons da gordura absorvida', 'O conteúdo alimentar pastoso dentro do estômago e do intestino (esse é o quimo!)', 'Uma válvula entre o esôfago e o estômago'],
         correct: 1,
-        exp: 'Após receber bile e suco pancreático no intestino delgado, o quimo torna-se o quilo, pronto para absorção pelos enterócitos.'
+        exp: 'Quimo é o conteúdo alimentar no lúmen (estômago/intestino). Quilo é a linfa leitosa dos lácteos, que carrega os quilomícrons. O Milo, o Quilo, é um trocadilho com o milho — personagem, não definição!'
       },
       {
         level: 'Difícil',
@@ -1214,14 +1229,14 @@
         q: 'Na Doença Renal Crônica, por que ocorre hiperparatireoidismo secundário (pico de PTH)?',
         options: ['Pela retenção de fosfato e menor produção renal de calcitriol, levando à hipocalcemia que estimula o PTH', 'Porque os rins passam a produzir PTH em excesso', 'Pelo excesso de vitamina D ativa no sangue', 'Pela aceleração do peristaltismo no cólon sigmoide'],
         correct: 0,
-        exp: 'A falência renal reduz a ativação da vitamina D (calcitriol) e retém fosfato, reduzindo o cálcio livre e disparando o PTH.'
+        exp: 'A falência renal reduz a ativação da vitamina D (calcitriol) e retém fosfato, reduzindo o cálcio livre e disparando o PTH como compensação — é o hiperparatireoidismo secundário: PTH alto com cálcio baixo/normal, diferente do primário (adenoma), em que o cálcio sobe.'
       },
       {
         level: 'Difícil',
         q: 'Qual é o papel da Aldosterona no intestino grosso?',
         options: ['Estimular a reabsorção de sódio (Na⁺) e água pelos colonócitos, ajudando a consolidar as fezes', 'Quebrar proteínas no estômago em pH ácido', 'Inibir a absorção de cálcio nos ossos', 'Produzir muco no esôfago'],
         correct: 0,
-        exp: 'Assim como nos néfrons renais, a aldosterona aumenta canais de sódio (ENaC) no cólon distal, promovendo reabsorção de sódio e água.'
+        exp: 'Assim como nos néfrons renais, a aldosterona aumenta canais de sódio (ENaC) principalmente no cólon distal (não já no ceco), promovendo reabsorção de sódio e água.'
       },
       {
         level: 'Difícil',
@@ -1258,7 +1273,7 @@
       state.position = 0;
       state.turns = 0;
       state.lastDiceValue = 1;
-      state.pth = 45;
+      state.pth = 45; state.pthMode = 'normal';
       state.water = 65;
       state.fiber = 60;
       state.quizIndex = 0;
@@ -1413,14 +1428,15 @@
 
     function triggerPthCause(cause) {
       const map = {
-        adenoma: { delta: 30, label: '+30 PTH (Adenoma Paratireoide) 🧬' },
-        vitd: { delta: 20, label: '+20 PTH (Falta de Vitamina D) ☀️' },
-        renal: { delta: 25, label: '+25 PTH (Doença Renal Crônica) 🫘' },
-        low_ca: { delta: 15, label: '+15 PTH (Baixo Cálcio na Dieta) 🥛' }
+        adenoma: { delta: 30, mode: 'primario', label: '+30 pg/mL de PTH — primário (adenoma): cálcio sobe 🧬' },
+        vitd: { delta: 20, mode: 'secundario', label: '+20 pg/mL de PTH — secundário (falta de vitamina D): compensação, cálcio baixo/normal ☀️' },
+        renal: { delta: 25, mode: 'secundario', label: '+25 pg/mL de PTH — secundário (doença renal): compensação, cálcio baixo/normal 🫘' },
+        low_ca: { delta: 15, mode: 'secundario', label: '+15 pg/mL de PTH — secundário (baixo cálcio na dieta): compensação 🥛' }
       };
       const item = map[cause];
       if (!item) return;
       state.pth = clamp(state.pth + item.delta, 10, 100);
+      state.pthMode = item.mode;
       if (cause === 'adenoma') {
         state.water = clamp(state.water - 8, 10, 100);
       }
@@ -1430,12 +1446,13 @@
 
     function decreasePthCause(cause) {
       const map = {
-        ca_vitd: { delta: -25, label: '-25 PTH (Feedback Negativo CaSR) 💊' },
-        treatment: { delta: -35, label: '-35 PTH (Controle Clínico) 🏥' }
+        ca_vitd: { delta: -25, label: '-25 pg/mL de PTH (Feedback Negativo CaSR) 💊' },
+        treatment: { delta: -35, label: '-35 pg/mL de PTH (tratar a causa, com a equipe de saúde) 🏥' }
       };
       const item = map[cause];
       if (!item) return;
       state.pth = clamp(state.pth + item.delta, 10, 100);
+      if (state.pth <= 60) state.pthMode = 'normal';
       spawnFloatingBadge(item.label, 'bg-teal-600 text-white border-teal-900');
       recalculatePhysiology();
     }
@@ -1443,7 +1460,7 @@
     function simulateBristolType(type) {
       const target = bristolData[type];
       if (!target) return;
-      state.pth = target.sim.pth;
+      state.pth = target.sim.pth; state.pthMode = type <= 2 ? 'primario' : 'normal';
       state.water = target.sim.water;
       state.fiber = target.sim.fiber;
       spawnFloatingBadge(`Simulando Tipo ${type}!`, 'bg-sky-700 text-white border-sky-950');
@@ -1451,11 +1468,13 @@
     }
 
     function recalculatePhysiology() {
-      // Cálcio sérico sobe com PTH alto
-      state.calcium = Number((8.2 + (state.pth / 100) * 3.6).toFixed(1));
+      if (!state.pthMode) state.pthMode = 'normal'; // progresso salvo antigo, sem modo
+      // Calcio total: sobe no PTH primario; no secundario fica baixo/normal (compensacao)
+      state.calcium = state.pthMode === 'secundario' ? Number(Math.max(8.0, Math.min(9.8, 9.6 - (state.pth - 45) * 0.02)).toFixed(1)) : Number((8.2 + (state.pth / 100) * 3.6).toFixed(1));
 
-      // Motilidade sobe com água e fibras, e cai com PTH/Hipercalcemia
-      const rawMotility = (state.water * 0.45) + (state.fiber * 0.40) - ((state.pth - 45) * 0.65) + 12;
+      // Motilidade sobe com agua e fibras; so cai pela hipercalcemia (PTH primario), nao pelo PTH secundario
+      const pthPenalty = state.pthMode === 'primario' ? (state.pth - 45) * 0.65 : 0;
+      const rawMotility = (state.water * 0.45) + (state.fiber * 0.40) - pthPenalty + 12;
       const motility = clamp(Math.round(rawMotility), 5, 100);
 
       // Classificação na Escala de Bristol (1 a 7)
@@ -1471,13 +1490,13 @@
       state.bristolType = bType;
 
       // Atualiza Barras e Textos
-      const pthStatus = state.pth > 60 ? 'Alto • Hiperparatireoidismo' : (state.pth < 25 ? 'Baixo' : 'Normal');
+      const pthStatus = state.pth > 60 ? (state.pthMode === 'secundario' ? 'Alto • Secundário (compensação)' : 'Alto • Primário (hipercalcemia)') : (state.pth < 25 ? 'Baixo' : 'Normal');
       document.getElementById('val-pth').textContent = `${state.pth} pg/mL (${pthStatus})`;
       document.getElementById('bar-pth').style.width = `${state.pth}%`;
 
       const caStatus = state.calcium > 10.5 ? 'Hipercalcemia!' : (state.calcium < 8.5 ? 'Hipocalcemia' : 'Normal');
       const caPill = document.getElementById('calcium-pill');
-      caPill.textContent = `Ca²⁺: ${state.calcium} mg/dL (${caStatus})`;
+      caPill.textContent = `Ca total: ${state.calcium.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mg/dL (${caStatus})`;
       caPill.className = state.calcium > 10.5
         ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-red-100 text-red-900 border border-red-300'
         : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300';
@@ -1488,7 +1507,7 @@
       document.getElementById('val-fiber').textContent = `${state.fiber}%`;
       document.getElementById('bar-fiber').style.width = `${state.fiber}%`;
 
-      const motStatus = motility < 38 ? 'Lento (Constipação)' : (motility > 78 ? 'Acelerado' : 'Normal');
+      const motStatus = motility < 38 ? 'Trânsito lento' : (motility > 78 ? 'Trânsito rápido' : 'Trânsito normal');
       document.getElementById('val-motility').textContent = `${motility}% • ${motStatus}`;
       document.getElementById('bar-motility').style.width = `${motility}%`;
 
@@ -2171,7 +2190,9 @@
         : 'w-full h-auto select-none';
 
       wrapper.innerHTML = `
-        <svg viewBox="0 0 800 375" class="${svgSizingClass}">
+        <svg viewBox="0 0 800 375" class="${svgSizingClass}" role="img" aria-labelledby="board-svg-title board-svg-desc">
+          <title id="board-svg-title">Tabuleiro intestinal com 12 casas</title>
+          <desc id="board-svg-desc">Trilha anatômica numerada do estômago ao intestino grosso, passando por intestino delgado e eixo PTH, osso e rim. A casa atual é destacada e descrita no cartão abaixo do tabuleiro; as casas também podem ser selecionadas.</desc>
           <defs>
             <linearGradient id="bgBoardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#fefce8" />
@@ -2255,13 +2276,13 @@
       if (sub === 'cascade') {
         box.innerHTML = `
           <div class="space-y-3">
-            <h3 class="font-display font-bold text-lg text-purple-950">🔄 Cascata Fisiológica: Como o PTH Elevado Gera Constipação?</h3>
+            <h3 class="font-display font-bold text-lg text-purple-950">🔄 Cascata Fisiológica: Como o PTH Primário (com Hipercalcemia) Gera Constipação?</h3><p class="text-xs text-slate-700 leading-relaxed">Simplificação do jogo, agora separada: esta cascata é do <b>hiperparatireoidismo primário</b> (ex.: adenoma), em que o PTH alto <b>eleva</b> o cálcio. No <b>secundário</b> (falta de vitamina D, doença renal, baixo cálcio na dieta), o PTH sobe como <b>compensação</b> e o cálcio fica baixo/normal — sem hipercalcemia e sem essa cascata.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-200">
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-200 text-purple-950">Etapa 1</span>
-                <h4 class="font-display font-bold text-base text-purple-950 mt-1">Excesso de PTH (Hiperparatireoidismo)</h4>
+                <h4 class="font-display font-bold text-base text-purple-950 mt-1">Excesso de PTH primário</h4>
                 <p class="text-xs text-slate-700 mt-1 leading-relaxed">
-                  Produção excessiva de paratormônio pelas glândulas paratireoides estimula osteoclastos nos ossos e aumenta a reabsorção tubular de cálcio e produção de calcitriol nos rins.
+                  No primário, a paratireoide produz PTH em excesso por conta própria, estimulando osteoclastos nos ossos e aumentando a reabsorção tubular de cálcio e a produção de calcitriol nos rins.
                 </p>
               </div>
               <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200">
@@ -2280,7 +2301,7 @@
               </div>
               <div class="p-4 rounded-2xl bg-red-50 border-2 border-red-200">
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-200 text-red-950">Etapa 4</span>
-                <h4 class="font-display font-bold text-base text-red-950 mt-1">Constipação (Bristol Tipos 1 e 2)</h4>
+                <h4 class="font-display font-bold text-base text-red-950 mt-1">Trânsito lento (Bristol Tipos 1 e 2)</h4>
                 <p class="text-xs text-slate-700 mt-1 leading-relaxed">
                   O intestino grosso absorve mais água das fezes paradas, tornando-as ressecadas, endurecidas e em caroços (Tipos 1 e 2 de Bristol).
                 </p>
@@ -2294,7 +2315,7 @@
             <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
               <h4 class="font-display font-bold text-base text-purple-950">🧬 PTH (Paratormônio)</h4>
               <p class="text-xs text-slate-700 mt-1 leading-relaxed">
-                Hormônio peptídico das glândulas paratireoides. Eleva a calcemia via reabsorção óssea, reabsorção renal de Ca²⁺ e síntese de calcitriol.
+                Hormônio peptídico das glândulas paratireoides. Eleva a calcemia via reabsorção óssea, reabsorção renal de Ca²⁺ e síntese de calcitriol. No jogo, a faixa ilustrativa é 25–60 pg/mL (laboratórios variam por método, idade, vitamina D e função renal). Primário = cálcio alto; secundário = compensação com cálcio baixo/normal.
               </p>
             </div>
             <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
@@ -2306,13 +2327,13 @@
             <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
               <h4 class="font-display font-bold text-base text-sky-950">💧 Aldosterona</h4>
               <p class="text-xs text-slate-700 mt-1 leading-relaxed">
-                Mineralocorticoide produzido pelo córtex da adrenal. Atua nos rins e também nos colonócitos do intestino grosso, aumentando a reabsorção de sódio (Na⁺) e água.
+                Mineralocorticoide produzido pelo córtex da adrenal. Atua nos rins e também nos colonócitos, principalmente do cólon distal, aumentando a reabsorção de sódio (Na⁺) e água.
               </p>
             </div>
             <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
               <h4 class="font-display font-bold text-base text-rose-950">🧪 Pepsina Gástrica</h4>
               <p class="text-xs text-slate-700 mt-1 leading-relaxed">
-                Enzima digestiva secreta como pepsinogênio pelas células principais do estômago e ativada pelo HCl (pH ácido) para quebrar proteínas em peptídeos.
+                Enzima digestiva secretada como pepsinogênio pelas células principais do estômago e ativada pelo HCl (pH ácido) para quebrar proteínas em peptídeos.
               </p>
             </div>
           </div>
@@ -2341,7 +2362,7 @@
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
               <h4 class="font-display font-bold text-base text-emerald-950">🌀 Intestino Delgado & Intestino Grosso</h4>
               <p class="text-xs text-slate-700 mt-1 leading-relaxed">
-                No delgado, os <b>enterócitos</b> absorvem cálcio e nutrientes do <b>quilo</b>. No grosso, os <b>colonócitos</b> absorvem água e eletrólitos, moldando as fezes.
+                No delgado, os <b>enterócitos</b> absorvem cálcio e nutrientes do <b>quimo</b> (o conteúdo no lúmen); a gordura absorvida sai no <b>quilo</b>, a linfa leitosa dos vasos lácteos. No grosso, os <b>colonócitos</b> absorvem água e eletrólitos, moldando as fezes.
               </p>
             </div>
           </div>
@@ -2358,13 +2379,13 @@
             <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
               <h4 class="font-display font-bold text-base text-amber-950">📊 O que é a Escala de Bristol?</h4>
               <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
-                Ferramenta clínica padronizada que classifica a forma e consistência das fezes humanas em <b>7 tipos</b>, refletindo diretamente o tempo de trânsito colônico (Tipos 1–2: lento/constipação; Tipos 3–4: normal/ideal; Tipos 5–7: rápido/diarreia).
+                Ferramenta padronizada que classifica a forma e a consistência das fezes em <b>7 tipos</b>, sugerindo o tempo de trânsito (Tipos 1–2: lento; Tipos 3–4: normal; Tipos 5–7: rápido). Ela descreve a forma — sozinha, não fecha diagnóstico nem grau clínico de constipação ou diarreia.
               </p>
             </div>
             <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
-              <h4 class="font-display font-bold text-base text-sky-950">🌽 O que é o Quilo & Enterócitos?</h4>
+              <h4 class="font-display font-bold text-base text-sky-950">🌽 Quimo × Quilo & Enterócitos</h4>
               <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">
-                <b>Quilo</b> é o fluido leitoso formado no intestino delgado após a digestão enzimática e emulsificação de lipídios. <b>Enterócitos</b> são as células absortivas com microvilosidades que revestem o intestino delgado.
+                <b>Quimo</b> é o conteúdo alimentar pastoso no lúmen do estômago e do intestino. <b>Quilo</b> é outra coisa: a linfa leitosa dos vasos lácteos, rica em quilomícrons da gordura já absorvida. O <b>Milo, o Quilo</b>, é um trocadilho com milho — nome do personagem, não definição. <b>Enterócitos</b> são as células absortivas do intestino delgado, com microvilosidades (borda em escova) sobre as vilosidades da mucosa.
               </p>
             </div>
           </div>
@@ -2515,10 +2536,10 @@
     };
   </script>
 <!-- BioPlay: voltar ao hub -->
-<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:40;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
 
 <!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
-<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="../assets/musica/amerdolado.mp3" loop preload="none"></audio>
 <script>
 (function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
@@ -2526,7 +2547,7 @@ function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
-<script src="../assets/bioplay-sync.js"></script>
+<script src="../assets/bioplay-sync.js?v=3"></script>
 <script>BioPlaySync.register('amerdolado', ['amerdolado_progress_v1']);</script>
 <script>
 (function () {
@@ -2535,7 +2556,7 @@ a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
   function save(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
   
   var saved = load();
-  var FIELDS = ['avatar','position','turns','lastDiceValue','pth','water','fiber','bristolType',
+  var FIELDS = ['avatar','position','turns','lastDiceValue','pth','pthMode','water','fiber','bristolType',
                 'learnSubtab','quizIndex','quizScore','outfit'];
   function persist() {
     var data = {};
@@ -2550,5 +2571,6 @@ a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
   window.addEventListener('beforeunload', persist);
 })();
 </script>
+<script src="../assets/bioplay-a11y.js?v=2" data-contrast="light"></script>
 </body>
 </html>

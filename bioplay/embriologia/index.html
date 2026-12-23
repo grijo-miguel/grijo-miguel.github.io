@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <title>Embriologia em Missão — Avaliação Teórica 3 (BIO 241)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,7 +15,9 @@
       background-color: #f8fafc;
       color: #0f172a;
       overflow-x: hidden;
+      padding-bottom: 96px; /* espaço p/ botões flutuantes (voltar/música) */
     }
+    button, [onclick] { user-select: none; }
     h1, h2, h3, .font-display {
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
@@ -65,6 +67,7 @@
       background: #94a3b8;
     }
   </style>
+  <meta name="referrer" content="no-referrer">
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 selection:bg-teal-100 selection:text-teal-900">
 
@@ -127,7 +130,7 @@
           <span>🔬</span> Laboratório Visual (Diagramas)
         </button>
         <button id="nav-exam" onclick="switchMode('exam')" class="mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
-          <span>📝</span> Espelho da Prova & Gabarito Comentado
+          <span>📝</span> Espelho de Estudo (não oficial) & Gabarito Comentado
         </button>
       </div>
     </div>
@@ -144,7 +147,7 @@
       <!-- Banner Introdutório & Mapa de Questões -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
         <figure class="fig-real mb-4">
-          <img src="../assets/capas/embriologia.webp" alt="Ilustração das etapas do desenvolvimento embrionário, do zigoto ao feto" class="w-full h-36 sm:h-48 object-cover" loading="lazy" />
+          <img src="../assets/capas/embriologia.webp" alt="Ilustração das etapas do desenvolvimento embrionário, do zigoto ao feto" class="w-full h-36 sm:h-48 object-cover" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
           <figcaption>Do zigoto ao feto: as etapas do desenvolvimento embrionário estudadas nesta missão. <span class="cred">Ilustração decorativa gerada para o BioPlay.</span></figcaption>
         </figure>
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
@@ -152,9 +155,9 @@
             <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg mb-1.5">
               <span>🎯</span> Estudo Guiado Passo a Passo
             </span>
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Domine cada questão da Avaliação Teórica 3</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Revise cada questão da Avaliação Teórica 3</h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Explore o <strong>diagrama interativo</strong> (Codificação Dupla) e complete as <strong>lacunas-chave</strong> (Recuperação Ativa) para fixar a resposta perfeita.
+              Explore o <strong>diagrama interativo</strong> (Codificação Dupla) e complete as <strong>lacunas-chave</strong> (Recuperação Ativa) para praticar a resposta-modelo de estudo (material não oficial).
             </p>
           </div>
           <div class="flex items-center gap-2 self-start lg:self-center">
@@ -190,9 +193,7 @@
               <!-- Pergunta Exata da Prova -->
               <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Enunciado da Questão</span>
-                <h3 id="q-statement" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">
-                  <!-- Preenchido via JS -->
-                </h3>
+                <h3 id="q-statement" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">Enunciado da questão (carregando…)</h3>
               </div>
             </div>
           </div>
@@ -331,11 +332,11 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg mb-2">
-            <span>📋</span> Transcrição Completa & Respostas Esperadas
+            <span>📋</span> Questões & Respostas de Estudo — Não Oficial
           </span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Espelho Oficial — Avaliação Teórica 3 (BIO 241)</h2>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Espelho de Estudo (não oficial) — Avaliação Teórica 3 (BIO 241)</h2>
           <p class="text-sm text-slate-600 mt-1">
-            Todas as 10 questões da sua prova organizadas com os critérios de correção esperados pela banca de Embriologia Humana.
+            Todas as 10 questões organizadas com respostas-modelo de estudo, montadas a partir dos livros da disciplina. Não é um documento oficial da banca — confira sempre o enunciado e o material do professor.
           </p>
         </div>
         <button onclick="toggleAllAnswers()" id="btn-toggle-all" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap self-start sm:self-center transition">
@@ -356,9 +357,9 @@
       <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Ciência da Aprendizagem Aplicada</span>
-          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Como este jogo faz você aprender mais rápido?</h3>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Como este jogo ajuda você a estudar?</h3>
         </div>
-        <button onclick="closeDidacticModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+        <button onclick="closeDidacticModal()" aria-label="Fechar" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
       </div>
 
       <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -372,7 +373,7 @@
         </div>
         <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
           <div class="font-extrabold text-indigo-900 text-sm">2. Prática de Recuperação (Cloze)</div>
-          <p class="text-indigo-800 leading-relaxed">Em vez de ler a resposta pronta, você reconstrói as definições preenchendo palavras-chave obrigatórias na correção da prova.</p>
+          <p class="text-indigo-800 leading-relaxed">Em vez de ler a resposta pronta, você reconstrói as definições preenchendo as palavras-chave importantes de cada conceito.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
           <div class="font-extrabold text-amber-900 text-sm">3. Interrogação Elaborativa</div>
@@ -380,12 +381,12 @@
         </div>
         <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
           <div class="font-extrabold text-rose-900 text-sm">4. Exemplos Concretos Clínicos</div>
-          <p class="text-rose-800 leading-relaxed">Ancora conceitos abstratos nos casos reais da prova (parto na 25ª semana, surto de Zika/microcefalia em 2016, morfologia facial).</p>
+          <p class="text-rose-800 leading-relaxed">Ancora conceitos abstratos nos contextos da prova (parto na 25ª semana, surto de Zika/microcefalia em 2016, morfologia facial).</p>
         </div>
       </div>
 
       <div class="pt-2 flex justify-end">
-        <button onclick="closeDidacticModal()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">Entendi, vamos praticar!</button>
+        <button onclick="closeDidacticModal()" aria-label="Fechar" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">Entendi, vamos praticar!</button>
       </div>
     </div>
   </div>
@@ -478,7 +479,7 @@
             "Lacunas trofoblásticas"
           ],
           correctIndex: 1,
-          explanation: "Perfeito! Os cotilédones são os lobos da face materna formados pelos septos deciduais que projetam-se em direção à placa coriônica."
+          explanation: "Perfeito! Os cotilédones são os lobos da face materna formados pelos septos deciduais que se projetam em direção à placa coriônica."
         },
         visualType: "q2_placenta_anatomia"
       },
@@ -622,11 +623,11 @@
           },
           {
             title: "Detecção Morfológica",
-            text: "Permite avaliar o crescimento (CCN), detectar malformações estruturais (cardiopatias, defeitos do tubo neural, fendas orais, microcefalia) e anomalias placentárias."
+            text: "Permite avaliar o crescimento pelo comprimento cabeça-nádegas (CCN), detectar malformações estruturais (cardiopatias, defeitos do tubo neural, fendas orais, microcefalia) e anomalias placentárias."
           },
           {
             title: "Rastreamento Cromossômico",
-            text: "Na USG do 1º trimestre (11–14 sem), a medida da translucência nucal e do osso nasal rastreia aneuploidias (como Trissomia do 21) e guia exames invasivos (amniocentese/BVC)."
+            text: "Na USG do 1º trimestre (11–14 sem), a medida da translucência nucal e do osso nasal rastreia aneuploidias (como Trissomia do 21) e guia exames invasivos (amniocentese e biópsia de vilosidades coriônicas, BVC)."
           }
         ],
         clozeTemplate: "Uma técnica fundamental é a <strong>{{0}}</strong> (especialmente a morfológica), um exame {{1}} baseado na emissão de ondas sonoras de alta frequência para gerar imagens em tempo real do feto e da placenta. Ela auxilia na detecção precoce ao permitir a visualização direta de {{2}} (como defeitos do tubo neural, cardiopatias e microcefalia) e a avaliação de marcadores como a {{3}}, que indica risco de anomalias {{4}} e orienta procedimentos diagnósticos.",
@@ -638,7 +639,7 @@
           options: [
             "Calcificação grau III da placenta",
             "Medida da translucência nucal",
-            "Dosagem sérica de hCG",
+            "Dosagem sérica de gonadotrofina coriônica humana (hCG)",
             "Biópsia de vilosidade coriônica"
           ],
           correctIndex: 1,
@@ -663,11 +664,11 @@
           },
           {
             title: "Endoderma (Revestimento Interno)",
-            text: "Origina o epitélio de revestimento e glândulas dos tratos internos: epitélio do trato gastrointestinal e respiratório, fígado, pâncreas, tireoide e paratireoides."
+            text: "Origina o epitélio de revestimento e glândulas dos tratos internos: epitélio do trato gastrointestinal e respiratório, fígado, pâncreas, paratireoides e a tireoide (células foliculares; as parafoliculares/C chegam pelo corpo ultimobranquial, da 4ª bolsa)."
           },
           {
             title: "Dica de Ouro na Prova",
-            text: "Sempre cite 2 exemplos bem claros e inequívocos para cada um dos 3 folhetos (Ectoderma, Mesoderma e Endoderma) para garantir pontuação máxima!"
+            text: "Cite 2 exemplos bem claros e inequívocos para cada um dos 3 folhetos (Ectoderma, Mesoderma e Endoderma) — é o que a questão pede. Conhecer um terceiro de reserva ajuda se você travar em um deles."
           }
         ],
         clozeTemplate: "As três camadas germinativas dão origem a tecidos específicos:<br>• <strong>Ectoderma:</strong> origina a {{0}} (e anexos cutâneos) e o {{1}} (encéfalo e medula espinal).<br>• <strong>Mesoderma:</strong> origina os {{2}} (esqueléticos, cardíaco e lisos) e o {{3}} (além de ossos e rins).<br>• <strong>Endoderma:</strong> origina o epitélio de revestimento do {{4}} e glândulas anexas como o {{5}} e o pâncreas.",
@@ -774,7 +775,7 @@
         block: "Bloco IV • Anatomia e Histologia do Arco Faríngeo",
         blockColor: "from-indigo-600 to-blue-600",
         context: "Referência: Surgimento, morfologia e constituição tecidual dos arcos faríngeos na 4ª semana (Aula 11 - Parte I).",
-        statement: "10. Defina anatomicamente e histologically o que é um arco faríngeo.",
+        statement: "10. Defina anatomicamente e histologicamente o que é um arco faríngeo.",
         steps: [
           {
             title: "Definição Anatômica",
@@ -845,7 +846,7 @@
       q2_placenta_anatomia: { src: "placenta-cotiledones.webp", alt: "Corte da placenta mostrando placa coriônica, membrana amniótica, cordão umbilical, cotilédones, septos, vilosidades coriônicas e decídua basal", caption: "Anatomia da placenta: face fetal (placa coriônica, âmnio e cordão umbilical) × face materna (decídua basal), com cotilédones separados por septos placentários e vilosidades no espaço interviloso. Nota de divergência: prova/Moore/Langman = 15–20 cotilédones; Carlson = até ~35 lóbulos (critério de contagem diferente).", credit: "Liu et al., CC BY 4.0, via Wikimedia Commons (recorte do painel A); rótulos traduzidos." },
       q3_vilosidades: { src: "vilosidade-histologia.webp", alt: "Micrografia anotada de vilosidade coriônica a termo mostrando a barreira materno-fetal delgada", caption: "Vilosidade coriônica a termo (histologia): sinciciotrofoblasto, citotrofoblasto residual e capilar fetal próximo à superfície — a barreira materno-fetal delgada da vilosidade quaternária. Nota: a prova/Moore situa a quaternária na segunda metade da gestação; Langman/Carlson já veem adelgaçamento desde o início do 4º mês.", credit: "Mikael Häggström, CC0, via Wikimedia Commons; rótulos traduzidos." },
       q4_teratogenos: { src: "aedes-aegypti.webp", alt: "Foto do mosquito Aedes aegypti picando a pele humana", caption: "Aedes aegypti, vetor do vírus Zika — o agente teratogênico infeccioso do surto de microcefalia no Brasil em 2016.", credit: "US Department of Agriculture, domínio público, via Wikimedia Commons." },
-      q5_periodos_criticos: { src: "embriogenese.webp", alt: "Diagrama das etapas iniciais do desenvolvimento embrionário humano, do ovo fertilizado ao disco bilaminar", caption: "Embriogênese inicial, dia a dia: implantação (~dia 6), disco bilaminar (dia 8), linha primitiva (~dia 15), primeiros somitos (~dia 20), tubo cardíaco batendo e fusão das pregas neurais (dias 21–23) e fechamento dos neuróporos (cranial 24–25; caudal 26–28) — abrindo a organogênese (3ª–8ª semana), o período de máxima sensibilidade.", credit: "Diagrama próprio, com dias corrigidos por Langman (13ª ed.) e Moore (8ª ed.); sequência inspirada em Jrockley, domínio público." },
+      q5_periodos_criticos: { src: "embriogenese.webp", alt: "Diagrama das etapas iniciais do desenvolvimento embrionário humano, do zigoto ao disco bilaminar", caption: "Embriogênese inicial, dia a dia: implantação (~dia 6), disco bilaminar (dia 8), linha primitiva (~dia 15), primeiros somitos (~dia 20), tubo cardíaco batendo e fusão das pregas neurais (dias 21–23) e fechamento dos neuróporos (cranial 24–25; caudal 26–28) — abrindo a organogênese (3ª–8ª semana), o período de máxima sensibilidade.", credit: "Diagrama próprio, com dias corrigidos por Langman (13ª ed.) e Moore (8ª ed.); sequência inspirada em Jrockley, domínio público." },
       q6_diagnostico: { src: "ultrassom-fetal.webp", alt: "Ilustração de ultrassonografia obstétrica com imagem do feto no monitor", caption: "Ultrassonografia obstétrica: ondas sonoras geram a imagem do feto em tempo real, sem radiação ionizante.", credit: "BruceBlaus, CC BY-SA 4.0, via Wikimedia Commons; rótulos traduzidos." },
       q7_camadas: { src: "camadas-germinativas.webp", alt: "Quadro dos derivados das três camadas germinativas: ectoderma, mesoderma e endoderma", caption: "Derivados das três camadas germinativas. Atenção à pegadinha: córtex da suprarrenal é MESODERMA; medula da suprarrenal é crista neural (ectoderma).", credit: "Diagrama próprio baseado em Langman (13ª ed.), Moore (8ª ed.) e Carlson." },
       q8_intestino: { src: "intestino-primitivo-esquema.webp", alt: "Esquema simplificado do intestino primitivo: intestino anterior, médio e posterior, com membrana orofaríngea, divertículo respiratório, ducto vitelino, cloaca e membrana cloacal, e os derivados de cada região", caption: "Intestino primitivo (esquema simplificado): anterior, médio e posterior e seus derivados. O intestino faríngeo é a porção cranial do anterior, da membrana orofaríngea ao divertículo respiratório.", credit: "Diagrama próprio baseado em Langman (13ª ed.), Moore (8ª ed.) e Carlson." },
@@ -896,7 +897,7 @@
       if (currentQIndex < QUESTIONS.length - 1) {
         loadQuestion(currentQIndex + 1);
       } else {
-        showToast("🎉 Você chegou à última questão! Confira o Espelho da Prova.");
+        showToast("🎉 Você chegou à última questão! Confira o Espelho de Estudo.");
       }
     }
 
@@ -1175,7 +1176,7 @@
           return `
             <svg viewBox="0 0 360 220" class="w-full max-w-md h-auto">
               <!-- FACE FETAL (Esquerda) -->
-              <g class="svg-hotspot" onclick="inspectHotspot('Face Fetal (Lisa e Brilhante)', 'Revestida pelo âmnio. Apresenta a inserção do cordão umbilical e os vasos coriônicos irradiando sob a placa coriônica.')">
+              <g class="svg-hotspot" onclick="inspectHotspot('Face Fetal (Lisa e Brilhante)', 'Revestida pelo âmnio. Apresenta a inserção do cordão umbilical e os vasos coriônicos irradiando sob a placa coriônica. Não confunda: o córion frondoso/viloso é o componente fetal da placenta (as vilosidades), não esta face fetal lisa.')">
                 <circle cx="95" cy="110" r="68" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
                 <circle cx="95" cy="110" r="62" fill="#fbcfe8" fill-opacity="0.5"/>
                 <!-- Vasos coriônicos -->
@@ -1185,7 +1186,7 @@
                 <path d="M95,110 C105,85 125,55 115,25" stroke="#0284c7" stroke-width="8" stroke-linecap="round" fill="none"/>
                 <circle cx="95" cy="110" r="7" fill="#0369a1"/>
               </g>
-              <text x="95" y="198" text-anchor="middle" font-size="11" font-weight="bold" fill="#9d174d">Face Fetal (Córion Frondoso)</text>
+              <text x="95" y="198" text-anchor="middle" font-size="11" font-weight="bold" fill="#9d174d">Face Fetal (Âmnio + Cordão)</text>
 
               <!-- FACE MATERNA (Direita) -->
               <g class="svg-hotspot" onclick="inspectHotspot('Face Materna (Cotilédones)', 'Formada pela decídua basal. Apresenta 15 a 20 lobos irregulares (cotilédones) separados por septos placentários.')">
@@ -1252,7 +1253,7 @@
               </g>
 
               <!-- Barreira Placentária -->
-              <g class="svg-hotspot" onclick="inspectHotspot('Passagem Transplacentária', 'Ao contrário do que se pensava até 1940, a placenta não bloqueia todos os agentes ambientais; vírus como Zika e Rubéola atravessam a membrana.')">
+              <g class="svg-hotspot" onclick="inspectHotspot('Passagem Transplacentária', 'A placenta não é uma barreira absoluta: vírus como Zika e rubéola podem atravessá-la e atingir o feto (a talidomida, nos anos 1960, deixou isso bem claro).')">
                 <rect x="165" y="45" width="26" height="120" rx="8" fill="#fecdd3" stroke="#e11d48" stroke-width="2"/>
                 <text x="178" y="108" text-anchor="middle" font-size="9" font-weight="bold" fill="#9f1239" transform="rotate(-90 178 108)">PLACENTA</text>
                 <path d="M122,105 L228,105" stroke="#dc2626" stroke-width="3" stroke-dasharray="5,3"/>
@@ -1313,7 +1314,7 @@
               <path d="M180,32 L85,165 L275,165 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3"/>
 
               <!-- Feto esquemático na tela -->
-              <g class="svg-hotspot" onclick="inspectHotspot('Imagem Ultrassonográfica em Tempo Real', 'Ondas sonoras de alta frequência avaliam anatomia fetal (encéfalo, coração, coluna, membros), crescimento (CCN) e placenta sem radiação.')">
+              <g class="svg-hotspot" onclick="inspectHotspot('Imagem Ultrassonográfica em Tempo Real', 'Ondas sonoras de alta frequência avaliam anatomia fetal (encéfalo, coração, coluna, membros), crescimento (comprimento cabeça-nádegas, CCN) e placenta sem radiação.')">
                 <ellipse cx="185" cy="118" rx="36" ry="22" fill="#94a3b8" fill-opacity="0.7"/>
                 <circle cx="145" cy="105" r="18" fill="#cbd5e1" fill-opacity="0.85"/>
                 <!-- Translucência Nucal -->
@@ -1348,7 +1349,7 @@
               </g>
 
               <!-- Endoderma -->
-              <g class="svg-hotspot" onclick="inspectHotspot('ENDODERMA (Camada Interna)', 'Origina: Epitélio de revestimento do trato digestório e respiratório, Fígado, Pâncreas, Tireoide e Paratireoides.')">
+              <g class="svg-hotspot" onclick="inspectHotspot('ENDODERMA (Camada Interna)', 'Origina: epitélio de revestimento do trato digestório e respiratório, fígado, pâncreas, paratireoides e tireoide folicular (as células parafoliculares/C vêm do corpo ultimobranquial).')">
                 <rect x="40" y="144" width="280" height="46" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
                 <text x="180" y="164" text-anchor="middle" font-size="11" font-weight="extrabold" fill="#92400e">ENDODERMA</text>
                 <text x="180" y="179" text-anchor="middle" font-size="9" fill="#b45309">Epitélio Gastrointestinal e Respiratório • Fígado • Pâncreas</text>
@@ -1500,21 +1501,21 @@ figures: [
       },
       teratogenese: {
         title: "Teratologia, Agentes Infecciosos & Períodos Críticos (Q4, Q5 e Q6)",
-        desc: "Resumo visual para acertar qualquer pergunta sobre malformações, períodos críticos e diagnóstico pré-natal:",
+        desc: "Resumo visual dos pontos mais cobrados sobre malformações, períodos críticos e diagnóstico pré-natal:",
         svg: getInteractiveSVG("q5_periodos_criticos"),
 figures: [
           { src: "embriogenese.webp", alt: "Linha do tempo da embriogênese inicial, da fertilização ao dobramento e aos arcos faríngeos", caption: "Embriogênese inicial dia a dia — linha primitiva ~dia 15, somitos ~dia 20, coração batendo dias 21–23 e neuróporos fechando dias 24–28; a organogênese (3ª–8ª semana) é a janela de máxima sensibilidade aos teratógenos.", credit: "Diagrama próprio, com dias corrigidos por Langman (13ª ed.) e Moore (8ª ed.)." }
         ],
         cards: [
-          { label: "Agentes Infecciosos (TORCH + Zika)", detail: "Vírus Zika (microcefalia em 2016), Rubéola (catarata, surdez, cardiopatia), Citomegalovírus, Toxoplasma gondii." },
-          { label: "Período Embrionário (3ª–8ª sem)", detail: "Organogênese: pico máximo de suscetibilidade para malformações morfológicas graves." },
-          { label: "Diagnóstico Não Invasivo", detail: "Ultrassonografia morfológica (translucência nucal, anatomia fetal), Ressonância Magnética e NIPT (DNA fetal no sangue materno)." },
+          { label: "Agentes Infecciosos (TORCH + Zika)", detail: "TORCH = Toxoplasmose, Outras infecções (ex.: sífilis), Rubéola, Citomegalovírus e Herpes simples. Some ainda o vírus Zika (microcefalia em 2016). Exemplos: rubéola (catarata, surdez, cardiopatia), citomegalovírus e Toxoplasma gondii." },
+          { label: "Período Embrionário (3ª–8ª sem)", detail: "Organogênese: período de maior suscetibilidade para malformações morfológicas graves." },
+          { label: "Diagnóstico Não Invasivo", detail: "Ultrassonografia morfológica (translucência nucal, anatomia fetal), Ressonância Magnética e o teste pré-natal não invasivo (NIPT, do inglês non-invasive prenatal testing; DNA fetal livre no sangue materno)." },
           { label: "Diagnóstico Invasivo", detail: "Amniocentese (15–18 sem: cariótipo + alfafetoproteína) e Amostra de Vilosidade Coriônica (10–12 sem)." }
         ]
       },
       folhetos: {
         title: "Mapa Rápido das Camadas Germinativas (Gastrulação → Organogênese) (Q7)",
-        desc: "Memorize pelo menos 3 derivados de cada folheto embrionário:",
+        desc: "A questão pede 2 derivados de cada folheto — dois bastam; um terceiro é só reforço/reserva, se você travar em um deles:",
         svg: getInteractiveSVG("q7_camadas"),
 figures: [
           { src: "anexos-embrionarios.webp", alt: "Esquema dos anexos embrionários: âmnio, cavidade amniótica, saco vitelino, alantoide, córion com vilosidades e decídua", caption: "Anexos embrionários: âmnio e cavidade amniótica ao redor do embrião, saco vitelino, alantoide/pedúnculo embrionário e córion (trofoblasto + mesoderma extraembrionário) com vilosidades voltadas à decídua.", credit: "Diagrama próprio baseado em Langman (13ª ed.), Moore (8ª ed.) e Carlson." }
@@ -1523,12 +1524,12 @@ figures: [
           { label: "Ectoderma Superficial", detail: "Epiderme, cabelos, unhas, glândulas sudoríparas/mamárias, cristalino e esmalte dos dentes." },
           { label: "Neuroectoderma & Crista Neural", detail: "SNC (encéfalo/medula), retina, gânglios nervosos, melanócitos, cartilagens dos arcos faríngeos e medula da suprarrenal." },
           { label: "Mesoderma (Paraxial, Interm., Lateral)", detail: "Músculos, ossos, derme, rins e gônadas, coração, vasos, células do sangue, baço e córtex da suprarrenal." },
-          { label: "Endoderma", detail: "Epitélio dos sistemas digestório e respiratório, fígado, pâncreas, tireoide, paratireoides e timo." }
+          { label: "Endoderma", detail: "Epitélio dos sistemas digestório e respiratório, fígado, pâncreas, timo, paratireoides e tireoide folicular (as células parafoliculares/C vêm do corpo ultimobranquial, da 4ª bolsa)." }
         ]
       },
       faringeo: {
         title: "Aparelho Faríngeo: Arcos, Bolsas, Sulcos e Face (Q8, Q9 e Q10)",
-        desc: "Não confunda os componentes externos, internos e mesenquimais do aparelho faríngeo. (Esquemas do intestino primitivo na Q8 e dos derivados dos arcos na Q9; aqui, o corte da faringe.)",
+        desc: "Não confunda os componentes externos, internos e mesenquimais do aparelho faríngeo. (Esquemas do intestino primitivo na Q8 e dos derivados dos arcos na Q9; aqui, o corte da faringe.) Repare que a numeração pula do 4º para o 6º arco: o 5º é rudimentar/transitório nos humanos.",
         svg: getInteractiveSVG("q9_face"),
 figures: [
           { src: "faringe-corte.webp", alt: "Cortes do embrião mostrando estomodeu, membrana orofaríngea, bolsas e sulcos faríngeos e os arcos 1, 2, 3, 4 e 6", caption: "Intestino faríngeo (da membrana orofaríngea ao divertículo respiratório, futuro laringe/traqueia): bolsas endodérmicas por dentro, sulcos ectodérmicos por fora e arcos 1, 2, 3, 4 e 6.", credit: "Danowitz et al., CC BY 4.0, via Wikimedia Commons; rótulos traduzidos." }
@@ -1536,7 +1537,7 @@ figures: [
         cards: [
           { label: "1º Arco (Mandibular) • NC V", detail: "Origina proeminências maxilares e mandibulares, martelo, bigorna e músculos da mastigação." },
           { label: "2º Arco (Hioideo) • NC VII", detail: "Origina estribo, processo estiloide, parte superior do hioide e músculos da expressão facial." },
-          { label: "Bolsas Faríngeas (Endoderma)", detail: "1ª: tuba auditiva/cav. timpânica; 2ª: tonsilas palatinas; 3ª: paratireoides inf. + timo; 4ª: paratireoides sup." },
+          { label: "Bolsas Faríngeas (Endoderma)", detail: "1ª: tuba auditiva/cav. timpânica; 2ª: tonsilas palatinas; 3ª: paratireoides inf. + timo; 4ª: paratireoides sup. + corpo ultimobranquial (células parafoliculares/C da tireoide)." },
           { label: "Sulcos Faríngeos (Ectoderma)", detail: "1º sulco forma o meato acústico externo; 2º ao 4º formam o seio cervical (obliterado)." }
         ]
       }
@@ -1641,10 +1642,10 @@ figures: [
   </script>
 
 <!-- BioPlay: voltar ao hub -->
-<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:40;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
 
 <!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
-<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="../assets/musica/embriologia.mp3" loop preload="none"></audio>
 <script>
 (function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
@@ -1652,7 +1653,7 @@ function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
-<script src="../assets/bioplay-sync.js"></script>
+<script src="../assets/bioplay-sync.js?v=3"></script>
 <script>BioPlaySync.register('embriologia', ['embriologia_progress_v1']);</script>
 <script>
 (function () {
@@ -1688,5 +1689,6 @@ a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
   window.addEventListener('beforeunload', persist);
 })();
 </script>
+<script src="../assets/bioplay-a11y.js?v=2" data-contrast="light"></script>
 </body>
 </html>

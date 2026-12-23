@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <title>ImunoPlay — Aprenda Imunologia Jogando</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -71,8 +71,12 @@
             background-color: #0b1120;
             color: #f8fafc;
             overflow-x: hidden;
-            user-select: none;
+            /* espaço para os botões flutuantes (voltar/música) não cobrirem o fim da página */
+            padding-bottom: 96px;
         }
+        /* seleção de texto liberada para copiar termos; só controles/jogo travam */
+        button, canvas, .game-btn, [onclick] { user-select: none; -webkit-user-select: none; }
+        input, textarea { user-select: text; -webkit-user-select: text; }
         
         /* Fundo celular sutil */
         .bg-cellular {
@@ -137,6 +141,7 @@
             font-size: 0.68rem;
         }
     </style>
+  <meta name="referrer" content="no-referrer">
 </head>
 <body class="bg-cellular min-h-screen flex flex-col font-sans">
 
@@ -255,12 +260,12 @@
                         <div class="text-xs text-slate-400">Simulações práticas</div>
                     </div>
                     <div>
-                        <div class="font-display font-bold text-2xl text-indigo-400">13 Abas</div>
+                        <div class="font-display font-bold text-2xl text-indigo-400">13 Módulos</div>
                         <div class="text-xs text-slate-400">Teoria, Cards & Exercícios</div>
                     </div>
                     <div>
                         <div class="font-display font-bold text-2xl text-rose-400">Clínica</div>
-                        <div class="text-xs text-slate-400">Casos reais comentados</div>
+                        <div class="text-xs text-slate-400">Casos didáticos comentados</div>
                     </div>
                 </div>
             </div>
@@ -281,7 +286,7 @@
                 <!-- Iggy ilustrado (capa do projeto) — clique para interagir -->
                 <div onclick="petMascot()" class="cursor-pointer animate-float group relative w-full max-w-xl" title="Clique no Iggy!">
                     <img src="assets/hero-iggy.webp" alt="Iggy, o anticorpo mascote em formato de Y com capa verde, cercado por células de defesa, vírus e bactérias na corrente sanguínea"
-                         class="w-full h-auto rounded-[2rem] border border-sky-400/40 shadow-[0_20px_45px_rgba(14,165,233,0.35)] transition-transform group-hover:scale-[1.02]" width="1200" height="675">
+                         loading="eager" fetchpriority="high" decoding="async" class="w-full h-auto rounded-[2rem] border border-sky-400/40 shadow-[0_20px_45px_rgba(14,165,233,0.35)] transition-transform group-hover:scale-[1.02]" width="1200" height="675">
                     <p class="mt-3 text-center text-xs text-slate-400">Iggy em ação: os braços <strong class="text-sky-300">Fab</strong> agarram o antígeno e a haste <strong class="text-sky-300">Fc</strong> conversa com as células de defesa. <span class="text-slate-500">Ilustração gerada por IA. Tamanhos fora de escala, recurso didático.</span></p>
                 </div>
             </div>
@@ -295,6 +300,7 @@
                 </span>
                 <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Escolha sua Missão Microscópica</h2>
                 <p class="text-slate-400 text-sm">Selecione uma das 4 simulações abaixo para vivenciar a resposta imune na prática.</p>
+                <p class="text-[11px] text-slate-500">Ilustrações dos cards dos jogos: geradas por IA, sem rótulos (tamanhos fora de escala, recurso didático).</p>
             </div>
 
             <!-- Grid com os 4 Jogos -->
@@ -302,7 +308,7 @@
                 <!-- Jogo 1: Invasão Antigênica -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-rose-500/30 hover:border-rose-400 transition-all flex flex-col justify-between space-y-5">
                     <div class="space-y-3">
-                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/sprite-bacteria.webp" alt="Bactéria capsulada ilustrada, com cápsula translúcida ao redor do corpo" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Bactéria capsulada</strong> — a cápsula dificulta a fagocitose. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
+                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/sprite-bacteria.webp" alt="Bactéria capsulada ilustrada, com cápsula translúcida ao redor do corpo" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Bactéria capsulada</strong> — a cápsula dificulta a fagocitose.</figcaption></figure>
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl">
                                 <i class="fas fa-virus"></i>
@@ -322,7 +328,7 @@
                 <!-- Jogo 2: Jornada do Linfócito T -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-sky-500/30 hover:border-sky-400 transition-all flex flex-col justify-between space-y-5">
                     <div class="space-y-3">
-                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-08-ativacao-t.webp" alt="Linfócito T citotóxico liberando grânulos contra uma célula infectada" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Linfócito T citotóxico</strong> atacando uma célula infectada. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
+                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-08-ativacao-t.webp" alt="Linfócito T citotóxico liberando grânulos contra uma célula infectada" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Linfócito T citotóxico</strong> atacando uma célula infectada.</figcaption></figure>
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-2xl">
                                 <i class="fas fa-crosshairs"></i>
@@ -362,7 +368,7 @@
                 <!-- Jogo 4: Esquadrão da Imunidade Inata -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-amber-500/30 hover:border-amber-400 transition-all flex flex-col justify-between space-y-5">
                     <div class="space-y-3">
-                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-02-inata-inflamacao.webp" alt="Neutrófilo atravessando a parede do vaso sanguíneo em direção ao tecido inflamado" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Diapedese</strong> — neutrófilo saindo do vaso para o tecido. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
+                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-02-inata-inflamacao.webp" alt="Neutrófilo atravessando a parede do vaso sanguíneo em direção ao tecido inflamado" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Diapedese</strong> — neutrófilo saindo do vaso para o tecido.</figcaption></figure>
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl">
                                 <i class="fas fa-fire-alt"></i>
@@ -408,7 +414,8 @@
 
                 <!-- Container do Canvas -->
                 <div id="canvas-container" class="hidden relative w-full h-[380px] sm:h-[440px] rounded-2xl overflow-hidden border border-slate-700 bg-slate-950">
-                    <canvas id="gameCanvas" class="w-full h-full"></canvas>
+                    <canvas id="gameCanvas" class="w-full h-full" role="img" aria-label="Arena do jogo do ImunoPlay" aria-describedby="game-canvas-desc"></canvas>
+                    <p id="game-canvas-desc" class="sr-only">Área visual do jogo selecionado: personagens e células se movem na arena e o placar aparece acima dela. Use os botões de controle do jogo, logo abaixo da arena, ou o toque/clique na arena conforme as instruções da missão. O conteúdo teórico equivalente está nos 13 módulos.</p>
 
                     <!-- Toast Educativo Flutuante -->
                     <div id="game-bio-toast" class="opacity-0 transition-opacity duration-300 pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-900/95 border border-sky-400/50 text-xs sm:text-sm text-sky-200 shadow-lg max-w-md text-center">
@@ -448,12 +455,13 @@
                 </div>
                 <div class="relative w-full md:w-72">
                     <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <label class="sr-only" for="topic-search">Filtrar módulo pelo tema</label>
                     <input type="text" id="topic-search" oninput="filterTopicButtons()" placeholder="Filtrar tema (ex: MHC, IgG, Tipo I)..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Sidebar com as 13 Abas Temáticas -->
+                <!-- Sidebar com os 13 Módulos Temáticos -->
                 <div id="topics-sidebar" class="lg:col-span-4 space-y-2 max-h-[680px] overflow-y-auto pr-1">
                     <!-- Injetado via JS -->
                 </div>
@@ -549,7 +557,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Explicação Jogo 1 -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-l-4 border-l-rose-500 space-y-4">
-                    <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/sprite-virus.webp" alt="Vírus envelopado ilustrado, com espículas na superfície" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Vírus envelopado</strong> — espículas de superfície são os epítopos que variam. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
+                    <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/sprite-virus.webp" alt="Vírus envelopado ilustrado, com espículas na superfície" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Vírus envelopado</strong> — espículas de superfície são os epítopos que variam.</figcaption></figure>
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl">
                             <i class="fas fa-virus"></i>
@@ -594,7 +602,7 @@
                         </li>
                         <li class="flex items-start gap-2">
                             <i class="fas fa-check-circle text-sky-400 mt-1"></i>
-                            <span><strong>Linfócito T Auxiliar (CD4+):</strong> Reconhece peptídeos no <strong>MHC Classe II</strong> (de APCs como Células Dendríticas) e diferencia-se em <strong>Th1</strong> (produz IFN-γ para ativar macrófagos) ou <strong>Th2</strong> (produz IL-4/IL-5 para resposta humoral e helmintos).</span>
+                            <span><strong>Linfócito T Auxiliar (CD4+):</strong> Reconhece peptídeos no <strong>MHC Classe II</strong> (de células apresentadoras de antígeno — APCs — como as células dendríticas) e diferencia-se em <strong>Th1</strong> (produz IFN-γ para ativar macrófagos) ou <strong>Th2</strong> (produz IL-4/IL-5 para resposta humoral e helmintos).</span>
                         </li>
                         <li class="flex items-start gap-2">
                             <i class="fas fa-check-circle text-sky-400 mt-1"></i>
@@ -714,7 +722,7 @@
                 <div class="pt-6 border-t border-slate-800 max-w-2xl mx-auto text-left space-y-2">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Referências Bibliográficas de Base:</h4>
                     <p class="text-xs text-slate-400 leading-relaxed">
-                        • <strong>ABBAS, Abul K.; LICHTMAN, Andrew H.; PILLAI, Shiv.</strong> <em>Imunologia Celular e Molecular.</em> 8ª ed. Rio de Janeiro: Elsevier, 2015.<br>
+                        • <strong>ABBAS, Abul K.; LICHTMAN, Andrew H.; PILLAI, Shiv.</strong> <em>Imunologia Celular e Molecular.</em> 9ª ed. (edição conferida nas legendas e diagramas deste projeto).<br>
                         • <strong>DEL CISTIA, Camilo.</strong> <em>Fundamentos de Imunologia e Microbiologia.</em> 1ª ed. Rio de Janeiro: SESES / Estácio, 2015.
                     </p>
                 </div>
@@ -777,9 +785,9 @@
            2. NAVEGAÇÃO E INTERAÇÃO DO MASCOTE IGGY
            ========================================================================== */
         const mascotQuotes = [
-            "Você sabia? A IgG é a única imunoglobulina que atravessa a placenta para proteger o bebê!",
+            "Você sabia? A IgG é a imunoglobulina que atravessa a placenta em quantidade significativa (via FcRn) para proteger o bebê!",
             "A IgA secretora possui um componente secretor que a protege das enzimas nas mucosas!",
-            "Na resposta primária, a primeira imunoglobulina produzida é sempre a IgM pentamérica!",
+            "Na resposta primária, a primeira imunoglobulina produzida costuma ser a IgM — na forma secretada, geralmente pentamérica!",
             "Meus braços 'Fab' são hipervariáveis e se ligam especificamente ao epítopo do antígeno!",
             "A minha haste 'Fc' ativa o Sistema Complemento e facilita a fagocitose (opsonização)!",
             "Quando o antígeno é proteico, o Linfócito B precisa da ajuda do Linfócito T CD4+ (CD40-CD40L)!"
@@ -1925,22 +1933,22 @@
                     </p>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
                         <div class="p-3.5 rounded-2xl bg-slate-900 border border-purple-500/40">
-                            <img src="assets/sprite-mastocito.webp" alt="Mastócito ilustrado, cheio de grânulos roxos" class="w-full h-24 object-cover rounded-xl mb-2">
+                            <img src="assets/sprite-mastocito.webp" alt="Mastócito ilustrado, cheio de grânulos roxos" class="w-full h-24 object-contain bg-slate-900/60 rounded-xl mb-2">
                             <div class="font-display font-bold text-purple-400">Mastócito</div>
                             <p class="text-xs text-slate-400 mt-1">Libera <strong>Histamina</strong>: causa vasodilatação e retarda invasores na área.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-slate-900 border border-amber-500/40">
-                            <img src="assets/sprite-neutrofilo.webp" alt="Neutrófilo ilustrado, com núcleo multilobado" class="w-full h-24 object-cover rounded-xl mb-2">
+                            <img src="assets/sprite-neutrofilo.webp" alt="Neutrófilo ilustrado, com núcleo multilobado" class="w-full h-24 object-contain bg-slate-900/60 rounded-xl mb-2">
                             <div class="font-display font-bold text-amber-400">Neutrófilo</div>
                             <p class="text-xs text-slate-400 mt-1">Recrutado via <strong>Diapedese</strong>: ataque rápido e intenso por fagocitose.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-slate-900 border border-emerald-500/40">
-                            <img src="assets/sprite-macrofago.webp" alt="Macrófago ilustrado, com pseudópodes" class="w-full h-24 object-cover rounded-xl mb-2">
+                            <img src="assets/sprite-macrofago.webp" alt="Macrófago ilustrado, com pseudópodes" class="w-full h-24 object-contain bg-slate-900/60 rounded-xl mb-2">
                             <div class="font-display font-bold text-emerald-400">Macrófago</div>
                             <p class="text-xs text-slate-400 mt-1">Fagocitose de longa duração + secreção de citocinas <strong>IL-1 e TNF-α</strong>.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-slate-900 border border-rose-500/40">
-                            <img src="assets/sprite-eosinofilo.svg" alt="Eosinófilo esquemático, com grânulos rosados grandes e núcleo bilobado" class="w-full h-24 object-cover rounded-xl mb-2">
+                            <img src="assets/sprite-eosinofilo.svg" alt="Eosinófilo esquemático, com grânulos rosados grandes e núcleo bilobado" class="w-full h-24 object-contain bg-slate-900/60 rounded-xl mb-2">
                             <div class="font-display font-bold text-rose-400">Basófilo / Eosinófilo</div>
                             <p class="text-xs text-slate-400 mt-1">Na foto, o <strong>eosinófilo</strong> (grânulos rosados, núcleo bilobado): amplifica a inflamação e combate helmintos. O basófilo tem grânulos escuros sobre o núcleo — compare abaixo.</p>
                         </div>
@@ -2210,7 +2218,7 @@
                     <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
                         <div class="p-4 rounded-2xl bg-slate-900/80 border border-sky-500/30">
                             <h4 class="font-display font-bold text-lg text-sky-400 mb-2">1. Linhagens Celulares: Mieloide vs. Linfoide</h4>
-                            <p>Todas as células do sistema imune originam-se de <strong>células-tronco hematopoéticas pluripotentes (HSC)</strong> na medula óssea, dividindo-se em dois grandes progenitores:</p>
+                            <p>Todas as células do sistema imune originam-se de <strong>células-tronco hematopoéticas multipotentes (HSC)</strong> na medula óssea, dividindo-se em dois grandes progenitores:</p>
                             <ul class="list-disc pl-5 mt-2 space-y-1.5">
                                 <li><strong>Progenitor Mieloide Comum:</strong> Origina os fagócitos e granulócitos da imunidade inata: <em>Neutrófilos</em> (polimorfonucleares mais abundantes no sangue, 50-70%, ação bactericida rápida), <em>Monócitos/Macrófagos</em> (fagocitose, secreção de citocinas e apresentação de antígenos), <em>Células Dendríticas</em> (APCs mais potentes para linfócitos T virgens), <em>Mastócitos</em> (sentinelas teciduais com grânulos de histamina), <em>Basófilos</em> (<0,2% no sangue) e <em>Eosinófilos</em> (defesa contra helmintos e alergias).</li>
                                 <li><strong>Progenitor Linfoide Comum:</strong> Origina os <em>Linfócitos B</em> (imunidade humoral), <em>Linfócitos T</em> (imunidade celular: T CD4+ auxiliares, T CD8+ citotóxicos e Treg) e as <em>Células Linfoides Inatas (ILCs)</em>, incluindo as <em>Células Natural Killer (NK)</em>, que possuem morfologia linfoide mas atuam na imunidade inata sem receptores rearranjados.</li>
@@ -2222,14 +2230,14 @@
                                 <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
                                     <strong class="text-emerald-300 block mb-1">Órgãos Linfoides Primários (Centrais):</strong>
                                     Locais onde os linfócitos adquirem maturidade fenotípica e funcional (expressão de BCR/TCR e tolerância central):
-                                    <br>• <strong>Medula Óssea:</strong> Local de geração de todas as células sanguíneas e de <em>maturação completa dos Linfócitos B</em>.
+                                    <br>• <strong>Medula Óssea:</strong> Local de geração de todas as células sanguíneas e da <em>maturação inicial dos Linfócitos B</em> (a maturação final — de células B transicionais a foliculares ou da zona marginal — acontece na periferia, sobretudo no baço).
                                     <br>• <strong>Timo:</strong> Órgão bilobado mediastinal onde precursores vindos da medula sofrem seleção positiva e negativa para tornarem-se <em>Linfócitos T maduros</em>.
                                 </div>
                                 <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
                                     <strong class="text-sky-300 block mb-1">Órgãos Linfoides Secundários (Periféricos):</strong>
                                     Locais anatomicamente organizados para concentrar antígenos, APCs e linfócitos virgens (<em>naïve</em>), iniciando a resposta adaptativa:
                                     <br>• <strong>Linfonodos:</strong> Filtram antígenos da <em>linfa</em> drenada dos tecidos (Córtex = folículos de células B; Paracórtex = zona de células T).
-                                    <br>• <strong>Baço:</strong> Filtra antígenos presentes no <em>sangue</em> (Polpa Branca = bainha linfoide periarteriolar/PALS de células T e folículos B).
+                                    <br>• <strong>Baço:</strong> Filtra antígenos presentes no <em>sangue</em> (Polpa Branca = bainha linfoide periarteriolar (PALS, do inglês <em>periarteriolar lymphoid sheath</em>) de células T e folículos B).
                                     <br>• <strong>MALT (GALT, BALT, Tonsilas):</strong> Protegem as superfícies mucosas.
                                 </div>
                             </div>
@@ -2237,16 +2245,16 @@
                     </div>
                 `,
                 flashcards: [
-                    { term: "Hematopoese", def: "Processo de formação e maturação das células sanguíneas a partir de células-tronco pluripotentes na medula óssea, regulado por fatores estimuladores de colônias (CSFs) e interleucinas (ex: IL-3, IL-7)." },
-                    { term: "Células Natural Killer (NK)", def: "Linfócitos da imunidade inata (grandes linfócitos granulares) que destroem células infectadas por vírus e células tumorais que reduziram a expressão de MHC-I, além de realizarem ADCC." },
+                    { term: "Hematopoese", def: "Processo de formação e maturação das células sanguíneas a partir de células-tronco hematopoéticas multipotentes na medula óssea, regulado por fatores estimuladores de colônias (CSFs) e interleucinas (ex: IL-3, IL-7)." },
+                    { term: "Células Natural Killer (NK)", def: "Linfócitos da imunidade inata (grandes linfócitos granulares) que destroem células infectadas por vírus e células tumorais que reduziram a expressão de MHC-I, além de realizarem ADCC (citotoxicidade celular dependente de anticorpo)." },
                     { term: "Paracórtex do Linfonodo", def: "Região rica em linfócitos T e células dendríticas interdigitantes nos linfonodos, onde ocorre a apresentação de peptídeos via MHC aos linfócitos T virgens." },
                     { term: "Polpa Branca Esplênica", def: "Compartimento linfoide do baço organizado ao redor de arteríolas centrais (PALS para células T e folículos linfoides para células B), especializado em antígenos sanguíneos." },
-                    { term: "MALT (Tecido Linfoide Associado à Mucosa)", def: "Conjunto de tecidos linfoides não encapsulados (placas de Peyer, tonsilas, apêndice) que monitoram antígenos nas barreiras epiteliais mucosas." }
+                    { term: "MALT (Tecido Linfoide Associado à Mucosa)", def: "Conjunto de tecidos linfoides associados às mucosas, em geral sem cápsula completa (placas de Peyer, apêndice; as tonsilas palatinas têm cápsula parcial — hemicápsula — e organização própria), que monitoram antígenos nas barreiras epiteliais mucosas." }
                 ],
                 fillInBlank: [
                     {
                         level: "Fácil",
-                        sentence: "Os linfócitos B completam sua maturação na __________, enquanto os precursores dos linfócitos T migram para o __________ para sofrerem seleção positiva e negativa.",
+                        sentence: "Os linfócitos B iniciam sua maturação na __________, enquanto os precursores dos linfócitos T migram para o __________ para sofrerem seleção positiva e negativa.",
                         answers: ["medula óssea", "timo"],
                         hint: "Órgãos linfoides primários."
                     },
@@ -2558,7 +2566,7 @@
                             "Inibição permanente da medula óssea."
                         ],
                         correct: 1,
-                        rationale: "Sem antígeno e sem IL-2/co-estimulação, a maioria dos linfócitos efetores entra em apoptose (contração), poupando apenas as células de memória."
+                        rationale: "Sem antígeno e sem IL-2/coestimulação, a maioria dos linfócitos efetores entra em apoptose (contração), poupando apenas as células de memória."
                     }
                 ],
                 discursive: [
@@ -2634,8 +2642,8 @@
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-800">
-                                        <tr><td class="py-2 font-bold text-white">IgG (1-4)</td><td>Monômero (80% soro)</td><td>Opsonização, ativação do complemento, <strong>atravessa a placenta (FcRn)</strong>, predomina na resposta secundária, meia-vida longa (~21 dias).</td></tr>
-                                        <tr><td class="py-2 font-bold text-white">IgM</td><td>Pentâmero + Cadeia J (soro) / Monômero (BCR)</td><td><strong>Primeiro Ac na resposta primária</strong>, altíssima avidez (10 sítios), excelente ativador da via clássica do complemento. Não cruza placenta.</td></tr>
+                                        <tr><td class="py-2 font-bold text-white">IgG (1-4)</td><td>Monômero (80% soro)</td><td>Opsonização, ativação do complemento, <strong>atravessa a placenta em quantidade significativa (FcRn)</strong>, predomina na resposta secundária, meia-vida longa (~21 dias).</td></tr>
+                                        <tr><td class="py-2 font-bold text-white">IgM</td><td>Geralmente pentâmero + cadeia J (secretada no soro) / Monômero (BCR)</td><td><strong>Primeiro Ac na resposta primária</strong>, altíssima avidez (10 sítios), excelente ativador da via clássica do complemento. Não atravessa a placenta em quantidade significativa.</td></tr>
                                         <tr><td class="py-2 font-bold text-white">IgA (1-2)</td><td>Dímero + Cadeia J + Componente Secretor</td><td><strong>Imunidade de mucosas</strong> (saliva, lágrima, colostro, TGI, vias aéreas). Neutralização sem causar inflamação intensa.</td></tr>
                                         <tr><td class="py-2 font-bold text-white">IgE</td><td>Monômero</td><td>Liga-se com alta afinidade a <strong>FcεRI em mastócitos e basófilos</strong>; defesa contra helmintos (ADCC por eosinófilos) e hipersensibilidade tipo I.</td></tr>
                                         <tr><td class="py-2 font-bold text-white">IgD</td><td>Monômero</td><td>Co-expressa com IgM na membrana de linfócitos B maduros virgens como receptor de antígeno (BCR).</td></tr>
@@ -2661,7 +2669,7 @@
                     },
                     {
                         level: "Médio",
-                        sentence: "A __________ é a única classe de imunoglobulina capaz de atravessar a barreira placentária via receptor __________, conferindo imunidade passiva ao recém-nascido.",
+                        sentence: "A __________ é a classe de imunoglobulina que atravessa a barreira placentária em quantidade significativa, via receptor __________, conferindo imunidade passiva ao recém-nascido.",
                         answers: ["IgG", "FcRn"],
                         hint: "Isotipo mais abundante no soro."
                     },
@@ -2690,7 +2698,7 @@
                             "IgE ligada a hemácias"
                         ],
                         correct: 1,
-                        rationale: "Como a IgM pentamérica não atravessa a placenta, encontrar IgM específica elevada no recém-nascido comprova infecção congênita e resposta imune fetal própria."
+                        rationale: "Como a IgM (geralmente pentamérica na forma secretada) não atravessa a placenta em quantidade significativa, encontrar IgM específica elevada no recém-nascido indica fortemente infecção congênita e resposta imune fetal própria."
                     },
                     {
                         level: "Difícil",
@@ -2721,7 +2729,7 @@
             {
                 id: 5,
                 title: "PAMPs, DAMPs e PRRs",
-                subtopics: "Padrões Moleculares Associados a Patógenos e ao Dano • Receptores de Reconhecimento de Padrão",
+                subtopics: "PAMPs (padrões moleculares associados a patógenos), DAMPs (padrões moleculares associados ao dano) e PRRs (receptores de reconhecimento de padrão)",
                 ref: "Abbas Cap. 4 • Del Cistia Cap. 4",
                 diagram: `
                     <div class="p-4 rounded-2xl bg-slate-950/90 border border-amber-500/30 mb-4">
@@ -2882,7 +2890,7 @@
                                 <div class="p-3 rounded-xl bg-slate-950/70 border border-sky-500/20">
                                     <strong class="text-sky-300">MHC Classe I (HLA-A, HLA-B, HLA-C):</strong>
                                     <br>• <strong>Estrutura:</strong> Cadeia pesada α (domínios α1, α2, α3) associada não-covalentemente à <strong>β2-microglobulina</strong>. A fenda (α1-α2) tem extremidades fechadas (acomoda peptídeos curtos de 8–11 aa).
-                                    <br>• <strong>Expressão:</strong> Todas as células nucleadas do organismo.
+                                    <br>• <strong>Expressão:</strong> A maioria das células nucleadas do organismo (os níveis variam; exceções clássicas: hemácias maduras, sem núcleo, neurônios com expressão baixa e o sinciciotrofoblasto, sem HLA-A/B clássicos).
                                     <br>• <strong>Linfócito Reconhecedor:</strong> Linfócito T CD8+ (correceptor CD8 liga-se ao domínio α3).
                                 </div>
                                 <div class="p-3 rounded-xl bg-slate-950/70 border border-indigo-500/20">
@@ -2898,7 +2906,7 @@
                             <ul class="list-disc pl-5 space-y-1.5">
                                 <li><strong>Via do MHC Classe I (Endógena):</strong> Proteínas citosólicas são degradadas pelo <strong>Proteassomo</strong> e entram no RE pelo transportador <strong>TAP (TAP1/TAP2)</strong>.</li>
                                 <li><strong>Via do MHC Classe II (Exógena):</strong> Microrganismos endocitados são digeridos em fagolisossomos; a <strong>Cadeia Invariante (Ii)</strong> bloqueia o MHC-II no RE até ser clivada em <strong>CLIP</strong>, que é removido por <strong>HLA-DM</strong>.</li>
-                                <li><strong>Apresentação Cruzada:</strong> Células dendríticas apresentam antígenos exógenos via <strong>MHC-I</strong> para ativar T CD8+ virgens.</li>
+                                <li><strong>Apresentação Cruzada:</strong> Principalmente células dendríticas clássicas apresentam antígenos exógenos via <strong>MHC-I</strong> para ativar T CD8+ virgens.</li>
                             </ul>
                         </div>
                     </div>
@@ -2907,7 +2915,7 @@
                     { term: "Transportador TAP (TAP1/TAP2)", def: "Canal heterodimérico dependente de ATP na membrana do Retículo Endoplasmático que bombeia peptídeos gerados pelo proteassomo no citosol para dentro do lúmen do RE, onde se ligam ao MHC-I." },
                     { term: "Cadeia Invariante (Ii) e Peptídeo CLIP", def: "Proteína acessória que ocupa a fenda do MHC-II no Retículo Endoplasmático impedindo a ligação prematura de peptídeos endógenos; após degradação endossomal, deixa o fragmento residual CLIP." },
                     { term: "Molécula HLA-DM", def: "Molécula semelhante ao MHC-II localizada no compartimento endossomal (MIIC) que catalisa a remoção do peptídeo CLIP e facilita a ligação de peptídeos antigênicos exógenos ao MHC-II." },
-                    { term: "Apresentação Cruzada (Cross-Presentation)", def: "Capacidade exclusiva de certas células dendríticas de ingerir antígenos exógenos (ex: células infectadas por vírus ou tumorais) e apresentá-los via MHC Classe I para ativar T CD8+ virgens." },
+                    { term: "Apresentação Cruzada (Cross-Presentation)", def: "Capacidade, sobretudo de certas células dendríticas clássicas (também descrita em outras APCs), de ingerir antígenos exógenos (ex: células infectadas por vírus ou tumorais) e apresentá-los via MHC Classe I para ativar T CD8+ virgens." },
                     { term: "β2-Microglobulina", def: "Subunidade invariante de 12 kDa codificada fora do locus do MHC (cromossomo 15), indispensável para o dobramento estável e expressão na superfície celular das moléculas de MHC Classe I." }
                 ],
                 fillInBlank: [
@@ -2934,9 +2942,9 @@
                     {
                         level: "Fácil",
                         q: "Quais células do corpo humano expressam moléculas de MHC de Classe I?",
-                        options: ["Apenas linfócitos B", "Todas as células nucleadas", "Apenas hemácias maduras", "Apenas mastócitos"],
+                        options: ["Apenas linfócitos B", "A maioria das células nucleadas", "Apenas hemácias maduras", "Apenas mastócitos"],
                         correct: 1,
-                        rationale: "Todas as células nucleadas expressam MHC-I para permitir a vigilância imunológica por linfócitos T CD8+ contra vírus e tumores."
+                        rationale: "A maioria das células nucleadas expressa MHC-I, permitindo a vigilância por linfócitos T CD8+ contra vírus e tumores (hemácias maduras, sem núcleo, são a exceção clássica)."
                     },
                     {
                         level: "Médio",
@@ -3112,7 +3120,7 @@
             {
                 id: 8,
                 title: "Ativação e Função dos Linfócitos T",
-                subtopics: "Reconhecimento de antígeno e ativação dos linfócitos T • Importância da co-estimulação • Linfócitos T auxiliadores e citotóxicos",
+                subtopics: "Reconhecimento de antígeno e ativação dos linfócitos T • Importância da coestimulação • Linfócitos T auxiliadores e citotóxicos",
                 ref: "Abbas Cap. 9, 10 e 11 • Del Cistia Cap. 4",
                 diagram: `
                     <div class="p-4 rounded-2xl bg-slate-950/90 border border-sky-500/30 mb-4">
@@ -3153,7 +3161,7 @@
                             <h4 class="font-display font-bold text-lg text-sky-400 mb-2">1. O Modelo dos Três Sinais para Ativação do Linfócito T Virgem</h4>
                             <ul class="list-disc pl-5 space-y-1.5">
                                 <li><strong>1º Sinal (Especificidade):</strong> Reconhecimento do complexo <em>Peptídeo-MHC</em> pelo complexo <em>TCR + CD3 + Cadeias ζ</em>.</li>
-                                <li><strong>2º Sinal (Co-estimulação):</strong> Interação entre <strong>B7-1 (CD80) / B7-2 (CD86)</strong> na APC e <strong>CD28</strong> no linfócito T. Sem esse sinal ocorre <strong>Anergia</strong>.</li>
+                                <li><strong>2º Sinal (Coestimulação):</strong> Interação entre <strong>B7-1 (CD80) / B7-2 (CD86)</strong> na APC e <strong>CD28</strong> no linfócito T. Sem esse sinal ocorre <strong>Anergia</strong>.</li>
                                 <li><strong>3º Sinal (Citocinas):</strong> Secreção autócrina de <strong>IL-2</strong> (expansão clonal) e polarização em <strong>Th1</strong> (IFN-γ), <strong>Th2</strong> (IL-4/5/13), <strong>Th17</strong> (IL-17) ou <strong>Tfh</strong> (IL-21).</li>
                             </ul>
                         </div>
@@ -3164,8 +3172,8 @@
                     </div>
                 `,
                 flashcards: [
-                    { term: "Co-estimulação B7 : CD28", def: "Segundo sinal essencial para a ativação completa de linfócitos T virgens, gerado pela ligação das proteínas B7-1 (CD80) e B7-2 (CD86) da APC ao receptor CD28 do linfócito T." },
-                    { term: "Anergia Clonal", def: "Estado de não-responsividade funcional prolongada induzido quando um linfócito T reconhece o complexo peptídeo-MHC (1º sinal) na ausência de co-estimulação (2º sinal B7-CD28)." },
+                    { term: "Coestimulação B7:CD28", def: "Segundo sinal essencial para a ativação completa de linfócitos T virgens, gerado pela ligação das proteínas B7-1 (CD80) e B7-2 (CD86) da APC ao receptor CD28 do linfócito T." },
+                    { term: "Anergia Clonal", def: "Estado de não-responsividade funcional prolongada induzido quando um linfócito T reconhece o complexo peptídeo-MHC (1º sinal) na ausência de coestimulação (2º sinal B7-CD28)." },
                     { term: "CTLA-4 e PD-1 (Checkpoints Imunes)", def: "Receptores inibitórios expressos em linfócitos T ativados que competem pelo B7 (CTLA-4) ou ligam-se a PD-L1 (PD-1), desligando a ativação da célula T para manter a homeostasia e autotolerância." },
                     { term: "Perforina e Granzimas", def: "Proteínas citotóxicas liberadas pelos grânulos dos CTLs CD8+ e células NK na sinapse imunológica; a perforina facilita a entrada das granzimas no citosol da célula-alvo, ativando caspases e apoptose." },
                     { term: "Subgrupo Th17", def: "Subpopulação de linfócitos T CD4+ produtores de IL-17 e IL-22, fundamentais no recrutamento de neutrófilos contra bactérias extracelulares e fungos, mas implicados em doenças autoimunes." }
@@ -3212,7 +3220,7 @@
                             "Bloqueiam a apresentação de antígenos pelo MHC-I nas células tumorais.",
                             "Bloqueiam receptores inibitórios (pontos de checagem) nos linfócitos T, removendo os freios fisiológicos e restaurando a atividade citotóxica antitumoral.",
                             "Induzem anergia clonal nos linfócitos T CD8+ específicos para o tumor.",
-                            "Inibem a produção de IL-2 e bloqueiam a co-estimulação via CD28."
+                            "Inibem a produção de IL-2 e bloqueiam a coestimulação via CD28."
                         ],
                         correct: 1,
                         rationale: "Tumores exploram PD-L1 e CTLA-4 para exaurir linfócitos T; o bloqueio desses checkpoints libera a resposta efetora das células T."
@@ -3271,7 +3279,7 @@
                         <div class="p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/30">
                             <h4 class="font-display font-bold text-lg text-emerald-400 mb-2">1. Antígeno vs. Imunógeno, Epítopo e Hapteno</h4>
                             <ul class="list-disc pl-5 space-y-1.5">
-                                <li><strong>Antígeno (Ag):</strong> Qualquer substância capaz de se ligar especificamente a um BCR ou TCR.</li>
+                                <li><strong>Antígeno (Ag):</strong> Qualquer substância reconhecida especificamente por um anticorpo/BCR (antígeno nativo) ou, no caso dos linfócitos T, pelo TCR na forma de peptídeo apresentado por MHC — o TCR não liga o antígeno livre.</li>
                                 <li><strong>Imunógeno:</strong> Substância capaz de <em>induzir</em> efetivamente uma resposta imune adaptativa.</li>
                                 <li><strong>Hapteno:</strong> Molécula pequena (ex: penicilina) que possui <em>antigenicidade</em>, mas só ganha <em>imunogenicidade</em> quando ligada a uma proteína <strong>carreadora (carrier)</strong>.</li>
                             </ul>
@@ -3345,7 +3353,7 @@
                     {
                         level: "Fácil",
                         q: "Qual é a diferença entre Antígeno e Imunógeno?",
-                        modelAnswer: "Antígeno é qualquer molécula reconhecida por um anticorpo ou TCR; imunógeno é a molécula capaz de induzir ativamente uma resposta imune."
+                        modelAnswer: "Antígeno é qualquer molécula reconhecida por um anticorpo/BCR ou, para o TCR, como peptídeo ligado ao MHC; imunógeno é a molécula capaz de induzir ativamente uma resposta imune."
                     },
                     {
                         level: "Médio",
@@ -3403,7 +3411,7 @@
                     </div>
                 `,
                 flashcards: [
-                    { term: "Interação CD40 : CD40L (CD154)", def: "Segundo sinal crítico fornecido pelo linfócito T auxiliar folicular (CD40L) ao linfócito B (CD40), indispensável para a formação de centros germinativos, troca de isotipo e maturação de afinidade." },
+                    { term: "Interação CD40:CD40L (CD154)", def: "Segundo sinal crítico fornecido pelo linfócito T auxiliar folicular (CD40L) ao linfócito B (CD40), indispensável para a formação de centros germinativos, troca de isotipo e maturação de afinidade." },
                     { term: "Enzima AID (Citidina Desaminase Induzida por Ativação)", def: "Enzima expressa em linfócitos B ativados via CD40L que inicia tanto a Recombinação de Troca de Classe (isotipo) quanto a Hipermutação Somática." },
                     { term: "Correceptor CR2 (CD21) do Linfócito B", def: "Receptor de complemento que reconhece o fragmento C3d ligado ao antígeno; ao se agrupar com o BCR, amplifica em até 10.000 vezes a sinalização de ativação da célula B." },
                     { term: "Células Dendríticas Foliculares (FDCs)", def: "Células estromais não-hematopoéticas dos folículos linfoides (não expressam MHC-II) que retêm antígenos intactos em imunocomplexos para selecionar linfócitos B de alta afinidade nos centros germinativos." }
@@ -4011,7 +4019,7 @@
                         let inputCounter = 0;
                         const renderedSentence = fib.sentence.replace(/__________/g, () => {
                             const idx = inputCounter++;
-                            return `<input type="text" id="fib-${mod.id}-${fIdx}-${idx}" placeholder="termo ${idx + 1}" class="mx-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-semibold text-xs sm:text-sm w-36 sm:w-44 focus:outline-none focus:border-amber-400">`;
+                            return `<input type="text" id="fib-${mod.id}-${fIdx}-${idx}" placeholder="termo ${idx + 1}" aria-label="Lacuna ${idx + 1} para completar" class="mx-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-semibold text-xs sm:text-sm w-36 sm:w-44 focus:outline-none focus:border-amber-400">`;
                         });
                         return `
                             <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
@@ -4134,7 +4142,7 @@
                                 <span class="text-[11px] text-slate-500">Discursiva Direta</span>
                             </div>
                             <h4 class="font-display font-bold text-base text-white">${dispIdx + 1}. ${disc.q}</h4>
-                            <textarea rows="2" placeholder="Resposta curta e direta..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-400"></textarea>
+                            <textarea rows="2" aria-label="Sua resposta discursiva curta" placeholder="Resposta curta e direta..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-400"></textarea>
                             <button onclick="toggleDiscursiveAnswer('disc-ans-${mod.id}-${dIdx}')" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold">
                                 <i class="fas fa-eye mr-1.5"></i> Ver Resposta Direta
                             </button>
@@ -4183,7 +4191,7 @@
                     question: "Qual classe de imunoglobulina materna atravessou a placenta via receptor FcRn para lisar as hemácias fetais?",
                     options: ["IgM pentamérica", "IgG anti-Rh(D)", "IgA secretora", "IgE monomérica"],
                     correct: 1,
-                    explanation: "A IgG é a única imunoglobulina capaz de cruzar a placenta pelo receptor FcRn, causando opsonização e hemólise fetal (Hipersensibilidade Tipo II)."
+                    explanation: "A IgG é a imunoglobulina que atravessa a placenta em quantidade significativa pelo receptor FcRn, causando opsonização e hemólise fetal (Hipersensibilidade Tipo II)."
                 },
                 {
                     id: 3,
@@ -4489,7 +4497,7 @@
                             <strong class="text-xs uppercase tracking-wider text-amber-400 block mb-1">Perguntas Diretas:</strong>
                             ${c.prompts.map(p => `<p class="text-sm text-slate-200">${p}</p>`).join('')}
                         </div>
-                        <textarea rows="3" placeholder="Responda de forma curta e objetiva aos itens acima..." class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-700 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-400"></textarea>
+                        <textarea rows="3" aria-label="Sua resposta ao caso clínico" placeholder="Responda de forma curta e objetiva aos itens acima..." class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-700 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-400"></textarea>
                         <button onclick="toggleDiscursiveAnswer('clin-open-ans-${idx}')" class="game-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 text-slate-950 font-display font-bold text-sm">
                             <i class="fas fa-stethoscope mr-1.5"></i> Ver Resposta Direta Comentada
                         </button>
@@ -4508,7 +4516,7 @@
                     let inputCounter = 0;
                     const renderedSentence = c.sentence.replace(/__________/g, () => {
                         const i = inputCounter++;
-                        return `<input type="text" id="cfib-${idx}-${i}" placeholder="termo ${i + 1}" class="mx-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-semibold text-xs sm:text-sm w-36 sm:w-44 focus:outline-none focus:border-amber-400">`;
+                        return `<input type="text" id="cfib-${idx}-${i}" placeholder="termo ${i + 1}" aria-label="Lacuna ${i + 1} para completar" class="mx-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-semibold text-xs sm:text-sm w-36 sm:w-44 focus:outline-none focus:border-amber-400">`;
                     });
                     return `
                     <div class="glass-card rounded-3xl p-6 sm:p-8 border-amber-500/30 space-y-4">
@@ -4589,10 +4597,10 @@
     </script>
 
 <!-- BioPlay: voltar ao hub -->
-<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:40;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
 
 <!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
-<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="../assets/musica/imunoplay.mp3" loop preload="none"></audio>
 <script>
 (function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
@@ -4600,16 +4608,33 @@ function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
-<script src="../assets/bioplay-sync.js"></script>
+<script src="../assets/bioplay-sync.js?v=3"></script>
 <script>BioPlaySync.register('imunoplay', ['imunoplay_progress_v1']);</script>
 <script>
 (function () {
   var KEY = 'imunoplay_progress_v1';
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw || raw.length > 262144) return {};
+      var data = JSON.parse(raw);
+      return (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+    } catch (e) { return {}; }
+  }
+  function cleanBest(v) {
+    var out = {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+    ['antigeno', 'tcell', 'bcell', 'inato'].forEach(function (k) {
+      var n = v[k];
+      if (typeof n === 'number' && isFinite(n) && n >= 0 && n <= 1000000) out[k] = Math.floor(n);
+    });
+    return out;
+  }
+  function oneOf(v, list, fallback) { return list.indexOf(v) >= 0 ? v : fallback; }
   function save(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
   
   var saved = load();
-  var best = saved.best || {};
+  var best = cleanBest(saved.best);
   function persist() {
     [['antigeno', agState], ['tcell', tcState], ['bcell', bcState], ['inato', inState]].forEach(function (pair) {
       var sc = pair[1] && typeof pair[1].score === 'number' ? Math.floor(pair[1].score) : 0;
@@ -4619,11 +4644,15 @@ a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
            currentTopicLevelFilter: currentTopicLevelFilter, currentClinicalTab: currentClinicalTab,
            currentClinicalLevelFilter: currentClinicalLevelFilter });
   }
-  if (typeof saved.currentTopicIndex === 'number') currentTopicIndex = saved.currentTopicIndex;
-  if (typeof saved.currentTopicSubtab === 'string') currentTopicSubtab = saved.currentTopicSubtab;
-  if (typeof saved.currentTopicLevelFilter === 'string') currentTopicLevelFilter = saved.currentTopicLevelFilter;
-  if (typeof saved.currentClinicalTab === 'string') currentClinicalTab = saved.currentClinicalTab;
-  if (typeof saved.currentClinicalLevelFilter === 'string') currentClinicalLevelFilter = saved.currentClinicalLevelFilter;
+  if (Number.isInteger(saved.currentTopicIndex) && saved.currentTopicIndex >= 0 &&
+      saved.currentTopicIndex < 13) currentTopicIndex = saved.currentTopicIndex;
+  currentTopicSubtab = oneOf(saved.currentTopicSubtab,
+    ['explanation', 'flashcards', 'objective', 'discursive'], currentTopicSubtab);
+  currentTopicLevelFilter = oneOf(saved.currentTopicLevelFilter,
+    ['all', 'Fácil', 'Médio', 'Difícil'], currentTopicLevelFilter);
+  currentClinicalTab = oneOf(saved.currentClinicalTab, ['mc', 'open', 'fib'], currentClinicalTab);
+  currentClinicalLevelFilter = oneOf(saved.currentClinicalLevelFilter,
+    ['all', 'Fácil', 'Médio', 'Difícil'], currentClinicalLevelFilter);
   try { renderTopicsSidebar(); renderClinicalCases(); } catch (e) {}
 
   setInterval(persist, 2000);
@@ -4631,5 +4660,6 @@ a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
   window.addEventListener('beforeunload', persist);
 })();
 </script>
+<script src="../assets/bioplay-a11y.js?v=2"></script>
 </body>
 </html>

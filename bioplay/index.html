@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Bioplay — Hub Integrador de Ciências Biológicas</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <title>BioPlay — Hub Integrador de Ciências Biológicas</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fonte Inter -->
@@ -56,6 +56,7 @@
       transform: translateY(-4px);
     }
   </style>
+  <meta name="referrer" content="no-referrer">
 </head>
 <body class="bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 transition-colors duration-300 min-h-screen flex flex-col">
 
@@ -73,7 +74,7 @@
           </svg>
         </div>
         <div class="leading-tight">
-          <span class="font-extrabold text-lg tracking-tight text-brand-green">Bioplay</span>
+          <span class="font-extrabold text-lg tracking-tight text-brand-green">BioPlay</span>
           <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Hub de Biologia</span>
         </div>
       </a>
@@ -102,8 +103,9 @@
   <!-- Login BioPlay: progresso sincronizado entre aparelhos (opcional) -->
   <section class="border-b border-neutral-200 dark:border-neutral-800 bg-brand-green-light/60 dark:bg-neutral-900/60">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-      <!-- login Supabase: ativar apos SQL + aprovacao do Miguel --><div id="bioplay-login" style="display:none"></div>
-      <p style="display:none" class="text-center text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Entre para guardar seu progresso nos projetos e continuar em outro aparelho. Sem login, tudo continua salvo neste navegador.</p>
+      <div id="bioplay-login"></div>
+      <p class="text-center text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Entrar é opcional — sem conta, seu progresso fica salvo no navegador e, com login, sincronizado para você continuar em outro aparelho. Com login, guardamos só seu e-mail e o progresso dos projetos.</p>
+      <p class="text-center text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Crie uma <strong>senha nova, só para o BioPlay</strong> (não é a senha do seu e-mail), receba um link mágico, ou entre com o Google na tela oficial do Google. O Miguel não vê sua senha e nunca vai pedir senha do e-mail, do Google, do banco ou código de confirmação.</p>
     </div>
   </section>
 
@@ -121,11 +123,11 @@
         </div>
 
         <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-neutral-950 dark:text-white leading-tight">
-          Bem-vindo ao <span class="text-brand-green">Bioplay</span>
+          Bem-vindo ao <span class="text-brand-green">BioPlay</span>
         </h1>
 
         <p class="mt-3 text-sm sm:text-lg text-neutral-600 dark:text-neutral-300 max-w-2xl mx-auto leading-relaxed">
-          Explore os jogos educativos, plataformas de estudo e ferramentas acadêmicas desenvolvidas por <strong class="text-neutral-950 dark:text-white">Miguel Grijó</strong>.
+          Explore os jogos educativos, plataformas de estudo e ferramentas acadêmicas desenvolvidos por <strong class="text-neutral-950 dark:text-white">Miguel Grijó</strong>.
         </p>
 
         <!-- Mascote Macaco-Prego SVG no canto inferior direito -->
@@ -183,11 +185,12 @@
           <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
           </svg>
+          <label class="sr-only" for="search-input">Buscar projeto ou tema</label>
           <input
             id="search-input"
             type="text"
             oninput="renderProjects()"
-            placeholder="Buscar projeto, tema ou tag..."
+            placeholder="Buscar projeto ou tema..."
             class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-sm text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-brand-green transition-all"
           />
         </div>
@@ -218,7 +221,7 @@
         </div>
         <div class="p-5 rounded-2xl bg-brand-red-light/70 dark:bg-neutral-900 border border-brand-red/20 dark:border-neutral-800 text-center">
           <div class="text-2xl sm:text-3xl font-black text-brand-red">100%</div>
-          <div class="text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300 mt-1">Gratuito &amp; Open Source</div>
+          <div class="text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300 mt-1">Gratuito para estudar</div>
         </div>
         <div class="p-5 rounded-2xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-center">
           <div class="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white">Bio</div>
@@ -226,7 +229,7 @@
         </div>
         <div class="p-5 rounded-2xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-center">
           <div class="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white">Local</div>
-          <div class="text-xs sm:text-sm font-semibold text-neutral-600 dark:text-neutral-400 mt-1">Salvo no navegador</div>
+          <div class="text-xs sm:text-sm font-semibold text-neutral-600 dark:text-neutral-400 mt-1">Salvo no navegador e, com login, sincronizado</div>
         </div>
       </div>
     </section>
@@ -237,7 +240,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
       <div>
         <div class="font-extrabold text-neutral-950 dark:text-white flex items-center justify-center sm:justify-start gap-2">
-          <span class="text-brand-green">Bioplay</span>
+          <span class="text-brand-green">BioPlay</span>
           <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-brand-green-light dark:bg-brand-green/20 text-brand-green-dark dark:text-green-300">Ciências Biológicas</span>
         </div>
         <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
@@ -299,7 +302,7 @@
         category: 'Ferramenta Acadêmica',
         subtitle: 'Ciências Biológicas · Campus Rio de Janeiro',
         shortDesc: 'Monte sua grade semanal alternando entre os fluxogramas Novo e Antigo, com equivalências e alerta de choques.',
-        fullDesc: 'Montador de grade horária semanal para o Bacharelado em Ciências Biológicas do IFRJ Campus Rio de Janeiro. Alterna entre fluxograma Novo e Antigo, mostra equivalências bidirecionais entre parênteses, verifica pré-requisitos (com modo bloquear conflitos), decodifica horários reais do SIGAA e permite bloquear horários de trabalho/estágio.',
+        fullDesc: 'Montador de grade horária semanal para o Bacharelado em Ciências Biológicas do IFRJ Campus Rio de Janeiro. Alterna entre fluxograma Novo e Antigo, mostra equivalências bidirecionais entre parênteses, verifica pré-requisitos (com modo bloquear conflitos), decodifica os horários do SIGAA (confira sempre o semestre vigente no SIGAA antes de se matricular) e permite bloquear horários de trabalho/estágio.',
         tags: ['IFRJ', 'SIGAA', 'Fluxograma', 'Planejamento'],
         defaultUrl: 'ifrj-grade/index.html',
         team: 'Miguel Grijó',
@@ -316,8 +319,8 @@
         title: 'EcoEras — Eras Geológicas',
         category: 'Jogo Educativo',
         subtitle: 'Botânica, Zoologia & Paleontologia',
-        shortDesc: 'Viagem visual pelas eras geológicas com coluna estratigráfica interativa, tabela oficial e 3 abas de jogos.',
-        fullDesc: 'Viagem visual e didática pelas eras geológicas com estética de Museu de História Natural. Inclui coluna estratigráfica interativa, tabela oficial pesquisável e 3 abas de jogos (Botânica, Zoologia e Desafio Unido 3 em 1 ligando flora, fauna e clima).',
+        shortDesc: 'Viagem visual pelas eras geológicas com coluna estratigráfica interativa, tabela de estudo (idades ICS) e 3 abas de jogos.',
+        fullDesc: 'Viagem visual e didática pelas eras geológicas com estética de Museu de História Natural. Inclui coluna estratigráfica interativa, tabela de estudo pesquisável (idades ICS) e 3 abas de jogos (Botânica, Zoologia e Desafio Unido 3 em 1 ligando flora, fauna e clima).',
         tags: ['Botânica', 'Zoologia', 'Paleontologia', '3 Jogos'],
         defaultUrl: 'ecoeras/index.html',
         team: 'Miguel Grijó',
@@ -352,8 +355,8 @@
         title: 'AnatoFisiologia dos Tecidos',
         category: 'Plataforma de Estudo',
         subtitle: 'Histologia & Fisiologia',
-        shortDesc: 'Estudo guiado dos 4 tecidos fundamentais baseado em Guyton & Hall, com quizzes e dicionário de radicais.',
-        fullDesc: 'Baseado em Guyton & Hall (13ª ed.), aborda os 4 tecidos fundamentais (Epitelial, Conjuntivo, Muscular e Nervoso) com cores temáticas, explicações passo a passo, quizzes comentados, dicionário/quiz de prefixos e sufixos celulares e glossário geral.',
+        shortDesc: 'Estudo guiado dos 4 tecidos fundamentais baseado em Guyton & Hall e em Junqueira & Carneiro, com quizzes e dicionário de radicais.',
+        fullDesc: 'Baseado em Guyton & Hall (13ª ed.) e em Junqueira & Carneiro — Histologia Básica, aborda os 4 tecidos fundamentais (Epitelial, Conjuntivo, Muscular e Nervoso) com cores temáticas, explicações passo a passo, quizzes comentados, dicionário/quiz de radicais, prefixos e sufixos dos termos de histologia e glossário geral.',
         tags: ['Histologia', 'Fisiologia', 'Guyton & Hall', 'Glossário'],
         defaultUrl: 'anatofisiologia/index.html',
         team: 'Miguel Grijó',
@@ -370,8 +373,8 @@
         category: 'Jogo Educativo',
         subtitle: 'Bioquímica Clínica',
         shortDesc: 'Casos clínicos com valores de referência, bancada interativa (Friedewald, Eletroforese, Gasometria) e glossário.',
-        fullDesc: 'Hub central com casos clínicos, valores de referência explícitos, identificação de doenças e síndromes, bancada interativa (Friedewald, Eletroforese, Gasometria Arterial), caderno didático, quiz relâmpago e glossário com mais de 50 termos técnicos (flashcards e desafio difícil agrupados por categoria).',
-        tags: ['Bioquímica', 'Casos Clínicos', 'Gasometria', '+50 Termos'],
+        fullDesc: 'Hub central com casos clínicos, valores de referência explícitos, identificação de doenças e síndromes, bancada interativa (Friedewald, Eletroforese, Gasometria Arterial), caderno didático, quiz relâmpago e glossário com 50 termos técnicos (flashcards e desafio difícil agrupados por categoria).',
+        tags: ['Bioquímica', 'Casos Clínicos', 'Gasometria', '50 Termos'],
         defaultUrl: 'bioquimica/index.html',
         team: 'Miguel Grijó',
         accent: 'violet',
@@ -405,7 +408,7 @@
         title: 'Aventuras Intestinais (Amerdolado)',
         category: 'Jogo Educativo',
         subtitle: 'Anatomia & Fisiologia Intestinal',
-        shortDesc: 'Tabuleiro ilustrado com Amerdolado e Milo, o Quilo sobre PTH, cálcio e Escala de Bristol (Tipos 1 a 7).',
+        shortDesc: 'Tabuleiro ilustrado com Amerdolado e Milo, o Quilo, sobre PTH, cálcio e Escala de Bristol (Tipos 1 a 7).',
         fullDesc: 'Jogo educativo sobre Hiperparatireoidismo, PTH, cálcio e constipação na Escala de Bristol (Tipos 1 a 7). Conta com os personagens jogáveis Amerdolado e Milo, o Quilo, camarim de roupas e pets (incluindo o Croninho e a arara-canindé Sueli), tabuleiro anatômico ilustrado com dado animado, Momento Aprendizado e quiz desafio.',
         tags: ['Bristol', 'PTH', 'Tabuleiro', 'Anatomia'],
         defaultUrl: 'amerdolado/index.html',
@@ -423,8 +426,8 @@
         title: 'ZooPlay IFRJ',
         category: 'Jogo Educativo',
         subtitle: 'Zoologia · Ciências Biológicas',
-        shortDesc: 'Revisão lúdica de Zoologia I, Zoologia II e Mastozoologia, com quizzes nivelados e técnicas de campo.',
-        fullDesc: 'Plataforma de revisão lúdica de Ciências Biológicas do IFRJ, cobrindo Zoologia de Invertebrados, Zoologia de Vertebrados e Mastozoologia, com questões niveladas, anatomia comparada, ecologia e técnicas de campo e ética em mastozoologia.',
+        shortDesc: 'Revisão lúdica de Zoologia I, Zoologia II, Mastozoologia, Conservação e Ecologia, com quizzes nivelados e técnicas de campo.',
+        fullDesc: 'Plataforma de revisão lúdica de Ciências Biológicas do IFRJ, cobrindo Zoologia de Invertebrados, Zoologia de Vertebrados, Mastozoologia, Biologia da Conservação e Ecologia, com questões niveladas, anatomia comparada, técnicas de campo e ética em mastozoologia.',
         tags: ['Zoologia', 'Mastozoologia', 'Quizzes', 'IFRJ'],
         defaultUrl: 'zooplay/index.html',
         team: 'Miguel Grijó',
@@ -450,21 +453,38 @@
       'zooplay': 'assets/capas/zooplay.webp'
     };
 
+    // Alt específico + crédito visível de cada capa (detalhes em assets/capas/CREDITOS.md)
+    const COVER_INFO = {
+      'ifrj-grade': { alt: 'Pilha de livros de capa dura empilhados ao lado de outros livros em pé', credit: 'Foto: Pexels' },
+      'ecoeras': { alt: 'Crânio de dinossauro terópode, com dentes afiados, exposto em museu de história natural', credit: 'Foto: Pexels' },
+      'imunoplay': { alt: 'Ilustração do Iggy, anticorpo azul de capa verde, entre células de defesa, bactérias e vírus', credit: 'Ilustração gerada por IA' },
+      'anatofisiologia': { alt: 'Ilustração em corte de pele e tecidos: epitélio, tecido conjuntivo, fibras musculares e neurônios', credit: 'Ilustração gerada por IA' },
+      'bioquimica': { alt: 'Quatro tubos de laboratório com líquidos em tons de azul em uma estante de tubos', credit: 'Foto: Tara Winstead · Pexels' },
+      'embriologia': { alt: 'Ilustração da sequência do desenvolvimento embrionário, da célula inicial ao embrião em bolhas translúcidas', credit: 'Ilustração gerada por IA' },
+      'amerdolado': { alt: 'Ilustração de tabuleiro em paisagem intestinal rosada, com criança exploradora, Milo, dado gigante e arara-canindé', credit: 'Ilustração gerada por IA' },
+      'zooplay': { alt: 'Besouro metálico verde, azul e dourado sobre uma folha, em fotografia macro', credit: 'Foto: Pexels' }
+    };
+
     const CATEGORIES = ['Todos', 'Jogo Educativo', 'Plataforma de Estudo', 'Ferramenta Acadêmica'];
     let activeCategory = 'Todos';
     let customLinks = loadLinks();
 
-    // Segurança: só aceita http/https ou caminho relativo (nada de javascript:/data:)
+    // Segurança: só aceita https:// (sem credenciais embutidas) ou caminho
+    // relativo simples. Nada de javascript:/data:, http://, //host ou user:pass@.
     function sanitizeLink(val) {
       if (typeof val !== 'string') return '';
       const v = val.trim().slice(0, 2048);
-      if (!v) return '';
-      if (/^(https?:)?\/\//i.test(v)) {
-        try { const u = new URL(v.startsWith('//') ? 'https:' + v : v);
-              return (u.protocol === 'http:' || u.protocol === 'https:') ? v : ''; }
-        catch (_) { return ''; }
+      if (!v || /[\s\\\u0000-\u001f]/.test(v)) return '';
+      if (/^https:\/\//i.test(v)) {
+        try {
+          const u = new URL(v);
+          if (u.protocol !== 'https:' || u.username || u.password) return '';
+          return u.href;
+        } catch (_) { return ''; }
       }
-      if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return ''; // qualquer outro esquema é descartado
+      if (/^(\/\/|\/|[a-z][a-z0-9+.-]*:)/i.test(v)) return ''; // absoluto, protocol-relative ou outro esquema
+      if (!/^[a-z0-9._~%/-]+(\?[a-z0-9._~%=&+-]*)?(#[a-z0-9._~-]*)?$/i.test(v)) return '';
+      if (v.split('/').includes('..')) return '';
       return v; // caminho relativo
     }
     function sanitizeLinks(obj) {
@@ -569,7 +589,8 @@
           <article class="card-hover group rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm hover:shadow-xl hover:border-brand-green flex flex-col overflow-hidden">
             <!-- Capa do projeto -->
             <div class="relative h-44 overflow-hidden">
-              <img src="${COVERS[p.id]}" alt="Capa do projeto ${p.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <img src="${COVERS[p.id]}" alt="${escapeAttr(COVER_INFO[p.id].alt)}" width="1200" height="675" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <span class="absolute right-3 bottom-3 px-2 py-0.5 rounded-full bg-black/55 text-white text-[11px] font-medium">${COVER_INFO[p.id].credit}</span>
               <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"></div>
               <div class="absolute left-4 bottom-3 w-12 h-12 rounded-2xl bg-gradient-to-br ${p.gradient} flex items-center justify-center shadow-lg ring-2 ring-white/70">
                 ${p.icon}
@@ -641,7 +662,7 @@
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${p.subtitle}</p>
           </div>
         </div>
-        <button onclick="closeDetailsModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <button onclick="closeDetailsModal()" aria-label="Fechar detalhes" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
           </svg>
@@ -674,6 +695,7 @@
 
     function saveSingleLink(projectId) {
       const input = document.getElementById('quick-link-input');
+      if (!input) return;
       const val = sanitizeLink(input.value);
       if (val) customLinks[projectId] = val; else delete customLinks[projectId];
       localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(customLinks));
@@ -685,14 +707,16 @@
     // Modal de Gerenciamento de Todos os Links
     function openLinksModal() {
       const container = document.getElementById('links-form-container');
+      if (!container || !document.getElementById('links-modal')) return;
       container.innerHTML = PROJECTS.map(p => `
         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label class="text-sm font-bold text-slate-800 dark:text-slate-100">${p.title}</label>
+            <label for="link-input-${p.id}" class="text-sm font-bold text-slate-800 dark:text-slate-100">${p.title}</label>
             <span class="text-[11px] text-slate-500 dark:text-slate-400">${p.category}</span>
           </div>
           <input
-            type="text"
+            type="url"
+            id="link-input-${p.id}"
             data-project-id="${p.id}"
             value="${escapeAttr(getProjectUrl(p))}"
             placeholder="${p.defaultUrl}"
@@ -708,6 +732,7 @@
 
     function closeLinksModal() {
       const modal = document.getElementById('links-modal');
+      if (!modal) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
@@ -721,7 +746,7 @@
       localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(customLinks));
       renderProjects();
       closeLinksModal();
-      showToast('Todos os links foram salvos no navegador!');
+      showToast('Links salvos no navegador e, com login, sincronizados!');
     }
 
     function resetDefaultLinks() {
@@ -740,23 +765,27 @@
       a.href = URL.createObjectURL(blob);
       a.download = 'bioplay-links.json';
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       showToast('Backup JSON exportado!');
     }
 
     function importLinksJSON(event) {
       const file = event.target.files?.[0];
+      event.target.value = '';
       if (!file) return;
+      if (file.size > 65536) { showToast('Arquivo grande demais (máx. 64 KB).'); return; }
       const reader = new FileReader();
       reader.onload = () => {
         try {
+          if (typeof reader.result !== 'string' || reader.result.length > 65536) throw new Error('tamanho');
           const parsed = JSON.parse(reader.result);
-          if (parsed && typeof parsed === 'object') {
-            customLinks = sanitizeLinks(parsed);
-            localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(customLinks));
-            renderProjects();
-            openLinksModal();
-            showToast('Configuração JSON importada com sucesso!');
-          }
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('formato');
+          if (Object.keys(parsed).length > 50) throw new Error('formato');
+          customLinks = sanitizeLinks(parsed);
+          localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(customLinks));
+          renderProjects();
+          openLinksModal();
+          showToast('Configuração JSON importada com sucesso!');
         } catch (_) {
           showToast('Arquivo JSON inválido.');
         }
@@ -797,10 +826,10 @@
   </script>
 
 <!-- BioPlay: voltar ao hub -->
-<a href="../" aria-label="Voltar ao início" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; Início</a>
+<a href="../" aria-label="Voltar ao início" style="position:fixed;left:14px;bottom:14px;z-index:40;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; Início</a>
 
 <!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
-<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="assets/musica/hub.mp3" loop preload="none"></audio>
 <script>
 (function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
@@ -808,7 +837,8 @@ function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
-<script src="assets/bioplay-sync.js"></script>
+<script src="assets/bioplay-sync.js?v=3"></script>
 <script>BioPlaySync.register('hub', ['bioplay_custom_links_v1', 'bioplay_theme_v1', 'bioplay_musica']);</script>
+<script src="assets/bioplay-a11y.js?v=2"></script>
 </body>
 </html>

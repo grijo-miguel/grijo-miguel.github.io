@@ -16,3 +16,11 @@ Site pessoal publicado via GitHub Pages.
 ## Pendências
 - [ ] Link do canal do YouTube no `index.html`
 - [ ] Imagens de capa dos cards e dos projetos
+
+## Direitos autorais
+
+© Miguel Grijó. Todos os direitos reservados.
+
+O conteúdo e o código deste site são de Miguel Grijó (e, nos projetos em equipe, dos respectivos orientadores e equipes) e são disponibilizados gratuitamente para estudo e uso educacional pessoal. Isso não autoriza copiar, redistribuir ou reutilizar o conteúdo ou o código em outros sites ou projetos sem autorização prévia.
+
+Imagens e demais materiais de terceiros seguem os créditos e as licenças próprias indicados nos arquivos `CREDITOS.md` de cada projeto.

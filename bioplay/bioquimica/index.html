@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <title>Plantão Bioquímico — Bioquímica Clínica</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body { font-family: 'Inter', sans-serif; padding-bottom: 96px; } /* flutuantes voltar/música */
+    button { user-select: none; -webkit-user-select: none; }
+    input, textarea { user-select: text; -webkit-user-select: text; }
     .font-mono-lab { font-family: 'JetBrains Mono', monospace; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
@@ -18,9 +20,10 @@
     }
     .animate-fade { animation: fadeIn 0.25s ease-out; }
       .bioq-fig img{width:100%;height:auto;display:block}
-    .bioq-fig figcaption{font-size:11px;color:#64748b;margin-top:4px;line-height:1.35}
-    .bioq-fig .cred{opacity:.75}
+    .bioq-fig figcaption{font-size:12.5px;color:#475569;margin-top:4px;line-height:1.4}
+    .bioq-fig .cred{color:#475569}
   </style>
+  <meta name="referrer" content="no-referrer">
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
 
@@ -44,7 +47,7 @@
       </div>
 
       <figure class="bioq-fig">
-        <img src="../assets/capas/bioquimica.webp" alt="Tubos de ensaio com amostras em bancada de laboratório" class="rounded-2xl" style="max-height:220px;object-fit:cover" loading="eager" />
+        <img src="../assets/capas/bioquimica.webp" alt="Tubos de ensaio com amostras em bancada de laboratório" class="rounded-2xl" style="width:100%;max-height:220px;object-fit:cover;object-position:center" width="1200" height="675" loading="lazy" decoding="async" />
         <figcaption style="color:#94a3b8">Tubos de ensaio com amostras em bancada de laboratório de análises clínicas: é do tubo de coleta que saem os laudos deste plantão. <span class="cred">Foto: Tara Winstead / Pexels.</span></figcaption>
       </figure>
 
@@ -154,7 +157,7 @@
         <div class="flex items-center gap-2">
           <span class="text-xl hidden sm:inline">🧬</span>
           <div>
-            <h1 class="text-sm sm:text-base font-extrabold leading-tight">Plantão Bioquímico</h1>
+            <h2 class="text-sm sm:text-base font-extrabold leading-tight">Plantão Bioquímico</h2>
             <p class="text-[11px] text-slate-400 hidden sm:block">Bioquímica Clínica Integral</p>
           </div>
         </div>
@@ -243,7 +246,7 @@
         <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600">Diagnóstico Diferencial Rápido</span>
         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🩺 Identifique a Doença ou Síndrome pelo Quadro &amp; Laudo</h2>
         <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-          Leia os sinais clínicos e os marcadores bioquímicos (todos com valores de referência) e feche o diagnóstico exato entre 14 condições.
+          Leia os sinais clínicos e os marcadores bioquímicos e escolha a hipótese mais provável entre 14 condições. Os valores de referência (VR) são ilustrativos para adultos e variam conforme laboratório/método, sexo, idade e horário da coleta (ex.: cortisol e TSH, em geral pela manhã).
         </p>
       </div>
       <div id="syndrome-workspace"></div>
@@ -286,13 +289,14 @@
           </div>
           <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-200">
             <strong>Fórmula:</strong> <code class="font-mono-lab font-bold text-slate-900">LDL-c = Colesterol Total − HDL-c − (Triglicerídeos ÷ 5)</code><br/>
-            ⚠️ <em>Regra crítica:</em> Válida apenas quando <strong>TG ≤ 400 mg/dL</strong>! Acima disso, o excesso de quilomícrons/VLDL invalida a razão TG/5.
+            ⚠️ <em>Regra crítica:</em> Válida apenas quando <strong>TG ≤ 400 mg/dL</strong>! Acima disso, o excesso de quilomícrons/VLDL invalida a razão TG/5. E atenção à unidade: o divisor <strong>5 só vale com valores em mg/dL</strong> (em mmol/L, o divisor é ≈ 2,2).
           </p>
 
           <div id="friedewald-patient-box" class="grid grid-cols-3 gap-2 text-center"></div>
 
           <div class="space-y-3 pt-1">
             <div class="flex flex-col sm:flex-row gap-2">
+              <label class="sr-only" for="friedewald-input">Seu cálculo do LDL-c, em miligramas por decilitro</label>
               <input type="number" id="friedewald-input" placeholder="Digite o LDL-c (mg/dL)..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono-lab focus:outline-none focus:border-teal-500" />
               <button onclick="checkFriedewald(false)" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm cursor-pointer">
                 ✅ Validar Cálculo
@@ -331,7 +335,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="text-xs font-extrabold uppercase text-teal-600">Minigame 3 • Equilíbrio Ácido-Base</span>
-            <h3 class="text-lg font-extrabold text-slate-900">🧪 Laboratório de Gasometria Arterial em Tempo Real</h3>
+            <h3 class="text-lg font-extrabold text-slate-900">🧪 Laboratório de Gasometria Arterial — Simulador Interativo</h3>
           </div>
           <button onclick="loadVomitCaseInGas()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs cursor-pointer">
             📋 Carregar Caso dos Vômitos (pH 7,50 | PaCO₂ 48 | HCO₃⁻ 36)
@@ -341,7 +345,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
             <div class="flex justify-between text-xs font-bold">
-              <span>pH Arterial (VR: 7,35–7,45)</span>
+              <label for="gas-ph">pH Arterial (VR: 7,35–7,45)</label>
               <span id="gas-ph-val" class="font-mono-lab text-teal-700">7.50</span>
             </div>
             <input type="range" id="gas-ph" min="7.10" max="7.65" step="0.01" value="7.50" oninput="updateGasSimulator()" class="w-full accent-teal-600" />
@@ -349,7 +353,7 @@
 
           <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
             <div class="flex justify-between text-xs font-bold">
-              <span>PaCO₂ (VR: 35–45 mmHg)</span>
+              <label for="gas-paco2">PaCO₂ (VR: 35–45 mmHg)</label>
               <span id="gas-paco2-val" class="font-mono-lab text-teal-700">48 mmHg</span>
             </div>
             <input type="range" id="gas-paco2" min="20" max="70" step="1" value="48" oninput="updateGasSimulator()" class="w-full accent-teal-600" />
@@ -357,7 +361,7 @@
 
           <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
             <div class="flex justify-between text-xs font-bold">
-              <span>HCO₃⁻ (VR: 22–26 mmol/L)</span>
+              <label for="gas-hco3">HCO₃⁻ (VR: 22–26 mmol/L)</label>
               <span id="gas-hco3-val" class="font-mono-lab text-teal-700">36 mmol/L</span>
             </div>
             <input type="range" id="gas-hco3" min="10" max="44" step="1" value="36" oninput="updateGasSimulator()" class="w-full accent-teal-600" />
@@ -398,7 +402,7 @@
           <figure class="bioq-fig"><img src="assets/arteria-aterosclerose.webp" alt="Artéria saudável (luz ampla) × artéria com placa aterosclerótica estreitando a luz." class="rounded-2xl border border-slate-200" loading="lazy" /><figcaption>À esquerda, artéria saudável, de luz ampla; à direita, placa aterosclerótica (núcleo lipídico amarelo, sob capa fina) estreitando a luz por onde passam as hemácias. <span class="cred">Ilustração gerada por IA, sem rótulos.</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
             <li><strong>Dosagem Direta do HDL-c:</strong> Precipitação ou bloqueio seletivo das lipoproteínas contendo <strong>ApoB</strong> (quilomícrons, VLDL, IDL, LDL), dosando enzimaticamente apenas o colesterol restante na fração HDL.</li>
-            <li><strong>Por que o LDL-c é calculado (Friedewald)?</strong> A ultracentrifugação (padrão-ouro) é cara e demorada; estima-se <code class="font-mono-lab">LDL = CT − HDL − (TG/5)</code>, válida apenas se <strong>TG ≤ 400 mg/dL</strong>.</li>
+            <li><strong>Por que o LDL-c é calculado (Friedewald)?</strong> A ultracentrifugação (padrão-ouro) é cara e demorada; estima-se <code class="font-mono-lab">LDL = CT − HDL − (TG/5)</code>, válida apenas se <strong>TG ≤ 400 mg/dL</strong>, e o divisor 5 só vale para valores em mg/dL (em mmol/L, ≈ 2,2).</li>
             <li><strong>Risco Cardiovascular (DM + HAS + Dislipidemia + Tabagismo):</strong> LDL elevado penetra o endotélio lesado pela HAS, sofre oxidação e glicação, formando células espumosas e placas ateroscleróticas instáveis (IAM).</li>
           </ul>
         </div>
@@ -407,9 +411,9 @@
           <h3 class="font-extrabold text-base text-purple-800">3. 🧪 Enzimas Clínicas, Pancreatite Aguda vs. CAD</h3>
           <figure class="bioq-fig"><img src="assets/tubos-laboratorio.webp" alt="Tubos de coleta: ALT, AST, lipase e amilase são dosadas no soro dessas amostras." class="rounded-2xl border border-slate-200" loading="lazy" /><figcaption>Tubos de coleta: ALT, AST, lipase e amilase são dosadas no soro dessas amostras. <span class="cred">Foto: Polina Tankilevitch / Pexels.</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
-            <li><strong>ALT (TGP) vs. AST (TGO):</strong> ALT é citoplasmática e muito mais específica para lesão hepatocelular; AST está no fígado, miocárdio e músculo esquelético. <strong>CK</strong> marca lesão muscular (rabdomiólise) e cardíaca.</li>
+            <li><strong>ALT (TGP) vs. AST (TGO):</strong> ALT é citoplasmática e muito mais específica para lesão hepatocelular; AST está no fígado, miocárdio e músculo esquelético. <strong>CK total</strong> marca lesão muscular, sobretudo esquelética (fração MM; rabdomiólise) — não é o mesmo que <strong>CK-MB</strong>, fração enriquecida no miocárdio, mas também presente no músculo esquelético; no infarto, a troponina é o marcador preferido.</li>
             <li><strong>Lipase vs. Amilase:</strong> A <strong>Lipase</strong> tem maior especificidade pancreática e permanece elevada por mais tempo (7–14 dias) que a amilase (que também sobe em parotidite).</li>
-            <li><strong>Diferença: Pancreatite Aguda vs. Cetoacidose Diabética (CAD):</strong> Ambas podem cursar com dor abdominal, vômitos e hiperglicemia, mas na <strong>Pancreatite Aguda</strong> há dor epigástrica em faixa irradiada ao dorso com <strong>Lipase e Amilase &gt; 3x o limite superior</strong> (frequentemente por TG &gt; 1.000 mg/dL), enquanto na <strong>CAD</strong> predomina desidratação profunda, respiração de Kussmaul, hálito cetônico, <strong>acidose metabólica (pH &lt; 7,30; HCO₃⁻ &lt; 15) e cetonemia/cetonúria intensa</strong> com lipase normal.</li>
+            <li><strong>Diferença: Pancreatite Aguda vs. Cetoacidose Diabética (CAD):</strong> Ambas podem cursar com dor abdominal, vômitos e hiperglicemia, mas na <strong>Pancreatite Aguda</strong> há dor epigástrica em faixa irradiada ao dorso com <strong>lipase OU amilase &gt; 3× o limite superior da referência (LSN)</strong> — basta uma das duas para o critério enzimático (neste plantão, muitas vezes por TG &gt; 1.000 mg/dL; na prática, cálculos biliares e álcool também são causas frequentes). Na <strong>CAD</strong> predomina desidratação profunda, respiração de Kussmaul, hálito cetônico, <strong>acidose metabólica (pH &lt; 7,30; HCO₃⁻ &lt; 15) e cetonemia/cetonúria intensa</strong>; atenção: a lipase pode subir na CAD mesmo sem pancreatite, então enzima alta sozinha não fecha o diagnóstico — vale o conjunto com a dor e, quando preciso, a imagem.</li>
           </ul>
         </div>
 
@@ -417,9 +421,9 @@
           <h3 class="font-extrabold text-base text-rose-800">4. 🫀 Fígado, Proteínas, Colestase &amp; Gilbert</h3>
           <figure class="bioq-fig"><img src="assets/figado-vesicula.webp" alt="Fígado com lobo direito maior e lobo esquerdo menor, vesícula biliar verde sob o lobo direito e estruturas do hilo hepático." class="rounded-2xl border border-slate-200" loading="lazy" /><figcaption>Fígado: lobo direito, maior (à esquerda da imagem), e lobo esquerdo, menor (à direita); vesícula biliar verde sob o lobo direito e estruturas do hilo hepático (vermelho, azul e verde-amarelado), sem rótulo de cada vaso/ducto. <span class="cred">Ilustração gerada por IA, sem rótulos.</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
-            <li><strong>Lesão vs. Função Hepática:</strong> AST/ALT avaliam integridade do hepatócito (necrose); <strong>Albumina</strong> (meia-vida ~20 dias) e <strong>TP/INR</strong> (fatores II, VII, IX, X — meia-vida curta) avaliam a <strong>capacidade de síntese</strong>.</li>
+            <li><strong>Lesão vs. Função Hepática:</strong> AST/ALT avaliam integridade do hepatócito (necrose); <strong>Albumina</strong> (meia-vida ~20 dias) e <strong>TP/INR</strong> (via extrínseca + comum: VII, X, V, II e fibrinogênio; o VII tem meia-vida curta) avaliam a <strong>capacidade de síntese</strong>.</li>
             <li><strong>Proteínas Totais normais com Albumina baixa na Cirrose:</strong> Compensação pelo aumento policlonal de imunoglobulinas (hipergamaglobulinemia), gerando a <strong>ponte β-γ</strong> na eletroforese.</li>
-            <li><strong>Colestase (FA e GGT muito altas + Bilirrubina Direta):</strong> Obstrução biliar impede excreção da BD conjugada → refluxo ao sangue → <strong>icterícia</strong>, <strong>colúria</strong>, <strong>acolia fecal</strong> e <strong>prurido cutâneo intenso</strong> (sais biliares na pele).</li>
+            <li><strong>Colestase (FA e GGT muito altas + Bilirrubina Direta):</strong> Obstrução biliar impede excreção da BD conjugada → refluxo ao sangue → <strong>icterícia</strong>, <strong>colúria</strong>, <strong>acolia fecal</strong> e <strong>prurido cutâneo intenso</strong> (mecanismo multifatorial na colestase — ácidos biliares e mediadores como o ácido lisofosfatídico via autotaxina; não é só depósito de sais biliares na pele).</li>
             <li><strong>Síndrome de Gilbert:</strong> Redução hereditária benigna da enzima UDP-glicuroniltransferase, causando elevação leve de <strong>Bilirrubina Indireta</strong> no jejum/estresse com FA, GGT, AST e ALT normais.</li>
           </ul>
         </div>
@@ -428,7 +432,7 @@
           <h3 class="font-extrabold text-base text-sky-800">5. 🦋 Hormônios (Eixo Tireoidiano &amp; Adrenal)</h3>
           <figure class="bioq-fig"><img src="assets/tireoide-adrenal.webp" alt="Tireoide abraçando a traqueia (esquerda) e glândula adrenal sobre o rim (direita)." class="rounded-2xl border border-slate-200" loading="lazy" /><figcaption>À esquerda, tireoide (dois lobos ligados pelo istmo) abraçando a traqueia, sob a cartilagem tireoide; à direita, glândula adrenal (amarela; o desenho não separa córtex e medula) sobre o polo superior do rim em corte, com ureter saindo abaixo. <span class="cred">Ilustração gerada por IA, sem rótulos.</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
-            <li><strong>Doença de Graves (Hipertireoidismo Primário Autoimune):</strong> Anticorpos <strong>TRAb</strong> estimulam continuamente o receptor de TSH → T3L e T4L elevados → feedback negativo intenso suprime o <strong>TSH (&lt; 0,01)</strong>.</li>
+            <li><strong>Doença de Graves (Hipertireoidismo Primário Autoimune):</strong> Anticorpos <strong>TRAb</strong> estimulam continuamente o receptor de TSH → T3L e T4L elevados → feedback negativo intenso suprime o <strong>TSH (&lt; 0,01 mUI/L)</strong>.</li>
             <li><strong>Tireoidite de Hashimoto (Anti-TPO+):</strong> Destruição autoimune da tireoide reduz T4 livre e eleva o TSH por perda do feedback negativo.</li>
             <li><strong>Doença de Addison (Insuficiência Adrenal Primária):</strong> Destruição do córtex adrenal → <strong>Cortisol baixo</strong> e aldosterona baixa (hipotensão PA 90/60) → perda do feedback negativo eleva o <strong>ACTH (180 pg/mL)</strong>, cujo precursor (<strong>POMC</strong>) também gera <strong>α-MSH</strong>, causando hiperpigmentação cutânea.</li>
           </ul>
@@ -436,9 +440,9 @@
 
         <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-2">
           <h3 class="font-extrabold text-base text-emerald-800">6. 🫘 Função Renal, Nefrótica, ADH &amp; Ácido-Base</h3>
-          <figure class="bioq-fig"><a href="assets/nefron-adh.webp" target="_blank" rel="noopener" title="Abrir o diagrama do néfron em tamanho grande"><img src="assets/nefron-adh.webp" alt="Diagrama do néfron em português: corpúsculo renal, túbulo proximal, alça de Henle, túbulo distal e ducto coletor, com reabsorção, secreção e ação do ADH." class="rounded-2xl border border-slate-200" loading="lazy" /></a><figcaption>Néfron e ducto coletor (rótulos em português): onde cada segmento reabsorve/secreta e onde ADH e aldosterona agem (túbulo distal final e ducto coletor, inserindo aquaporinas-2). Números = concentração aproximada do líquido tubular em cada segmento (mOsm/L), de ~300 no proximal a ~1.200 no fundo da alça e na urina concentrada com ADH. BRA = bradicinina. Toque/clique na imagem para ampliar e ler os rótulos. <span class="cred">Diagrama: Michał Komorniczak / Wikimedia Commons (CC BY-SA).</span></figcaption></figure>
+          <figure class="bioq-fig"><a href="assets/nefron-adh.webp" target="_blank" rel="noopener noreferrer" title="Abrir o diagrama do néfron em tamanho grande"><img src="assets/nefron-adh.webp" alt="Diagrama do néfron em português: corpúsculo renal, túbulo proximal, alça de Henle, túbulo distal e ducto coletor, com reabsorção, secreção e ação do ADH." class="rounded-2xl border border-slate-200" loading="lazy" /></a><figcaption>Néfron e ducto coletor (rótulos em português): onde cada segmento reabsorve/secreta e onde ADH e aldosterona agem (túbulo distal final e ducto coletor, inserindo aquaporinas-2). Números = concentração aproximada do líquido tubular em cada segmento (mOsm/L), de ~300 no proximal a ~1.200 no fundo da alça e na urina concentrada com ADH. BRA = bradicinina. Toque/clique na imagem para ampliar e ler os rótulos. <span class="cred">Diagrama: Michał Komorniczak / Wikimedia Commons (CC BY-SA).</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
-            <li><strong>DRC Estágio G4 A3 (TFGe 24 mL/min, RAC 650 mg/g):</strong> Cursa com <strong>azotemia</strong> (acúmulo de ureia e creatinina), <strong>hipercalemia</strong> (menor excreção de K⁺), <strong>anemia</strong> (queda de eritropoetina) e <strong>cilindros granulosos</strong>.</li>
+            <li><strong>DRC Estágio G4 A3 (TFGe 24 mL/min/1,73 m², RAC 650 mg/g):</strong> Cursa com <strong>azotemia</strong> (acúmulo de ureia e creatinina), <strong>hipercalemia</strong> (menor excreção de K⁺), <strong>anemia</strong> (queda de eritropoetina) e <strong>cilindros granulosos</strong>.</li>
             <li><strong>Síndrome Nefrótica:</strong> Proteinúria maciça (&gt; 3,5 g/24h), hipoalbuminemia, <strong>edema periorbitário e anasarca generalizada</strong> (queda da pressão oncótica) e <strong>hipercolesterolemia reativa</strong> (estímulo compensatório da síntese hepática de lipoproteínas).</li>
             <li><strong>Déficit de ADH (Diabetes Insipidus):</strong> Falta de inserção de <strong>aquaporinas-2</strong> no ducto coletor → poliúria, noctúria, urina hipodensa e <strong>hipernatremia</strong>.</li>
             <li><strong>Vômitos → Alcalose Metabólica (pH 7,50, HCO₃⁻ 36, PaCO₂ 48):</strong> Perda de HCl gera hipocloremia e acúmulo de HCO₃⁻; pulmão compensa com hipoventilação; aldosterona causa hipocalemia e <strong>acidúria paradoxal</strong>.</li>
@@ -462,15 +466,15 @@
     </section>
 
     <!-- =====================================================================
-         ABA 7: TESTE FINAL DIFÍCIL — SÓ CASOS CLÍNICOS INÉDITOS (SEM OPÇÕES)
+         ABA 7: TESTE FINAL DIFÍCIL — SÓ CASOS CLÍNICOS SEM OPÇÕES
     ====================================================================== -->
     <section id="view-finaltest" class="hidden animate-fade space-y-6">
       <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span class="text-xs font-extrabold uppercase tracking-wider text-rose-400">Desafio Máximo • Sem Múltipla Escolha</span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-white">🎯 Teste Final: Plantão de Diagnóstico Livre (10 Casos Inéditos)</h2>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">🎯 Teste Final: Plantão de Diagnóstico Livre (10 Casos sem Alternativas)</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
-            Aqui não há alternativas! Analise a história clínica + laudo inédito (com valores de referência), digite sua hipótese diagnóstica e receba a correção detalhada.
+            Aqui não há alternativas! Analise a história clínica + laudo do caso (com valores de referência ilustrativos), digite sua hipótese diagnóstica e receba a correção detalhada.
           </p>
         </div>
         <div class="bg-slate-800 border border-slate-700 px-4 py-2.5 rounded-2xl text-xs font-bold shrink-0">
@@ -544,6 +548,16 @@
                 </li>
               </ul>
             </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-800 text-left max-w-2xl mx-auto space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Referências de base</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              • <strong>HARVEY, Richard A.; FERRIER, Denise R.</strong> <em>Bioquímica Ilustrada</em>.<br>
+              • <strong>NELSON, David L.; COX, Michael M.</strong> <em>Princípios de Bioquímica de Lehninger</em>.<br>
+              • <strong>DEVLIN, Thomas M.</strong> <em>Manual de Bioquímica com Correlações Clínicas</em>.<br>
+              <span>Conferir a edição adotada na disciplina; os casos são didáticos e os valores de referência variam conforme o laboratório e o método.</span>
+            </p>
           </div>
 
           <div class="pt-4 border-t border-slate-800 text-xs text-slate-400">
@@ -664,7 +678,7 @@
         group: 'exames',
         cat: '🔬 Exames & Autoimunidade Tireoidiana',
         context: 'Investigação de Tireoidite de Hashimoto e Doenças Autoimunes da Tireoide',
-        def: 'Autoanticorpo dirigido contra a enzima tireoperoxidase (responsável pela iodação da tireoglobulina); sua positividade confirma destruição autoimune folicular (Tireoidite de Hashimoto), evoluindo para hipotireoidismo primário.',
+        def: 'Autoanticorpo dirigido contra a enzima tireoperoxidase (responsável pela iodação da tireoglobulina); sua positividade apoia fortemente autoimunidade tireoidiana (Tireoidite de Hashimoto), mas não confirma sozinha — pode ocorrer sem hipotireoidismo; interpreta-se junto com TSH/T4 livre e o quadro clínico, que pode evoluir para hipotireoidismo primário.',
         wrong: [
           'Autoanticorpo estimulador que ativa continuamente o receptor de TSH nos folículos tireoidianos, provocando hipertireoidismo primário (Doença de Graves) e supressão do TSH sérico.',
           'Anticorpo dirigido contra a enzima descarboxilase do ácido glutâmico nas ilhotas pancreáticas que confirma a destruição autoimune das células beta no diabetes mellitus tipo 1.',
@@ -690,17 +704,17 @@
         context: 'Cirrose Hepática, Doença Renal Crônica e Insuficiência Cardíaca',
         def: 'Acúmulo anormal de líquido no espaço intersticial das pernas e tornozelos (sinal de cacifo positivo) decorrente da queda da pressão oncótica (hipoalbuminemia hepática/renal) ou retenção hidrossalina.',
         wrong: [
-          'Protrusão bilateral dos globos oculares causada pelo acúmulo retro-orbitário de glicosaminoglicanos e infiltração linfocitária na tireotoxicose por Doença de Graves.',
+          'Protrusão bilateral dos globos oculares causada pelo acúmulo retroorbitário de glicosaminoglicanos e infiltração linfocitária na tireotoxicose por Doença de Graves.',
           'Desidratação intracelular aguda dos miócitos esqueléticos secundária à perda renal de água livre na deficiência central ou nefrogênica de hormônio antidiurético.',
           'Escurecimento difuso da pele e mucosas provocado pela hiperprodução hipofisária de POMC e α-MSH na insuficiência adrenal primária por déficit de cortisol.'
         ]
       },
       {
-        term: 'Por que a Lipase Alta indica Pancreatite Aguda?',
+        term: 'Por que a Lipase Alta sugere Pancreatite Aguda?',
         group: 'enzimas',
         cat: '🧪 Enzimas & Fisiopatologia Pancreática',
         context: 'Diagnóstico Enzimático de Emergência Abdominal',
-        def: 'Na pancreatite aguda, a autodigestão enzimática rompe as membranas das células acinares do pâncreas, liberando grandes quantidades de Lipase na circulação (> 3x o limite superior), com alta especificidade pancreática.',
+        def: 'Na pancreatite aguda, a autodigestão enzimática rompe as membranas das células acinares do pâncreas, liberando grandes quantidades de lipase na circulação (> 3× o limite superior da referência, LSN), com maior especificidade pancreática que a amilase — mas lipase alta isolada não fecha o diagnóstico: ela também pode subir na cetoacidose diabética (CAD) sem pancreatite.',
         wrong: [
           'Porque a lipase é sintetizada exclusivamente pelos hepatócitos periportais durante a obstrução do ducto colédoco, refletindo refluxo de sais biliares para a circulação porta.',
           'Porque a hiperglicemia pós-prandial ativa diretamente a transcrição de lipase nos miócitos cardíacos, elevando seus níveis séricos mesmo com o parênquima pancreático íntegro.',
@@ -724,7 +738,7 @@
         group: 'enzimas',
         cat: '🧪 Enzimas & Vias Biliares',
         context: 'Avaliação Hepatobiliar e Colestase',
-        def: 'Enzima canalicular localizada nas membranas dos ductos biliares, osteoblastos e placenta; eleva-se intensamente na colestase e em doenças ósseas, exigindo dosagem conjunta com Gama-GT para confirmar origem biliar.',
+        def: 'Enzima canalicular localizada nas membranas dos ductos biliares, osteoblastos e placenta; eleva-se intensamente na colestase e em doenças ósseas, e a dosagem conjunta com Gama-GT ajuda a apoiar origem hepatobiliar (sem confirmar sozinha).',
         wrong: [
           'Enzima estritamente citosólica presente nos hepatócitos periportais e miócitos cardíacos que se eleva exclusivamente nas primeiras 12 horas da necrose hepatocelular viral aguda.',
           'Proteína de fase aguda sintetizada pela medula óssea em resposta à hipocalcemia crônica, utilizada para avaliar a capacidade hepática de produzir fatores de coagulação.',
@@ -736,7 +750,7 @@
         group: 'enzimas',
         cat: '🧪 Enzimas & Vias Biliares',
         context: 'Diagnóstico Diferencial da Colestase e Etilismo',
-        def: 'Enzima microssomal e de membrana presente nos canalículos biliares e túbulos renais (ausente no tecido ósseo); eleva-se na colestase e por indução alcoólica/medicamentosa, confirmando origem hepatobiliar da FA alta.',
+        def: 'Enzima microssomal e de membrana presente nos canalículos biliares e túbulos renais (ausente no tecido ósseo); eleva-se na colestase e por indução alcoólica/medicamentosa; junto com FA alta, apoia origem hepatobiliar — mas, isolada, não confirma, pois álcool e fármacos também a elevam.',
         wrong: [
           'Enzima glicolítica exclusiva dos osteoblastos e condrócitos que se eleva intensamente durante o crescimento ósseo infantil e fraturas, sem sofrer alteração nas doenças hepatobiliares.',
           'Transaminase mitocondrial abundante no músculo esquelético que permite diferenciar rabdomiólise pós-exercício de obstrução mecânica das vias biliares extra-hepáticas.',
@@ -748,9 +762,9 @@
         group: 'doencas',
         cat: '🩺 Doenças & Emergências Abdominais',
         context: 'Emergência Abdominal e Hipertrigliceridemia Grave',
-        def: 'Inflamação aguda do pâncreas por ativação precoce de enzimas digestivas no parênquima, cursando com dor epigástrica em faixa irradiada ao dorso, vômitos e elevação de Lipase e Amilase séricas (> 3x o limite superior).',
+        def: 'Inflamação aguda do pâncreas por ativação precoce de enzimas digestivas no parênquima, cursando com dor epigástrica em faixa irradiada ao dorso, vômitos e elevação de lipase OU amilase sérica (> 3× o limite superior da referência; basta uma das duas para o critério enzimático).',
         wrong: [
-          'Acidose metabólica grave decorrente da deficiência absoluta de insulina e excesso de glucagon, caracterizada por hálito cetônico, respiração de Kussmaul e lipase sérica normal.',
+          'Alcalose metabólica grave decorrente da deficiência absoluta de insulina e excesso de glucagon, caracterizada por hálito cetônico, respiração de Kussmaul e ausência de cetonemia.',
           'Obstrução mecânica do ducto colédoco por cálculo biliar que eleva exclusivamente bilirrubina indireta e creatina quinase sem causar dor abdominal ou alterações enzimáticas.',
           'Degeneração fibrosa crônica dos hepatócitos desencadeada pelo vírus da hepatite C, diagnosticada por hipoalbuminemia severa, INR alargado e ponte beta-gama na eletroforese.'
         ]
@@ -760,7 +774,7 @@
         group: 'doencas',
         cat: '🩺 Doenças & Diagnóstico Diferencial',
         context: 'Emergências Metabólicas e Abdominais',
-        def: 'Embora ambas causem dor abdominal, vômitos e hiperglicemia, a Pancreatite Aguda apresenta dor em faixa para o dorso com Lipase/Amilase > 3x o normal, enquanto a CAD exibe hálito cetônico, respiração de Kussmaul, acidose (pH < 7,30) e cetonemia intensa.',
+        def: 'Embora ambas causem dor abdominal, vômitos e hiperglicemia, a Pancreatite Aguda apresenta dor em faixa para o dorso com lipase OU amilase > 3× o limite superior da referência (basta uma), enquanto a CAD exibe hálito cetônico, respiração de Kussmaul, acidose (pH < 7,30) e cetonemia intensa — e a lipase pode subir na CAD mesmo sem pancreatite, por isso o conjunto clínico manda.',
         wrong: [
           'A Pancreatite Aguda cursa sempre com hipoglicemia profunda, alcalose respiratória e queda da lipase sérica, enquanto a CAD se caracteriza por colúria, acolia fecal e elevação isolada de fosfatase alcalina.',
           'Na Pancreatite Aguda observa-se hiperpigmentação cutânea por excesso de ACTH e hipotensão ortostática, enquanto na CAD ocorre hipernatremia por déficit isolado de hormônio antidiurético.',
@@ -788,7 +802,7 @@
         wrong: [
           'Acúmulo de líquido livre na cavidade peritoneal desencadeado pela redução da pressão oncótica plasmática por hipoalbuminemia e retenção hidrossalina secundária.',
           'Aumento difuso e homogêneo da glândula tireoide resultante da estimulação contínua dos receptores de TSH por autoanticorpos TRAb na Doença de Graves.',
-          'Protrusão bilateral dos globos oculares provocada pelo processo inflamatório e acúmulo de glicosaminoglicanos nos tecidos retro-orbitários no hipertireoidismo.'
+          'Protrusão bilateral dos globos oculares provocada pelo processo inflamatório e acúmulo de glicosaminoglicanos nos tecidos retroorbitários no hipertireoidismo.'
         ]
       },
       {
@@ -796,7 +810,7 @@
         group: 'condicoes',
         cat: '⚠️ Condições & Vias Biliares',
         context: 'Manifestação Clínica da Síndrome Colestática',
-        def: 'Coceira generalizada e persistente (pior à noite) provocada pelo acúmulo e deposição de sais biliares e pruritógenos na pele devido à interrupção da excreção biliar para o intestino.',
+        def: 'Coceira generalizada e persistente (pior à noite) associada à colestase por mecanismo multifatorial — ácidos biliares e mediadores pruritogênicos (como o ácido lisofosfatídico, via autotaxina) — e não apenas por deposição de sais biliares na pele.',
         wrong: [
           'Escurecimento difuso da pele e mucosas decorrente da elevação hipofisária de POMC e α-MSH na insuficiência adrenal primária por deficiência crônica de cortisol.',
           'Palidez cutâneo-mucosa acompanhada de fadiga intensa causada pela redução da síntese renal de eritropoetina nos estágios avançados da doença renal crônica.',
@@ -880,7 +894,7 @@
         group: 'exames',
         cat: '🔬 Exames & Cálculos Laboratoriais',
         context: 'Estimativa Indireta do LDL-c',
-        def: 'Equação laboratorial LDL-c = Colesterol Total − HDL-c − (Triglicerídeos ÷ 5) que estima o VLDL-c pela razão TG/5; perde validade quando TG > 400 mg/dL, em jejum inadequado ou disbetalipoproteinemia.',
+        def: 'Equação laboratorial LDL-c = Colesterol Total − HDL-c − (Triglicerídeos ÷ 5) que estima o VLDL-c pela razão TG/5 — divisor 5 só para valores em mg/dL (em mmol/L, ≈ 2,2); perde validade quando TG > 400 mg/dL, com quilomícrons presentes ou disbetalipoproteinemia.',
         wrong: [
           'Equação enzimática LDL-c = (Colesterol Total + Triglicerídeos) ÷ HDL-c utilizada para calcular diretamente os quilomícrons remanescentes quando os triglicerídeos ultrapassam 800 mg/dL.',
           'Método espectrofotométrico que precipita seletivamente as partículas com ApoA-I utilizando fosfotungstato de sódio para medir diretamente o colesterol esterificado ligado à ApoB-100.',
@@ -1156,7 +1170,7 @@
         group: 'exames',
         cat: '🔬 Exames & Síntese Hepática',
         context: 'Avaliação Aguda da Síntese Hepática',
-        def: 'Avalia a via extrínseca da coagulação (fatores II, VII, IX e X sintetizados no fígado); por terem meia-vida curta (fator VII ~6 horas), seu alargamento é marcador precoce de falência da síntese hepática.',
+        def: 'Avalia a via extrínseca + comum da coagulação (fator VII e, na via comum, X, V, II e fibrinogênio); como o fator VII tem meia-vida curta (~6 horas), seu alargamento é marcador precoce de falência da síntese hepática. Atenção: II, VII, IX e X são os fatores dependentes de vitamina K, mas o IX (via intrínseca) não entra no TP.',
         wrong: [
           'Mensura exclusivamente a contagem plaquetária e a agregação primária no endotélio lesado, permanecendo inalterado na cirrose hepática avançada quando a albumina está reduzida.',
           'Avalia a velocidade de fibrinólise intravascular mediada pela plasmina, elevando-se apenas em pacientes com obstrução biliar aguda sem comprometimento dos hepatócitos.',
@@ -1180,7 +1194,7 @@
         group: 'condicoes',
         cat: '⚠️ Condições & Tireoide',
         context: 'Sinais Físicos da Doença de Graves',
-        def: 'Bócio difuso é o aumento homogêneo da tireoide pela hiperestimulação via TRAb; exoftalmia (oftalmopatia de Graves) é a protrusão ocular por inflamação e acúmulo de glicosaminoglicanos retro-orbitários.',
+        def: 'Bócio difuso é o aumento homogêneo da tireoide pela hiperestimulação via TRAb; exoftalmia (oftalmopatia de Graves) é a protrusão ocular por inflamação e acúmulo de glicosaminoglicanos retroorbitários.',
         wrong: [
           'Bócio difuso é a atrofia fibrosa da tireoide por déficit de iodo, enquanto exoftalmia é o edema periorbitário frio causado pelo acúmulo dérmico de mucopolissacarídeos no hipotireoidismo.',
           'Bócio difuso representa um nódulo paratireoidiano produtor de PTH, enquanto exoftalmia decorre da hipertensão intracraniana associada à hipercalcemia severa.',
@@ -1204,7 +1218,7 @@
         group: 'exames',
         cat: '🔬 Exames & Função Renal',
         context: 'Estadiamento da Função Glomerular',
-        def: 'Estimativa do volume de plasma filtrado pelos glomérulos por minuto (calculada via equações como CKD-EPI a partir da creatinina sérica, idade e sexo), padrão para estadiar a Doença Renal Crônica (G1 a G5).',
+        def: 'Estimativa da filtração glomerular expressa em mL/min/1,73 m² (ajustada à superfície corporal; calculada via equações como CKD-EPI a partir da creatinina sérica, idade e sexo), padrão para estadiar a Doença Renal Crônica (G1 a G5).',
         wrong: [
           'Medida direta da capacidade máxima de reabsorção tubular de glicose e aminoácidos no túbulo contorcido proximal, expressa em miligramas por grama de creatinina urinária.',
           'Relação matemática entre a densidade urinária e a osmolaridade sérica utilizada para diferenciar diabetes insipidus central de polidipsia psicogênica primária.',
@@ -1549,10 +1563,10 @@
         module: 'glicidios',
         badge: '🍬 Glicídios • Caso Clínico',
         title: 'Adolescente de 14 anos com Poliúria, Polidipsia e Perda de 8 kg',
-        summary: 'P.S.D., 14 anos, masculino, apresentou poliúria, polidipsia, polifagia e perda de ± 8 kg nos últimos 3 meses. PA 110x70 mmHg (VR: < 120/80), FC 95 bpm (VR: 60–100). Avô materno tinha DM1 e pais são hipertensos.',
+        summary: 'Paciente didático de 14 anos, masculino, apresentou poliúria, polidipsia, polifagia e perdeu cerca de 8 kg nos últimos 3 meses. PA 110/70 mmHg (VR: < 120/80), FC 95 bpm (VR: 60–100). Avô materno tinha DM1 e pais são hipertensos.',
         exams: [
           { name: 'Quadro Clínico', value: '4 Ps (Poliúria, Polidipsia, Polifagia, Perda ponderal)', ref: 'Sugestivo de DM descompensado' },
-          { name: 'Sinais Vitais', value: 'PA 110x70 mmHg | FC 95 bpm', ref: 'PA < 120/80 mmHg | FC 60–100 bpm' }
+          { name: 'Sinais Vitais', value: 'PA 110/70 mmHg | FC 95 bpm', ref: 'PA < 120/80 mmHg | FC 60–100 bpm' }
         ],
         question: 'Quais exames laboratoriais são prioritários para confirmar o diagnóstico e diferenciar o tipo de diabetes neste adolescente?',
         options: [
@@ -1569,7 +1583,7 @@
         module: 'lipidios',
         badge: '🧈 Lipídios • Caso Clínico',
         title: 'Motorista Hipertenso Grave com Dor Torácica e Dislipidemia',
-        summary: 'Paciente MCP, 45 anos, masculino, motorista de ônibus, PA 180/120 mmHg, dor torácica aos esforços, cefaleia, edema de MMII, tabagismo (20 maços/ano), etilismo leve, dieta rica em fast food, sedentarismo e histórico familiar.',
+        summary: 'Paciente didático de 45 anos, masculino, motorista de ônibus, PA 180/120 mmHg, dor torácica aos esforços, cefaleia, edema de MMII, tabagismo (20 maços/ano), etilismo leve, dieta rica em fast food, sedentarismo e histórico familiar.',
         exams: [
           { name: 'Pressão Arterial', value: '180/120 mmHg (↑↑)', ref: '< 120/80 mmHg' },
           { name: 'Fatores de Risco', value: 'Tabagismo, fast food, sedentarismo, HF+', ref: 'Alto risco cardiovascular' }
@@ -1592,7 +1606,7 @@
         summary: 'Na rotina laboratorial, o HDL-c é dosado diretamente por métodos homogêneos, enquanto o LDL-c costuma ser estimado indiretamente pela Fórmula de Friedewald.',
         exams: [
           { name: 'HDL-c (Método Direto)', value: 'Precipitação/bloqueio de ApoB', ref: 'Desejável > 40 mg/dL' },
-          { name: 'LDL-c (Friedewald)', value: 'CT − HDL − (TG / 5)', ref: 'Válido se TG ≤ 400 mg/dL' }
+          { name: 'LDL-c (Friedewald)', value: 'CT − HDL − (TG / 5)', ref: 'Válido se TG ≤ 400 mg/dL; divisor 5 só em mg/dL' }
         ],
         question: 'Qual afirmação explica corretamente o princípio da dosagem direta do HDL-c e a justificativa para calcular o LDL-c?',
         options: [
@@ -1634,7 +1648,7 @@
         exams: [
           { name: 'ALT (TGP) / AST (TGO)', value: 'Citoplasmática / Citopl. + Mitocondrial', ref: 'VR: ≤ 41 U/L / ≤ 40 U/L' },
           { name: 'Lipase / Amilase', value: 'Alta especificidade pancreática / Salivar', ref: 'VR: 13–60 U/L / 30–110 U/L' },
-          { name: 'CK (Creatina Quinase)', value: 'Músculo esquelético e cardíaco', ref: 'VR: 30–200 U/L' }
+          { name: 'CK total (Creatina Quinase)', value: 'Sobretudo músculo esquelético (MM); CK-MB é outra fração', ref: 'VR ilustrativo: 30–200 U/L (varia por sexo/método)' }
         ],
         question: 'Qual afirmação sobre especificidade enzimática clínica está tecnicamente correta?',
         options: [
@@ -1644,7 +1658,7 @@
           'A AST (TGO) é encontrada exclusivamente no citoplasma dos hepatócitos periportais, nunca sofrendo elevação em pacientes com infarto agudo do miocárdio ou rabdomiólise muscular.'
         ],
         correctIdx: 0,
-        discursiveGuide: 'Correlação correta:\n• ALT (VR ≤ 41 U/L): maior especificidade para lesão hepatocelular (hepatites).\n• AST (VR ≤ 40 U/L): presente no fígado, músculo esquelético e cardíaco.\n• Lipase (VR 13–60 U/L): maior especificidade pancreática e meia-vida mais longa na pancreatite aguda.\n• Amilase (VR 30–110 U/L): produzida pelo pâncreas e glândulas salivares.\n• CK (VR 30–200 U/L): investigação de lesões musculares (incluindo rabdomiólise) e cardíacas.'
+        discursiveGuide: 'Correlação correta:\n• ALT (VR ≤ 41 U/L): maior especificidade para lesão hepatocelular (hepatites).\n• AST (VR ≤ 40 U/L): presente no fígado, músculo esquelético e cardíaco.\n• Lipase (VR 13–60 U/L): maior especificidade pancreática e meia-vida mais longa na pancreatite aguda.\n• Amilase (VR 30–110 U/L): produzida pelo pâncreas e glândulas salivares.\n• CK total (VR ilustrativo 30–200 U/L, varia por sexo/método): lesão muscular sobretudo esquelética (rabdomiólise); não confundir com CK-MB (fração enriquecida no miocárdio, mas também presente no esquelético) — no infarto, prefere-se troponina.'
       },
       {
         id: 'caso-7',
@@ -1660,13 +1674,13 @@
         ],
         question: 'Qual é o diagnóstico mais provável, os marcadores que o sustentam e a etiologia desencadeante?',
         options: [
-          'Pancreatite Aguda sustentada por Lipase (950 U/L > 3x LSN) e Amilase (180 U/L) + clínica, desencadeada por hipertrigliceridemia grave (1.850 mg/dL) secundária ao DM2 e dislipidemia descompensados.',
+          'Pancreatite Aguda sustentada pela lipase (950 U/L > 3× LSN; a amilase de 180 U/L nem precisava passar de 3× — basta uma das duas) + clínica, desencadeada por hipertrigliceridemia grave (1.850 mg/dL) secundária ao DM2 e dislipidemia descompensados.',
           'Colestase aguda por coledocolitíase impactada, sustentada pela elevação de Lipase e Triglicerídeos, mesmo com Fosfatase Alcalina (95 U/L) e ALT (38 U/L) dentro dos valores de referência.',
           'Cetoacidose diabética isolada sem comprometimento pancreático, uma vez que a elevação de Lipase para 950 U/L decorre apenas da lipólise adipocitária induzida pela HbA1c de 9,5%.',
           'Hepatite alcoólica aguda fulminante, confirmada pela relação AST/ALT invertida e pela hipercolesterolemia de 320 mg/dL resultante da falência aguda da síntese biliar.'
         ],
         correctIdx: 0,
-        discursiveGuide: 'a) Diagnóstico: Pancreatite Aguda.\nb) Parâmetros: Lipase sérica (950 U/L — > 3x o limite superior) e Amilase sérica (180 U/L), com ALT e FA normais (afastando causa biliar).\nc) Etiologia: Hipertrigliceridemia grave (1.850 mg/dL > 1.000 mg/dL) agravada pelo DM2 descompensado (HbA1c 9,5%). A hidrólise excessiva de TG pela lipase pancreática libera ácidos graxos livres tóxicos que lesam o pâncreas.'
+        discursiveGuide: 'a) Diagnóstico: Pancreatite Aguda.\nb) Parâmetros: lipase sérica (950 U/L — > 3× o limite superior; basta lipase OU amilase > 3× LSN) e amilase sérica (180 U/L), com ALT e FA normais (sem padrão colestático).\nc) Etiologia: Hipertrigliceridemia grave (1.850 mg/dL > 1.000 mg/dL) agravada pelo DM2 descompensado (HbA1c 9,5%). A hidrólise excessiva de TG pela lipase pancreática libera ácidos graxos livres tóxicos que lesam o pâncreas.'
       },
       {
         id: 'caso-8',
@@ -1688,7 +1702,7 @@
           'O baço aumentado (esplenomegalia) passa a sintetizar grandes quantidades de albumina modificada que não é detectada no exame específico, mas soma-se na dosagem de proteínas totais.'
         ],
         correctIdx: 0,
-        discursiveGuide: 'a) Diagnóstico: Cirrose Hepática (Insuficiência Hepática Crônica) por HCV com hipertensão portal.\nb) Albumina (meia-vida ~20 dias) e TP/INR (fatores II, VII, IX, X — meia-vida curta) avaliam a capacidade de síntese do fígado, diferentemente de AST/ALT que medem apenas necrose celular.\nc) Eletroforese: Queda da banda Albumina compensada pelo aumento policlonal de gamaglobulinas (hipergamaglobulinemia com fusão/ponte β-γ), mantendo Proteínas Totais em 7,5 g/dL.'
+        discursiveGuide: 'a) Diagnóstico: Cirrose Hepática (Insuficiência Hepática Crônica) por HCV com hipertensão portal.\nb) Albumina (meia-vida ~20 dias) e TP/INR (via extrínseca + comum: VII, X, V, II e fibrinogênio; VII de meia-vida curta) avaliam a capacidade de síntese do fígado, diferentemente de AST/ALT que medem apenas necrose celular.\nc) Eletroforese: Queda da banda Albumina compensada pelo aumento policlonal de gamaglobulinas (hipergamaglobulinemia com fusão/ponte β-γ), mantendo Proteínas Totais em 7,5 g/dL.'
       },
       {
         id: 'caso-9',
@@ -1701,15 +1715,15 @@
           { name: 'Bilirrubina Total / Direta', value: '5,2 / 4,1 mg/dL (↑↑↑)', ref: 'Até 1,2 / Até 0,3 mg/dL' },
           { name: 'AST / ALT', value: '65 / 78 U/L (Discreto)', ref: 'Até 40 / Até 41 U/L' }
         ],
-        question: 'Por que a avaliação conjunta de FA e GGT e o predomínio de Bilirrubina Direta confirmam colestase?',
+        question: 'Por que a avaliação conjunta de FA e GGT e o predomínio de Bilirrubina Direta sugerem colestase?',
         options: [
-          'A GGT confirma que a elevação acentuada da FA tem origem hepatobiliar (e não óssea), e o predomínio de BD (4,1 mg/dL) reflete refluxo de bilirrubina conjugada hidrossolúvel que causa colúria e acolia.',
+          'A GGT elevada apoia que a elevação acentuada da FA tem origem hepatobiliar (e não óssea) — sem confirmar sozinha, pois álcool/fármacos também elevam a GGT —, e o predomínio de BD (4,1 mg/dL) reflete refluxo de bilirrubina conjugada hidrossolúvel que causa colúria e acolia.',
           'A Fosfatase Alcalina elevada confirma hemólise intravascular aguda, enquanto a Bilirrubina Direta (4,1 mg/dL) atravessa a barreira hematoencefálica por ser lipossolúvel e causa prurido cutâneo.',
           'A GGT elevada indica exclusivamente necrose maciça dos hepatócitos centrolobulares, impedindo a conjugação hepática da bilirrubina indireta com ácido glicurônico na via biliar.',
           'O predomínio de Bilirrubina Direta ocorre porque os rins passam a conjugar bilirrubina indireta na colestase, excretando estercobilina na urina e descolorindo as fezes do paciente.'
         ],
         correctIdx: 0,
-        discursiveGuide: 'a) Padrão colestático: elevação desproporcional de enzimas canaliculares (FA 480 e GGT 350 U/L) frente às transaminases (AST 65, ALT 78) + hiperbilirrubinemia direta (BD 4,1 de 5,2 mg/dL).\nb) FA + GGT: FA também existe nos ossos/placenta; a GGT elevada confirma origem hepatobiliar.\nc) Clínica: Obstrução biliar impede excreção da BD conjugada → refluxo ao sangue → icterícia e colúria (BD hidrossolúvel filtrada no rim); falta de bile no intestino → acolia fecal (sem estercobilina) e prurido (sais biliares na pele).'
+        discursiveGuide: 'a) Padrão colestático: elevação desproporcional de enzimas canaliculares (FA 480 e GGT 350 U/L) frente às transaminases (AST 65, ALT 78) + hiperbilirrubinemia direta (BD 4,1 de 5,2 mg/dL).\nb) FA + GGT: FA também existe nos ossos/placenta; a GGT elevada apoia origem hepatobiliar (mas também sobe com álcool/fármacos).\nc) Clínica: Obstrução biliar impede excreção da BD conjugada → refluxo ao sangue → icterícia e colúria (BD hidrossolúvel filtrada no rim); falta de bile no intestino → acolia fecal (sem estercobilina) e prurido (mecanismo multifatorial da colestase, não só sais biliares na pele).'
       },
       {
         id: 'caso-10',
@@ -1739,7 +1753,7 @@
         title: 'Mulher, 42 anos: Cansaço, Hipotensão (90/60) e Escurecimento da Pele',
         summary: 'Paciente de 42 anos relata cansaço intenso, perda de peso, tontura ao se levantar e escurecimento da pele. PA: 90/60 mmHg.',
         exams: [
-          { name: 'Cortisol Sérico', value: '2 µg/dL (↓)', ref: '5–25 µg/dL' },
+          { name: 'Cortisol Sérico (manhã)', value: '2 µg/dL (↓)', ref: '5–25 µg/dL (matinal; varia por método/horário)' },
           { name: 'ACTH Plasmático', value: '180 pg/mL (↑↑)', ref: '10–60 pg/mL' }
         ],
         question: 'Qual é a hipótese diagnóstica e por que o ACTH elevado se acompanha de hiperpigmentação?',
@@ -1757,9 +1771,9 @@
         module: 'renal',
         badge: '🫘 Renal, Água & Ácido-Base',
         title: 'Nefropatia Diabética (G4 A3), Déficit de ADH e Alcalose por Vômitos',
-        summary: 'Integra três quadros essenciais: (1) Homem 62a com TFGe 24 e RAC 650 mg/g; (2) Mulher 32a com déficit de ADH; (3) Homem 50a com vômitos há 4 dias (pH 7,50, HCO₃⁻ 36, PaCO₂ 48, K⁺ 2,9, Cl⁻ 88).',
+        summary: 'Integra três quadros essenciais: (1) Homem 62a com TFGe 24 mL/min/1,73 m² e RAC 650 mg/g; (2) Mulher 32a com déficit de ADH; (3) Homem 50a com vômitos há 4 dias (pH 7,50, HCO₃⁻ 36, PaCO₂ 48, K⁺ 2,9, Cl⁻ 88).',
         exams: [
-          { name: 'Caso Renal', value: 'Creat 2,8 | TFGe 24 | RAC 650 | K⁺ 5,7 | Hb 10,2', ref: 'VR: Creat 0,7–1,3 | TFGe ≥ 90 | RAC < 30 | K⁺ 3,5–5,0 | Hb 13–17' },
+          { name: 'Caso Renal', value: 'Creat 2,8 | TFGe 24 | RAC 650 | K⁺ 5,7 | Hb 10,2', ref: 'VR: Creat 0,7–1,3 mg/dL | TFGe ≥ 90 mL/min/1,73 m² | RAC < 30 mg/g | K⁺ 3,5–5,0 mEq/L | Hb 13–17 g/dL (homem adulto; varia por sexo/idade)' },
           { name: 'Caso ADH', value: 'Poliúria, polidipsia, noctúria, densidade 1,003', ref: 'VR Densidade: 1,005–1,030 (Diabetes Insipidus)' },
           { name: 'Caso Gasometria', value: 'pH 7,50 | PaCO₂ 48 | HCO₃⁻ 36 | K⁺ 2,9 | Cl⁻ 88', ref: 'VR: pH 7,35–7,45 | PaCO₂ 35–45 | HCO₃⁻ 22–26 | K⁺ 3,5–5,0 | Cl⁻ 98–107' }
         ],
@@ -1932,7 +1946,7 @@
         labs: 'Glicemia: 430 mg/dL (VR: 70–99) | pH arterial: 7,28 (VR: 7,35–7,45) | PaCO₂: 24 mmHg (VR: 35–45) | HCO₃⁻: 11 mmol/L (VR: 22–26) | Cetonemia +++ (VR: Neg) | Lipase: 42 U/L (VR: 13–60)',
         options: ['Cetoacidose Diabética (CAD)', 'Pancreatite Aguda por Hipertrigliceridemia', 'Alcalose Metabólica Hipoclorêmica', 'Diabetes Insipidus Nefrogênico'],
         ans: 0,
-        explain: 'Hiperglicemia + acidose metabólica (pH 7,28, HCO₃⁻ 11) com compensação respiratória adequada (PaCO₂ 24, pela fórmula de Winter) + cetonemia e respiração de Kussmaul (com lipase normal) definem CAD.'
+        explain: 'Hiperglicemia + acidose metabólica (pH 7,28, HCO₃⁻ 11) com compensação respiratória adequada (PaCO₂ 24, pela fórmula de Winter) + cetonemia e respiração de Kussmaul definem CAD (neste caso, sem critério enzimático de pancreatite — embora a lipase possa subir na CAD).'
       },
       {
         system: '🧪 Enzimas & Lipídios',
@@ -1940,7 +1954,7 @@
         labs: 'Lipase: 950 U/L (VR: 13–60) | Amilase: 180 U/L (VR: 30–110) | Triglicerídeos: 1.850 mg/dL (VR: < 150) | ALT: 38 U/L (VR: ≤ 41) | FA: 95 U/L (VR: 40–130)',
         options: ['Pancreatite Aguda por Hipertrigliceridemia', 'Colestase Extra-hepática', 'Cetoacidose Diabética', 'Hepatite Viral Aguda'],
         ans: 0,
-        explain: 'Lipase > 3x o limite superior com TG > 1.000 mg/dL e enzimas biliares/hepáticas normais confirma Pancreatite Aguda por hipertrigliceridemia.'
+        explain: 'Lipase > 3× o limite superior (basta lipase OU amilase > 3× LSN) com dor típica e TG > 1.000 mg/dL sustenta fortemente Pancreatite Aguda por hipertrigliceridemia.'
       },
       {
         system: '🫀 Fígado & Proteínas',
@@ -1953,10 +1967,10 @@
       {
         system: '🫀 Vias Biliares',
         clues: 'Homem, 58 anos, icterícia, prurido cutâneo intenso, urina escura (colúria) e fezes esbranquiçadas (acolia fecal).',
-        labs: 'FA: 480 U/L (VR: 40–130) | GGT: 350 U/L (VR: ≤ 60) | Bilirrubina Total: 5,2 mg/dL (VR: ≤ 1,2) | Bilirrubina Direta: 4,1 mg/dL (VR: ≤ 0,3)',
+        labs: 'FA: 480 U/L (VR: 40–130) | GGT: 350 U/L (VR: ≤ 60 U/L, varia por sexo/método) | Bilirrubina Total: 5,2 mg/dL (VR: ≤ 1,2) | Bilirrubina Direta: 4,1 mg/dL (VR: ≤ 0,3)',
         options: ['Síndrome Colestática (Colestase)', 'Síndrome de Gilbert', 'Anemia Hemolítica Autoimune', 'Rabdomiólise'],
         ans: 0,
-        explain: 'Elevação desproporcional de FA e GGT associada a predomínio de Bilirrubina Direta define Colestase.'
+        explain: 'Elevação desproporcional de FA e GGT associada a predomínio de Bilirrubina Direta é o padrão laboratorial da colestase (a GGT apoia a origem hepatobiliar, mas também sobe com álcool/fármacos).'
       },
       {
         system: '🫀 Metabolismo da Bilirrubina',
@@ -1969,7 +1983,7 @@
       {
         system: '🦋 Eixo Tireoidiano',
         clues: 'Mulher, 28 anos, perda de 8 kg com apetite aumentado, taquicardia (110 bpm), sudorese, bócio difuso e exoftalmia.',
-        labs: 'TSH: < 0,01 mUI/L (VR: 0,4–4,0) | T4 Livre: 3,2 ng/dL (VR: 0,8–1,9) | T3 Livre: 8,5 pg/mL (VR: 2,3–4,2) | TRAb: Reagente (VR: Não reagente)',
+        labs: 'TSH: < 0,01 mUI/L (VR: 0,4–4,0 mUI/L) | T4 Livre: 3,2 ng/dL (VR: 0,8–1,9 ng/dL) | T3 Livre: 8,5 pg/mL (VR: 2,3–4,2 pg/mL) | TRAb: Reagente (VR: Não reagente)',
         options: ['Doença de Graves', 'Tireoidite de Hashimoto', 'Doença de Addison', 'Adenoma Hipofisário Produtor de TSH'],
         ans: 0,
         explain: 'Hipertireoidismo primário autoimune mediado por TRAb estimulador com supressão do TSH por feedback negativo.'
@@ -1977,7 +1991,7 @@
       {
         system: '🦋 Eixo Tireoidiano',
         clues: 'Mulher, 44 anos, ganho de peso, intolerância ao frio, sonolência, pele seca e constipação intestinal.',
-        labs: 'TSH: 18,4 mUI/L (VR: 0,4–4,0) | T4 Livre: 0,4 ng/dL (VR: 0,8–1,9) | Anticorpos Anti-TPO: Reagente (VR: Não reagente)',
+        labs: 'TSH: 18,4 mUI/L (VR: 0,4–4,0 mUI/L) | T4 Livre: 0,4 ng/dL (VR: 0,8–1,9 ng/dL) | Anticorpos Anti-TPO: Reagente (VR: Não reagente)',
         options: ['Tireoidite de Hashimoto (Hipotireoidismo Primário)', 'Doença de Graves', 'Síndrome de Cushing', 'Diabetes Insipidus'],
         ans: 0,
         explain: 'Destruição autoimune da tireoide (Anti-TPO+) reduz T4 livre e eleva o TSH por perda do feedback negativo.'
@@ -1985,7 +1999,7 @@
       {
         system: '🦋 Eixo Adrenal',
         clues: 'Mulher, 42 anos, fadiga intensa, tontura ao levantar (PA 90/60 mmHg), perda de peso e escurecimento da pele.',
-        labs: 'Cortisol Sérico: 2 µg/dL (VR: 5–25) | ACTH Plasmático: 180 pg/mL (VR: 10–60) | Na⁺: 130 mEq/L (VR: 135–145) | K⁺: 5,5 mEq/L (VR: 3,5–5,0)',
+        labs: 'Cortisol Sérico matinal: 2 µg/dL (VR: 5–25 µg/dL, pela manhã) | ACTH Plasmático: 180 pg/mL (VR: 10–60) | Na⁺: 130 mEq/L (VR: 135–145) | K⁺: 5,5 mEq/L (VR: 3,5–5,0)',
         options: ['Doença de Addison (Insuficiência Adrenal Primária)', 'Síndrome de Cushing', 'Doença de Graves', 'Hiperaldosteronismo Primário'],
         ans: 0,
         explain: 'Déficit primário de cortisol e aldosterona eleva ACTH e α-MSH (via POMC), causando hipotensão e hiperpigmentação.'
@@ -2001,10 +2015,10 @@
       {
         system: '🫘 Nefrologia',
         clues: 'Homem, 62 anos, HAS há 15 anos e DM2 há 10 anos, fadiga, edema de MMII, oligúria e PA 165/100 mmHg.',
-        labs: 'Creatinina: 2,8 mg/dL (VR: 0,7–1,3) | Ureia: 95 mg/dL (VR: 15–45) | TFGe: 24 mL/min (VR: ≥ 90) | RAC: 650 mg/g (VR: < 30) | K⁺: 5,7 mEq/L (VR: 3,5–5,0) | Hb: 10,2 g/dL (VR: 13–17)',
+        labs: 'Creatinina: 2,8 mg/dL (VR: 0,7–1,3, varia por sexo/massa muscular) | Ureia: 95 mg/dL (VR: 15–45) | TFGe: 24 mL/min/1,73 m² (VR: ≥ 90) | RAC: 650 mg/g (VR: < 30) | K⁺: 5,7 mEq/L (VR: 3,5–5,0) | Hb: 10,2 g/dL (VR: 13–17, homem adulto)',
         options: ['Doença Renal Crônica (Estágio G4 A3)', 'Diabetes Insipidus Central', 'Síndrome de Gilbert', 'Alcalose Metabólica'],
         ans: 0,
-        explain: 'TFGe entre 15–29 mL/min (G4) e RAC > 300 mg/g (A3) acompanhadas de hipercalemia, anemia (↓ EPO) e cilindros granulosos.'
+        explain: 'TFGe entre 15–29 mL/min/1,73 m² (G4) e RAC > 300 mg/g (A3) acompanhadas de hipercalemia, anemia (↓ EPO) e cilindros granulosos.'
       },
       {
         system: '🫘 Glomerulopatia & Proteínas',
@@ -2785,7 +2799,7 @@
         exp: 'Perda glomerular de albumina → queda da pressão oncótica (edema/anasarca) + aumento compensatório da síntese hepática de lipoproteínas.'
       },
       {
-        q: 'O que indica a positividade de anticorpos Anti-TPO+ em uma paciente com TSH de 18,4 mUI/L (VR: 0,4–4,0) e T4 livre de 0,4 ng/dL (VR: 0,8–1,9)?',
+        q: 'O que indica a positividade de anticorpos Anti-TPO+ em uma paciente com TSH de 18,4 mUI/L (VR: 0,4–4,0 mUI/L) e T4 livre de 0,4 ng/dL (VR: 0,8–1,9 ng/dL)?',
         opts: [
           'Destruição autoimune crônica dos folículos tireoidianos contra a enzima tireoperoxidase (Tireoidite de Hashimoto), evoluindo para hipotireoidismo primário.',
           'Estimulação autoimune contínua dos receptores de TSH (Doença de Graves), provocando hipermetabolismo tireoidiano e supressão do eixo hipotálamo-hipófise.',
@@ -2793,12 +2807,12 @@
           'Destruição autoimune das células beta das ilhotas pancreáticas, levando à queda acentuada do Peptídeo C e propensão à cetoacidose diabética.'
         ],
         ans: 0,
-        exp: 'Anti-TPO+ associado a TSH elevado e T4 livre baixo confirma Tireoidite de Hashimoto (hipotireoidismo primário autoimune).'
+        exp: 'Anti-TPO+ associado a TSH elevado e T4 livre baixo apoia fortemente Tireoidite de Hashimoto (hipotireoidismo primário autoimune); o anticorpo isolado, sem alteração hormonal, não confirma a doença.'
       },
       {
         q: 'Por que a infecção crônica pelo vírus da hepatite C (HCV) pode evoluir com edema de MMII, esplenomegalia e alargamento do TP/INR?',
         opts: [
-          'A fibrose cirrótica progressiva gera hipertensão portal (esplenomegalia), reduz a síntese de albumina (edema por queda da pressão oncótica) e diminui os fatores de coagulação II, VII, IX e X (↑ INR).',
+          'A fibrose cirrótica progressiva gera hipertensão portal (esplenomegalia), reduz a síntese de albumina (edema por queda da pressão oncótica) e diminui os fatores de coagulação da via extrínseca/comum (VII, X, V, II; ↑ INR).',
           'O vírus HCV destrói seletivamente os glomérulos renais e bloqueia a inserção de aquaporinas-2, causando hipernatremia severa e aumento da pressão hidrostática arterial.',
           'A infecção crônica estimula a secreção autônoma de aldosterona e cortisol, promovendo retenção de potássio e elevação isolada da creatina quinase muscular.',
           'O HCV obstrui mecanicamente o ducto pancreático principal, impedindo a digestão lipídica e reduzindo a absorção intestinal de glicose e aminoácidos essenciais.'
@@ -2820,13 +2834,13 @@
       {
         q: 'Qual característica clínica e laboratorial diferencia a Pancreatite Aguda da Cetoacidose Diabética (CAD)?',
         opts: [
-          'Na Pancreatite Aguda há dor epigástrica em faixa irradiada ao dorso com Lipase e Amilase > 3x o limite superior, enquanto na CAD predomina acidose metabólica (pH < 7,30), respiração de Kussmaul e cetonemia com lipase normal.',
+          'Na Pancreatite Aguda há dor epigástrica em faixa irradiada ao dorso com lipase OU amilase > 3× o limite superior (basta uma), enquanto na CAD predomina acidose metabólica (pH < 7,30), respiração de Kussmaul e cetonemia — e a lipase pode até subir na CAD sem pancreatite.',
           'Na Pancreatite Aguda observa-se hálito cetônico, hipoglicemia profunda e queda da lipase sérica, enquanto na CAD ocorre colúria, acolia fecal e elevação isolada de fosfatase alcalina.',
           'A Pancreatite Aguda é diagnosticada pela queda do Peptídeo C e presença de autoanticorpos anti-GAD, enquanto a CAD exige dosagem de TRAb e T4 livre para confirmação.',
           'Na CAD os triglicerídeos encontram-se sempre acima de 1.800 mg/dL com lipase acima de 900 U/L, enquanto na Pancreatite Aguda o pH arterial cai abaixo de 7,15 sem alteração enzimática.'
         ],
         ans: 0,
-        exp: 'Lipase/Amilase > 3x LSN + dor em faixa = Pancreatite Aguda; Acidose metabólica + cetonemia + Kussmaul + lipase normal = CAD.'
+        exp: 'Lipase OU amilase > 3× LSN + dor em faixa sustenta Pancreatite Aguda; acidose metabólica + cetonemia + Kussmaul aponta CAD — lembrando que a lipase pode subir na CAD sem pancreatite, então enzima isolada não decide.'
       },
       {
         q: 'Por que a hipertrigliceridemia grave (TG > 1.000 mg/dL) pode desencadear Pancreatite Aguda?',
@@ -2842,7 +2856,7 @@
       {
         q: 'Por que o cálculo do LDL-c pela Fórmula de Friedewald perde validade quando os Triglicerídeos ultrapassam 400 mg/dL?',
         opts: [
-          'Porque a razão fixa TG/5 deixa de estimar com precisão o colesterol contido na fração VLDL devido ao acúmulo de quilomícrons e remanescentes ricos em triglicerídeos.',
+          'Porque a razão fixa TG/5 (divisor válido só em mg/dL) deixa de estimar com precisão o colesterol contido na fração VLDL devido ao acúmulo de quilomícrons e remanescentes ricos em triglicerídeos.',
           'Porque concentrações de triglicerídeos acima de 400 mg/dL precipitam diretamente as partículas de HDL-c, impedindo sua leitura espectrofotométrica no soro.',
           'Porque a enzima colesterol oxidase sofre inibição competitiva irreversível pela glicose plasmática sempre que os triglicerídeos excedem o limiar de 400 mg/dL.',
           'Porque acima de 400 mg/dL toda a ApoB-100 presente nas partículas de LDL é convertida hepaticamente em ApoA-I, zerando o colesterol ligado à lipoproteína de baixa densidade.'
@@ -2884,7 +2898,7 @@
         exp: 'No pós-IAM (muito alto risco), baixar o LDL-c (< 50 mg/dL) e controlar a glicemia evita oxidação/glicação de LDL e ruptura de novas placas.'
       },
       {
-        q: 'Na Doença Renal Crônica (DRC) estágio G4 A3 (TFGe 24 mL/min e RAC 650 mg/g), o que explica a anemia (Hb 10,2 g/dL) e a hipercalemia (K⁺ 5,7 mEq/L)?',
+        q: 'Na Doença Renal Crônica (DRC) estágio G4 A3 (TFGe 24 mL/min/1,73 m² e RAC 650 mg/g), o que explica a anemia (Hb 10,2 g/dL) e a hipercalemia (K⁺ 5,7 mEq/L)?',
         opts: [
           'A perda de parênquima renal reduz a síntese de eritropoetina (causando anemia normocítica) e compromete a secreção tubular distal de potássio (gerando hipercalemia).',
           'A lesão glomerular aumenta a excreção urinária de ferro e vitamina B12 (causando anemia) enquanto a hiperativação de aquaporinas-2 concentra o potássio sérico.',
@@ -2906,7 +2920,7 @@
         exp: 'O Peptídeo C mede exclusivamente a secreção endógena das células β sem reação cruzada com a insulina aplicada pelo paciente.'
       },
       {
-        q: 'Por que o Tempo de Protrombina (TP/INR) detecta falência aguda da síntese hepática mais rapidamente que a albumina sérica?',
+        q: 'Por que o Tempo de Protrombina (TP/INR, via extrínseca + comum) detecta falência aguda da síntese hepática mais rapidamente que a albumina sérica?',
         opts: [
           'Porque os fatores de coagulação sintetizados no fígado (como o Fator VII, meia-vida ~6 horas) têm renovação muito mais rápida que a albumina (meia-vida de ~20 dias).',
           'Porque a albumina sérica é sintetizada principalmente pelos túbulos renais e baço, enquanto os fatores da via extrínseca dependem exclusivamente dos hepatócitos.',
@@ -2939,7 +2953,7 @@
         exp: 'POMC é clivada em ACTH + α-MSH; a perda do feedback negativo do cortisol eleva ambos, estimulando os melanócitos.'
       },
       {
-        q: 'Qual combinação de enzimas confirma que a elevação de Fosfatase Alcalina (FA) tem origem hepatobiliar e não óssea?',
+        q: 'Qual combinação de enzimas sugere que a elevação de Fosfatase Alcalina (FA) tem origem hepatobiliar e não óssea?',
         opts: [
           'Elevação concomitante de Gama-Glutamiltransferase (GGT), pois a GGT está presente nos canalículos biliares e ausente no tecido ósseo.',
           'Elevação isolada de Creatina Quinase (CK) total, uma vez que a fração CK-MB é secretada exclusivamente pelo epitélio dos ductos biliares.',
@@ -2947,7 +2961,7 @@
           'Elevação da relação albumina/creatinina urinária (RAC), confirmando que a fosfatase alcalina é de origem placentária ou renal.'
         ],
         ans: 0,
-        exp: 'FA sobe em osso e via biliar; GGT não existe no osso, confirmando origem hepatobiliar quando ambas estão elevadas.'
+        exp: 'FA sobe em osso e via biliar; GGT não vem do osso, então FA + GGT altas apoiam origem hepatobiliar — sem confirmar sozinhas, pois a GGT também sobe com álcool e fármacos.'
       },
       {
         q: 'No Diabetes Insipidus por deficiência de ADH, como se apresentam a densidade urinária e o sódio sérico?',
@@ -3016,15 +3030,15 @@
         exp: 'Hipovolemia + hipocalemia fazem o rim reter Na⁺ e bicarbonato excretando H⁺ na urina (acidúria paradoxal), perpetuando a alcalose.'
       },
       {
-        q: 'Qual enzima sérica é mais indicada para confirmar necrose muscular esquelética aguda (rabdomiólise) após trauma ou exercício extenuante?',
+        q: 'Qual enzima sérica é mais indicada para apoiar o diagnóstico de necrose muscular esquelética aguda (rabdomiólise) após trauma ou exercício extenuante?',
         opts: [
-          'Creatina Quinase (CK), que se eleva intensamente na lesão muscular esquelética e cardíaca (frequentemente acompanhada de aumento secundário de AST).',
+          'Creatina Quinase total (CK), que se eleva intensamente na lesão muscular esquelética (fração MM; frequentemente com aumento secundário de AST) — diferente da CK-MB, fração enriquecida no miocárdio.',
           'Gama-Glutamiltransferase (GGT), enzima específica das fibras musculares estriadas que se eleva paralelamente à fosfatase alcalina óssea.',
           'Lipase sérica, hidrolase abundante no sarcolema muscular que permanece elevada por 14 dias após lesões por esmagamento ou rabdomiólise.',
           'Alanina Aminotransferase (ALT), marcador exclusivo da integridade das miofibrilas esqueléticas que não sofre alteração nas hepatites virais.'
         ],
         ans: 0,
-        exp: 'CK é o marcador clássico de lesão muscular (rabdomiólise) e miocárdica.'
+        exp: 'CK total é o marcador clássico de lesão muscular esquelética (rabdomiólise); CK-MB é a fração enriquecida no miocárdio (mas também existe no esquelético) e, no infarto, a troponina é preferida.'
       },
       {
         q: 'Qual conjunto de exames urinários no EAS é característico de um adolescente com Diabetes Mellitus Tipo 1 recém-descompensado?',
@@ -3134,7 +3148,7 @@
     }
 
     // =========================================================================
-    // BANCO 6: 10 CASOS INÉDITOS DE NÍVEL DIFÍCIL — TESTE FINAL SEM OPÇÕES (ABA 7)
+    // BANCO 6: 10 CASOS DE NÍVEL DIFÍCIL — TESTE FINAL SEM OPÇÕES (ABA 7)
     // =========================================================================
     const FINAL_TEST_CASES = [
       {
@@ -3177,7 +3191,7 @@
         keywords: ['pancreatite', 'pancreatite aguda'],
         canonicalAnswer: 'Pancreatite Aguda (secundária à Hipertrigliceridemia Grave)',
         hint: 'Lipase > 3x o limite superior com dor em faixa e triglicerídeos > 1.000 mg/dL.',
-        explanation: 'A elevação da lipase sérica para 1.120 U/L (> 3x o limite superior) associada à dor epigástrica em faixa confirma Pancreatite Aguda. Com ALT e FA normais, a etiologia é a hipertrigliceridemia grave (2.140 mg/dL), cuja hidrólise local libera ácidos graxos livres tóxicos ao pâncreas.'
+        explanation: 'A elevação da lipase sérica para 1.120 U/L (> 3x o limite superior) associada à dor epigástrica em faixa sustenta fortemente Pancreatite Aguda (critério enzimático: lipase OU amilase > 3× LSN). Com ALT e FA normais, a etiologia é a hipertrigliceridemia grave (2.140 mg/dL), cuja hidrólise local libera ácidos graxos livres tóxicos ao pâncreas.'
       },
       {
         module: '🫀 Vias Biliares & Bilirrubinas',
@@ -3191,7 +3205,7 @@
         keywords: ['colestase', 'sindrome colestatica', 'obstrucao biliar', 'coledocolitiase'],
         canonicalAnswer: 'Síndrome Colestática (Colestase)',
         hint: 'Elevação desproporcional de FA e GGT com predomínio de bilirrubina conjugada (direta), colúria e acolia.',
-        explanation: 'A elevação marcada e conjunta de FA (560 U/L) e GGT (410 U/L) confirma origem hepatobiliar canalicular. O impedimento do fluxo biliar provoca refluxo de bilirrubina direta hidrossolúvel para o sangue (colúria), ausência de estercobilina fecal (acolia) e deposição cutânea de sais biliares (prurido).'
+        explanation: 'A elevação marcada e conjunta de FA (560 U/L) e GGT (410 U/L) apoia origem hepatobiliar canalicular (a GGT isolada não confirma: álcool/fármacos também a elevam). O impedimento do fluxo biliar provoca refluxo de bilirrubina direta hidrossolúvel para o sangue (colúria), ausência de estercobilina fecal (acolia) e prurido colestático (mecanismo multifatorial, não só sais biliares na pele).'
       },
       {
         module: '💧 Equilíbrio Hidroeletrolítico',
@@ -3232,7 +3246,7 @@
         keywords: ['cirrose', 'cirrose hepatica', 'insuficiencia hepatica'],
         canonicalAnswer: 'Cirrose Hepática Descompensada (Insuficiência Hepática Crônica)',
         hint: 'Falência de síntese hepática (albumina baixa + INR alargado) com ponte beta-gama na eletroforese.',
-        explanation: 'A fibrose cirrótica compromete a capacidade de síntese dos hepatócitos (queda de albumina para 2,3 g/dL e alargamento do INR para 2,1 por déficit de fatores II, VII, IX e X), enquanto a hipergamaglobulinemia policlonal (ponte β-γ) mantém as proteínas totais normais.'
+        explanation: 'A fibrose cirrótica compromete a capacidade de síntese dos hepatócitos (queda de albumina para 2,3 g/dL e alargamento do INR para 2,1 por déficit de fatores da via extrínseca/comum — VII, X, V e II; o IX, da via intrínseca, não entra no TP), enquanto a hipergamaglobulinemia policlonal (ponte β-γ) mantém as proteínas totais normais.'
       },
       {
         module: '🍬 Glicídios & Emergência Metabólica',
@@ -3245,8 +3259,8 @@
         ],
         keywords: ['cetoacidose', 'cetoacidose diabetica', 'cad'],
         canonicalAnswer: 'Cetoacidose Diabética (CAD)',
-        hint: 'Tríade de hiperglicemia, acidose metabólica (pH < 7,30; HCO₃⁻ < 15) e cetonemia intensa, com lipase normal.',
-        explanation: 'A deficiência absoluta de insulina somada ao excesso de glucagon/contrarreguladores desencadeia lipólise maciça e cetogênese hepática (ácidos acetoacético e β-hidroxibutírico), gerando acidose metabólica grave (pH 7,25, HCO₃⁻ 9) com compensação respiratória adequada (PaCO₂ 21, pela fórmula de Winter), respiração de Kussmaul e lipase normal.'
+        hint: 'Tríade de hiperglicemia, acidose metabólica (pH < 7,30; HCO₃⁻ < 15) e cetonemia intensa, sem critério enzimático de pancreatite neste caso.',
+        explanation: 'A deficiência absoluta de insulina somada ao excesso de glucagon/contrarreguladores desencadeia lipólise maciça e cetogênese hepática (ácidos acetoacético e β-hidroxibutírico), gerando acidose metabólica grave (pH 7,25, HCO₃⁻ 9) com compensação respiratória adequada (PaCO₂ 21, pela fórmula de Winter), respiração de Kussmaul, sem critério enzimático de pancreatite neste caso (a lipase pode subir na CAD sem pancreatite).'
       },
       {
         module: '🫘 Glomerulopatias & Proteínas',
@@ -3266,7 +3280,7 @@
         module: '🧪 Enzimas & Músculo Esquelético',
         patient: 'Homem, 27 anos, após realizar treino físico extenuante sem hidratação adequada, relata dor muscular intensa nas coxas, fraqueza e emissão de urina escura de cor marrom-avermelhada.',
         exams: [
-          { name: 'Creatina Quinase (CK Total)', value: '28.500 U/L (↑↑↑)', ref: '30–200 U/L' },
+          { name: 'Creatina Quinase (CK Total)', value: '28.500 U/L (↑↑↑)', ref: '30–200 U/L (ilustrativo; varia por sexo/método)' },
           { name: 'AST (TGO) / ALT (TGP)', value: '620 / 115 U/L (↑↑)', ref: '≤ 40 / ≤ 41 U/L' },
           { name: 'Potássio Sérico (K⁺)', value: '5,9 mEq/L (↑)', ref: '3,5–5,0 mEq/L' },
           { name: 'EAS (Fita Reagente)', value: 'Hemoglobina/Mioglobina +++ (sem hemácias)', ref: 'Negativo' }
@@ -3301,7 +3315,7 @@
             <div class="text-5xl">🎓🧬</div>
             <h3 class="text-2xl font-black text-slate-900">Teste Final Concluído!</h3>
             <p class="text-sm sm:text-base text-slate-600">
-              Você acertou <strong>${state.finalTestScore} de ${FINAL_TEST_CASES.length} casos clínicos inéditos (${pct}%)</strong> sem nenhuma alternativa de apoio!
+              Você acertou <strong>${state.finalTestScore} de ${FINAL_TEST_CASES.length} casos clínicos sem alternativas (${pct}%)</strong> sem nenhuma alternativa de apoio!
             </p>
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-700 max-w-lg mx-auto">
               ${pct >= 80
@@ -3321,7 +3335,7 @@
         <div class="max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold pb-3 border-b border-slate-100">
             <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">${item.module}</span>
-            <span class="font-mono-lab text-slate-600">Caso Inédito ${state.finalTestIndex + 1} / ${FINAL_TEST_CASES.length}</span>
+            <span class="font-mono-lab text-slate-600">Caso ${state.finalTestIndex + 1} / ${FINAL_TEST_CASES.length}</span>
           </div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
@@ -3381,7 +3395,7 @@
 
           <div id="finaltest-next-wrap" class="hidden text-right">
             <button onclick="nextFinalTestCase()" class="px-6 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm cursor-pointer">
-              Próximo Caso Inédito →
+              Próximo Caso →
             </button>
           </div>
         </div>
@@ -3417,7 +3431,7 @@
         state.finalTestScore++;
         if (badge) badge.textContent = `${state.finalTestScore}/${FINAL_TEST_CASES.length}`;
         addXP(40);
-        showToast('Diagnóstico exato sem opções! +40 XP', '🎉');
+        showToast('Você acertou o diagnóstico do caso, sem opções! +40 XP', '🎉');
         fb.classList.add('bg-emerald-50', 'border-2', 'border-emerald-300', 'text-emerald-950');
         fb.innerHTML = `
           <div class="font-black text-base mb-1">🎉 Parabéns! Você acertou em cheio! (+40 XP)</div>
@@ -3474,10 +3488,10 @@
   </script>
 
 <!-- BioPlay: voltar ao hub -->
-<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:40;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
 
 <!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
-<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="../assets/musica/bioquimica.mp3" loop preload="none"></audio>
 <script>
 (function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
@@ -3485,12 +3499,29 @@ function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
-<script src="../assets/bioplay-sync.js"></script>
+<script src="../assets/bioplay-sync.js?v=3"></script>
 <script>BioPlaySync.register('bioquimica', ['bioquimica_progress_v1']);</script>
 <script>
 (function () {
   var KEY = 'bioquimica_progress_v1';
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw || raw.length > 262144) return {};
+      var data = JSON.parse(raw);
+      return (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+    } catch (e) { return {}; }
+  }
+  function num(v, min, max) {
+    return (typeof v === 'number' && isFinite(v) && v >= min && v <= max) ? v : null;
+  }
+  function cleanSet(v) {
+    if (!Array.isArray(v)) return new Set();
+    return new Set(v.slice(0, 500).filter(function (x) {
+      return (typeof x === 'string' && x.length <= 100) ||
+             (Number.isInteger(x) && x >= 0 && x <= 10000);
+    }));
+  }
   function save(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
   
   var saved = load();
@@ -3505,10 +3536,31 @@ a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
     data.termsWrongSet = Array.from(state.termsWrongSet);
     save(data);
   }
-  FIELDS.forEach(function (f) { if (f in saved) state[f] = saved[f]; });
-  if (Array.isArray(saved.completedCases)) state.completedCases = new Set(saved.completedCases);
-  if (Array.isArray(saved.termsCorrectSet)) state.termsCorrectSet = new Set(saved.termsCorrectSet);
-  if (Array.isArray(saved.termsWrongSet)) state.termsWrongSet = new Set(saved.termsWrongSet);
+  var NUM_RANGES = { xp: [0, 1000000], termsQueuePos: [0, 10000],
+    syndromeIndex: [0, 10000], syndromeScore: [0, 10000],
+    symptomsIndex: [0, 10000], symptomsScore: [0, 10000],
+    quizIndex: [0, 10000], quizScore: [0, 10000],
+    finalTestIndex: [0, 10000], finalTestScore: [0, 10000] };
+  var STR_FIELDS = ['selectedCaseId', 'caseFilter', 'termsMode', 'termsGroup'];
+  FIELDS.forEach(function (f) {
+    if (!(f in saved)) return;
+    if (NUM_RANGES[f]) {
+      var n = num(saved[f], NUM_RANGES[f][0], NUM_RANGES[f][1]);
+      if (n !== null) state[f] = Math.floor(n);
+    } else if (STR_FIELDS.indexOf(f) >= 0) {
+      if (typeof saved[f] === 'string' && saved[f].length <= 100) state[f] = saved[f];
+    } else if (f === 'friedewaldCurrent') {
+      var fc = saved[f];
+      if (fc && typeof fc === 'object' && !Array.isArray(fc)) {
+        var ct = num(fc.ct, 0, 2000), hdl = num(fc.hdl, 0, 500), tg = num(fc.tg, 0, 5000);
+        if (ct !== null && hdl !== null && tg !== null)
+          state.friedewaldCurrent = { ct: ct, hdl: hdl, tg: tg };
+      }
+    }
+  });
+  state.completedCases = cleanSet(saved.completedCases);
+  state.termsCorrectSet = cleanSet(saved.termsCorrectSet);
+  state.termsWrongSet = cleanSet(saved.termsWrongSet);
   try { renderCaseList(); renderCaseDetail(); } catch (e) {}
 
   setInterval(persist, 2000);
@@ -3516,5 +3568,6 @@ a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
   window.addEventListener('beforeunload', persist);
 })();
 </script>
+<script src="../assets/bioplay-a11y.js?v=2" data-contrast="light"></script>
 </body>
 </html>
