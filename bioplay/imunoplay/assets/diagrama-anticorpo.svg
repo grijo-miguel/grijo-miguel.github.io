@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 792" role="img" aria-label="Diagrama da estrutura de um anticorpo com regiões Fab e Fc, cadeias pesadas e leves, dobradiça e pontes dissulfeto">
+  <rect width="1000" height="792" rx="24" fill="#f8fafc"/>
+  <text x="500" y="52" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#0f172a">Estrutura de um anticorpo (unidade básica, tipo IgG)</text>
+
+  <!-- cadeias leves (verde, externas) -->
+  <path d="M372 348 L248 176" stroke="#16a34a" stroke-width="34" stroke-linecap="round"/>
+  <path d="M628 348 L752 176" stroke="#16a34a" stroke-width="34" stroke-linecap="round"/>
+  <path d="M300 252 L248 176" stroke="#4ade80" stroke-width="34" stroke-linecap="round"/>
+  <path d="M700 252 L752 176" stroke="#4ade80" stroke-width="34" stroke-linecap="round"/>
+  <!-- cadeias pesadas (azul) -->
+  <path d="M452 372 L330 158" stroke="#2563eb" stroke-width="38" stroke-linecap="round"/>
+  <path d="M548 372 L670 158" stroke="#2563eb" stroke-width="38" stroke-linecap="round"/>
+  <path d="M376 240 L330 158" stroke="#7dd3fc" stroke-width="38" stroke-linecap="round"/>
+  <path d="M624 240 L670 158" stroke="#7dd3fc" stroke-width="38" stroke-linecap="round"/>
+  <path d="M462 392 L462 656" stroke="#1d4ed8" stroke-width="42" stroke-linecap="round"/>
+  <path d="M538 392 L538 656" stroke="#1d4ed8" stroke-width="42" stroke-linecap="round"/>
+  <path d="M462 524 L462 656" stroke="#1e3a8a" stroke-width="42" stroke-linecap="round"/>
+  <path d="M538 524 L538 656" stroke="#1e3a8a" stroke-width="42" stroke-linecap="round"/>
+  <!-- dobradiça -->
+  <path d="M452 372 Q462 392 462 410 M548 372 Q538 392 538 410" stroke="#f59e0b" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- pontes dissulfeto -->
+  <g stroke="#dc2626" stroke-width="4" stroke-dasharray="7 6">
+    <line x1="398" y1="318" x2="430" y2="300"/>
+    <line x1="602" y1="318" x2="570" y2="300"/>
+    <line x1="484" y1="404" x2="516" y2="404"/>
+    <line x1="484" y1="428" x2="516" y2="428"/>
+  </g>
+  <!-- terminações -->
+  <g font-family="Inter, Arial, sans-serif" font-size="21" fill="#334155">
+    <text x="300" y="128">NH₂</text>
+    <text x="648" y="128">NH₂</text>
+    <text x="196" y="162">NH₂</text>
+    <text x="762" y="162">NH₂</text>
+    <text x="392" y="700">COOH</text>
+    <text x="548" y="700">COOH</text>
+    <text x="330" y="392">COOH</text>
+    <text x="612" y="392">COOH</text>
+  </g>
+  <!-- rótulos -->
+  <g font-family="Inter, Arial, sans-serif" font-size="23" fill="#0f172a">
+    <text x="500" y="104" text-anchor="middle" font-weight="700">Sítio de ligação ao antígeno (VL + VH)</text>
+    <text x="70" y="250" font-weight="700" fill="#15803d">Cadeia leve</text>
+    <text x="70" y="282" font-size="20" fill="#475569">VL + CL</text>
+    <text x="792" y="250" font-weight="700" fill="#1d4ed8">Cadeia pesada</text>
+    <text x="792" y="282" font-size="20" fill="#475569">VH · CH1 · dobradiça</text>
+    <text x="792" y="310" font-size="20" fill="#475569">CH2 · CH3</text>
+    <text x="640" y="420" font-weight="700" fill="#b45309">Dobradiça</text>
+    <text x="640" y="452" font-size="20" fill="#475569">pontes dissulfeto (S–S)</text>
+    <text x="96" y="470" font-size="42" font-weight="800" fill="#0369a1">Fab</text>
+    <text x="96" y="502" font-size="20" fill="#475569">liga o antígeno</text>
+    <text x="826" y="580" font-size="42" font-weight="800" fill="#0369a1">Fc</text>
+    <text x="770" y="612" font-size="20" fill="#475569">funções efetoras</text>
+  </g>
+  <g stroke="#64748b" stroke-width="2.5">
+    <line x1="205" y1="242" x2="292" y2="240"/>
+    <line x1="788" y1="242" x2="668" y2="240"/>
+    <line x1="636" y1="412" x2="556" y2="402"/>
+    <path d="M180 150 L180 380 M168 150 L192 150 M168 380 L192 380" fill="none"/>
+    <path d="M820 400 L820 656 M808 400 L832 400 M808 656 L832 656" fill="none"/>
+  </g>
+  <text x="500" y="748" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="19" fill="#64748b">Pontas claras = regiões variáveis (VL/VH) · restante = regiões constantes (CL e CH1–CH3)</text>
+<text x="500" y="772" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" fill="#64748b">IgM e IgE têm um domínio CH a mais e sem dobradiça típica · tamanhos fora de escala, recurso didático</text></svg>

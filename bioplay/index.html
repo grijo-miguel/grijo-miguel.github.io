@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Bioplay — Hub Integrador de Ciências Biológicas</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -97,6 +98,14 @@
       </nav>
     </div>
   </header>
+
+  <!-- Login BioPlay: progresso sincronizado entre aparelhos (opcional) -->
+  <section class="border-b border-neutral-200 dark:border-neutral-800 bg-brand-green-light/60 dark:bg-neutral-900/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <!-- login Supabase: ativar apos SQL + aprovacao do Miguel --><div id="bioplay-login" style="display:none"></div>
+      <p style="display:none" class="text-center text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Entre para guardar seu progresso nos projetos e continuar em outro aparelho. Sem login, tudo continua salvo neste navegador.</p>
+    </div>
+  </section>
 
   <main id="topo" class="flex-1">
     <!-- Hero Section Compacto (pula direto para os sites) -->
@@ -260,7 +269,7 @@
         <!-- Preenchido via JS -->
       </div>
       <div class="p-4 sm:px-6 bg-neutral-50 dark:bg-neutral-950/60 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-end gap-3">
-        <button onclick="closeDetailsModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors">
+        <button onclick="closeDetailsModal()" aria-label="Fechar detalhes" class="px-4 py-2 rounded-xl text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors">
           Fechar
         </button>
         <a id="details-open-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand-green hover:bg-brand-green-dark transition-colors shadow-md">
@@ -445,17 +454,36 @@
     let activeCategory = 'Todos';
     let customLinks = loadLinks();
 
+    // Segurança: só aceita http/https ou caminho relativo (nada de javascript:/data:)
+    function sanitizeLink(val) {
+      if (typeof val !== 'string') return '';
+      const v = val.trim().slice(0, 2048);
+      if (!v) return '';
+      if (/^(https?:)?\/\//i.test(v)) {
+        try { const u = new URL(v.startsWith('//') ? 'https:' + v : v);
+              return (u.protocol === 'http:' || u.protocol === 'https:') ? v : ''; }
+        catch (_) { return ''; }
+      }
+      if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return ''; // qualquer outro esquema é descartado
+      return v; // caminho relativo
+    }
+    function sanitizeLinks(obj) {
+      const out = {};
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+      PROJECTS.forEach(p => { const v = sanitizeLink(obj[p.id]); if (v) out[p.id] = v; });
+      return out;
+    }
     function loadLinks() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_LINKS_KEY));
-        if (saved && typeof saved === 'object') return saved;
+        return sanitizeLinks(saved);
       } catch (_) {}
       return {};
     }
 
     function getProjectUrl(project) {
-      const val = customLinks[project.id];
-      return (val && val.trim()) ? val.trim() : project.defaultUrl;
+      const val = sanitizeLink(customLinks[project.id]);
+      return val || project.defaultUrl;
     }
 
     // Tema Claro / Escuro (Tema Claro como padrão alegre)
@@ -646,8 +674,8 @@
 
     function saveSingleLink(projectId) {
       const input = document.getElementById('quick-link-input');
-      const val = input.value.trim();
-      customLinks[projectId] = val;
+      const val = sanitizeLink(input.value);
+      if (val) customLinks[projectId] = val; else delete customLinks[projectId];
       localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(customLinks));
       document.getElementById('details-open-btn').href = val || PROJECTS.find(p => p.id === projectId).defaultUrl;
       renderProjects();
@@ -688,7 +716,7 @@
       const inputs = document.querySelectorAll('.link-config-input');
       inputs.forEach(inp => {
         const id = inp.getAttribute('data-project-id');
-        customLinks[id] = inp.value.trim();
+        const v = sanitizeLink(inp.value); if (v) customLinks[id] = v; else delete customLinks[id];
       });
       localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(customLinks));
       renderProjects();
@@ -723,7 +751,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (parsed && typeof parsed === 'object') {
-            customLinks = parsed;
+            customLinks = sanitizeLinks(parsed);
             localStorage.setItem(STORAGE_LINKS_KEY, JSON.stringify(customLinks));
             renderProjects();
             openLinksModal();
@@ -770,5 +798,17 @@
 
 <!-- BioPlay: voltar ao hub -->
 <a href="../" aria-label="Voltar ao início" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; Início</a>
+
+<!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<audio id="bioplay-musica" src="assets/musica/hub.mp3" loop preload="none"></audio>
+<script>
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
+b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
+a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
+</script>
+<script src="assets/bioplay-sync.js"></script>
+<script>BioPlaySync.register('hub', ['bioplay_custom_links_v1', 'bioplay_theme_v1', 'bioplay_musica']);</script>
 </body>
 </html>

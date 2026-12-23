@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Embriologia em Missão — Avaliação Teórica 3 (BIO 241)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,6 +42,10 @@
       filter: brightness(1.08);
       transform-origin: center;
     }
+    .fig-real { margin: 0; }
+    .fig-real img { width: 100%; height: auto; border-radius: 0.75rem; border: 1px solid #e2e8f0; background: #fff; }
+    .fig-real figcaption { font-size: 11px; color: #64748b; line-height: 1.45; margin-top: 6px; }
+    .fig-real figcaption .cred { color: #94a3b8; }
     .blank-pill {
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -138,6 +143,10 @@
 
       <!-- Banner Introdutório & Mapa de Questões -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <figure class="fig-real mb-4">
+          <img src="../assets/capas/embriologia.webp" alt="Ilustração das etapas do desenvolvimento embrionário, do zigoto ao feto" class="w-full h-36 sm:h-48 object-cover" loading="lazy" />
+          <figcaption>Do zigoto ao feto: as etapas do desenvolvimento embrionário estudadas nesta missão. <span class="cred">Ilustração decorativa gerada para o BioPlay.</span></figcaption>
+        </figure>
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
             <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg mb-1.5">
@@ -209,6 +218,9 @@
             <div id="q-hotspot-info" class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950 leading-relaxed">
               <strong class="font-bold text-sky-800">💡 Dica Visual:</strong> Clique em qualquer parte colorida do esquema acima para inspecionar seus detalhes anatômicos e histológicos.
             </div>
+
+            <!-- Figura científica real do tema da questão -->
+            <div id="q-figure"></div>
           </div>
         </div>
 
@@ -446,7 +458,7 @@
           },
           {
             title: "Face Materna (Cotilédones)",
-            text: "Voltada para a parede uterina; apresenta aspecto rugoso e avermelhado, dividida por sulcos em 15 a 20 lobos chamados cotilédones."
+            text: "Voltada para a parede uterina; apresenta aspecto rugoso e avermelhado, dividida por sulcos em 15 a 20 lobos chamados cotilédones. Nota: 15–20 é a versão da prova (Moore/Langman); Carlson descreve até ~35 lóbulos, conforme o critério de contagem — na prova, responda 15–20."
           },
           {
             title: "Origem Dupla (Componentes)",
@@ -483,7 +495,7 @@
           },
           {
             title: "O que muda na Quaternária?",
-            text: "Na segunda metade da gestação, o citotrofoblasto degenera/desaparece na maior parte dos vilos e o tecido conjuntivo diminui drasticamente."
+            text: "Na segunda metade da gestação (versão da prova/Moore), o citotrofoblasto degenera/desaparece na maior parte dos vilos e o tecido conjuntivo diminui drasticamente. Nota: Langman/Carlson descrevem esse adelgaçamento já a partir do início do 4º mês, de forma progressiva — na prova, responda segunda metade."
           },
           {
             title: "Resultado Estrutural",
@@ -827,6 +839,20 @@
     // =========================================================================
     // NAVEGAÇÃO ENTRE MODOS
     // =========================================================================
+    // Figuras científicas reais (Wikimedia Commons) por questão — créditos em assets/CREDITOS.md
+    const QUESTION_FIGURES = {
+      q1_placenta_previa: { src: "placenta-previa.webp", alt: "Diagrama comparando a localização normal da placenta com a placenta prévia cobrindo o colo do útero", caption: "Localização normal da placenta (esquerda) × placenta prévia (direita). Na figura, a cobertura do orifício interno é completa (total); na prévia parcial da questão, a cobertura é só parcial.", credit: "OpenStax College, CC BY 3.0, via Wikimedia Commons; rótulos traduzidos." },
+      q2_placenta_anatomia: { src: "placenta-cotiledones.webp", alt: "Corte da placenta mostrando placa coriônica, membrana amniótica, cordão umbilical, cotilédones, septos, vilosidades coriônicas e decídua basal", caption: "Anatomia da placenta: face fetal (placa coriônica, âmnio e cordão umbilical) × face materna (decídua basal), com cotilédones separados por septos placentários e vilosidades no espaço interviloso. Nota de divergência: prova/Moore/Langman = 15–20 cotilédones; Carlson = até ~35 lóbulos (critério de contagem diferente).", credit: "Liu et al., CC BY 4.0, via Wikimedia Commons (recorte do painel A); rótulos traduzidos." },
+      q3_vilosidades: { src: "vilosidade-histologia.webp", alt: "Micrografia anotada de vilosidade coriônica a termo mostrando a barreira materno-fetal delgada", caption: "Vilosidade coriônica a termo (histologia): sinciciotrofoblasto, citotrofoblasto residual e capilar fetal próximo à superfície — a barreira materno-fetal delgada da vilosidade quaternária. Nota: a prova/Moore situa a quaternária na segunda metade da gestação; Langman/Carlson já veem adelgaçamento desde o início do 4º mês.", credit: "Mikael Häggström, CC0, via Wikimedia Commons; rótulos traduzidos." },
+      q4_teratogenos: { src: "aedes-aegypti.webp", alt: "Foto do mosquito Aedes aegypti picando a pele humana", caption: "Aedes aegypti, vetor do vírus Zika — o agente teratogênico infeccioso do surto de microcefalia no Brasil em 2016.", credit: "US Department of Agriculture, domínio público, via Wikimedia Commons." },
+      q5_periodos_criticos: { src: "embriogenese.webp", alt: "Diagrama das etapas iniciais do desenvolvimento embrionário humano, do ovo fertilizado ao disco bilaminar", caption: "Embriogênese inicial, dia a dia: implantação (~dia 6), disco bilaminar (dia 8), linha primitiva (~dia 15), primeiros somitos (~dia 20), tubo cardíaco batendo e fusão das pregas neurais (dias 21–23) e fechamento dos neuróporos (cranial 24–25; caudal 26–28) — abrindo a organogênese (3ª–8ª semana), o período de máxima sensibilidade.", credit: "Diagrama próprio, com dias corrigidos por Langman (13ª ed.) e Moore (8ª ed.); sequência inspirada em Jrockley, domínio público." },
+      q6_diagnostico: { src: "ultrassom-fetal.webp", alt: "Ilustração de ultrassonografia obstétrica com imagem do feto no monitor", caption: "Ultrassonografia obstétrica: ondas sonoras geram a imagem do feto em tempo real, sem radiação ionizante.", credit: "BruceBlaus, CC BY-SA 4.0, via Wikimedia Commons; rótulos traduzidos." },
+      q7_camadas: { src: "camadas-germinativas.webp", alt: "Quadro dos derivados das três camadas germinativas: ectoderma, mesoderma e endoderma", caption: "Derivados das três camadas germinativas. Atenção à pegadinha: córtex da suprarrenal é MESODERMA; medula da suprarrenal é crista neural (ectoderma).", credit: "Diagrama próprio baseado em Langman (13ª ed.), Moore (8ª ed.) e Carlson." },
+      q8_intestino: { src: "intestino-primitivo-esquema.webp", alt: "Esquema simplificado do intestino primitivo: intestino anterior, médio e posterior, com membrana orofaríngea, divertículo respiratório, ducto vitelino, cloaca e membrana cloacal, e os derivados de cada região", caption: "Intestino primitivo (esquema simplificado): anterior, médio e posterior e seus derivados. O intestino faríngeo é a porção cranial do anterior, da membrana orofaríngea ao divertículo respiratório.", credit: "Diagrama próprio baseado em Langman (13ª ed.), Moore (8ª ed.) e Carlson." },
+      q9_face: { src: "arcos-faringeos-esquema.webp", alt: "Esquema dos arcos faríngeos 1, 2, 3, 4 e 6 com nervo craniano e derivados principais de cada arco, e os derivados das bolsas faríngeas", caption: "Arcos faríngeos 1–6 (esquema simplificado; o 5º é rudimentar): nervo e derivados principais de cada arco — o 1º origina as proeminências maxilares e mandibulares da face (diagrama interativo acima).", credit: "Diagrama próprio baseado em Langman (13ª ed.), Moore (8ª ed.) e Carlson." },
+      q10_arco_histologia: { src: "faringe-corte.webp", alt: "Cortes do embrião mostrando estomodeu, membrana orofaríngea, bolsas faríngeas e os arcos faríngeos", caption: "Painel A (sagital): estomodeu (ectoderma) e faringe primitiva (endoderma) separados pela membrana orofaríngea. Painel B (assoalho da faringe): arcos 1, 2, 3, 4 e 6, com bolsas por dentro e sulcos por fora.", credit: "Danowitz et al., CC BY 4.0, via Wikimedia Commons; rótulos traduzidos." }
+    };
+
     function switchMode(mode) {
       ["mission", "lab", "exam"].forEach(m => {
         document.getElementById(`view-${m}`).classList.add("hidden");
@@ -901,6 +927,12 @@
 
       // Diagrama SVG Interativo
       document.getElementById("q-visual-container").innerHTML = getInteractiveSVG(q.visualType);
+      const qf = QUESTION_FIGURES[q.visualType];
+      document.getElementById("q-figure").innerHTML = qf ? `
+        <figure class="fig-real">
+          <img src="assets/${qf.src}" alt="${qf.alt}" loading="lazy" />
+          <figcaption>${qf.caption} <span class="cred">${qf.credit}</span></figcaption>
+        </figure>` : "";
       document.getElementById("q-hotspot-info").innerHTML = `<strong class="font-bold text-sky-800">💡 Dica Visual:</strong> Clique em qualquer parte destacada do esquema acima para ler a explicação anatômica.`;
 
       // Passo 1: Etapas de Raciocínio
@@ -1439,8 +1471,11 @@
     const LAB_MODELS = {
       placenta_previa: {
         title: "Comparativo Clínico: Placenta Prévia & Graus de Acretismo (Q1 e Q2)",
-        desc: "Na Questão 1 da prova, a paciente apresentou placenta prévia parcial + acretismo na 25ª semana. Veja como diferenciar os graus de localização e invasão:",
+        desc: "Na Questão 1 da prova, a paciente apresentou placenta prévia parcial + acretismo na 25ª semana. Veja como diferenciar os graus de localização e invasão. (A figura de cotilédones da Q2 fica na trilha da questão; aqui, a anatomia/circulação placentária.)",
         svg: getInteractiveSVG("q1_placenta_previa"),
+figures: [
+          { src: "placenta-anatomia.webp", alt: "Diagrama da placenta com detalhe das vilosidades coriônicas, âmnio, córion, saco vitelino e vasos umbilicais e uterinos", caption: "Placenta e circulação materno-fetal: vilosidades coriônicas banhadas pelo sangue materno no espaço interviloso; artérias e veia umbilicais levam o sangue fetal. É a decídua basal deficiente que permite o acretismo.", credit: "OpenStax College, CC BY 3.0, via Wikimedia Commons; rótulos traduzidos." }
+        ],
         cards: [
           { label: "Placenta Prévia Total", detail: "Recobre completamente o orifício interno do colo uterino (impede parto vaginal)." },
           { label: "Placenta Prévia Parcial (Prova)", detail: "Recobre parcialmente o orifício interno do colo uterino." },
@@ -1452,17 +1487,24 @@
         title: "Evolução das Vilosidades Coriônicas: Primária → Quaternária (Q3)",
         desc: "Entenda a sequência completa da etapa vilosa até o final da gestação:",
         svg: getInteractiveSVG("q3_vilosidades"),
+figures: [
+          { src: "placenta-primeiro-trimestre.webp", alt: "Esquema da placenta no primeiro trimestre, com vilosidades espessas e citotrofoblasto contínuo", caption: "1º trimestre (5–10 semanas): vilosidades com citotrofoblasto contínuo (VCTB) sob o sinciciotrofoblasto (STB) e mesênquima abundante — barreira espessa (terciária).", credit: "Silini et al., CC BY 4.0, via Wikimedia Commons; rótulos traduzidos." },
+          { src: "placenta-a-termo.webp", alt: "Esquema da placenta a termo, com vilosidades terminais e capilares próximos à superfície", caption: "A termo (37–40 semanas): vilosidades terminais com capilares encostados no sinciciotrofoblasto (STB) e citotrofoblasto descontínuo — barreira delgada (quaternária).", credit: "Silini et al., CC BY 4.0, via Wikimedia Commons; rótulos traduzidos." }
+        ],
         cards: [
-          { label: "Vilosidade Primária (11–13 dias)", detail: "Eixo central de citotrofoblasto revestido externamente por sinciciotrofoblasto." },
-          { label: "Vilosidade Secundária (16 dias)", detail: "Invasão do eixo citotrofoblástico por mesênquima (mesoderma extraembrionário)." },
-          { label: "Vilosidade Terciária (21 dias)", detail: "Diferenciação de vasos sanguíneos fetais (capilares) no interior do eixo mesenquimal." },
-          { label: "Vilosidade Quaternária (Prova Q3)", detail: "Degeneração do citotrofoblasto e redução do conjuntivo -> membrana placentária fina e máxima troca materno-fetal." }
+          { label: "Vilosidade Primária (fim da 2ª semana)", detail: "Eixo central de citotrofoblasto revestido externamente por sinciciotrofoblasto." },
+          { label: "Vilosidade Secundária (início da 3ª semana)", detail: "Invasão do eixo citotrofoblástico por mesênquima (mesoderma extraembrionário)." },
+          { label: "Vilosidade Terciária (fim da 3ª semana)", detail: "Diferenciação de vasos sanguíneos fetais (capilares) no interior do eixo mesenquimal." },
+          { label: "Vilosidade Quaternária (Prova Q3)", detail: "Na segunda metade da gestação (prova/Moore; Langman/Carlson: adelgaçamento progressivo desde o início do 4º mês): degeneração do citotrofoblasto e redução do conjuntivo, com membrana placentária fina e máxima troca materno-fetal." }
         ]
       },
       teratogenese: {
         title: "Teratologia, Agentes Infecciosos & Períodos Críticos (Q4, Q5 e Q6)",
         desc: "Resumo visual para acertar qualquer pergunta sobre malformações, períodos críticos e diagnóstico pré-natal:",
         svg: getInteractiveSVG("q5_periodos_criticos"),
+figures: [
+          { src: "embriogenese.webp", alt: "Linha do tempo da embriogênese inicial, da fertilização ao dobramento e aos arcos faríngeos", caption: "Embriogênese inicial dia a dia — linha primitiva ~dia 15, somitos ~dia 20, coração batendo dias 21–23 e neuróporos fechando dias 24–28; a organogênese (3ª–8ª semana) é a janela de máxima sensibilidade aos teratógenos.", credit: "Diagrama próprio, com dias corrigidos por Langman (13ª ed.) e Moore (8ª ed.)." }
+        ],
         cards: [
           { label: "Agentes Infecciosos (TORCH + Zika)", detail: "Vírus Zika (microcefalia em 2016), Rubéola (catarata, surdez, cardiopatia), Citomegalovírus, Toxoplasma gondii." },
           { label: "Período Embrionário (3ª–8ª sem)", detail: "Organogênese: pico máximo de suscetibilidade para malformações morfológicas graves." },
@@ -1474,17 +1516,23 @@
         title: "Mapa Rápido das Camadas Germinativas (Gastrulação → Organogênese) (Q7)",
         desc: "Memorize pelo menos 3 derivados de cada folheto embrionário:",
         svg: getInteractiveSVG("q7_camadas"),
+figures: [
+          { src: "anexos-embrionarios.webp", alt: "Esquema dos anexos embrionários: âmnio, cavidade amniótica, saco vitelino, alantoide, córion com vilosidades e decídua", caption: "Anexos embrionários: âmnio e cavidade amniótica ao redor do embrião, saco vitelino, alantoide/pedúnculo embrionário e córion (trofoblasto + mesoderma extraembrionário) com vilosidades voltadas à decídua.", credit: "Diagrama próprio baseado em Langman (13ª ed.), Moore (8ª ed.) e Carlson." }
+        ],
         cards: [
           { label: "Ectoderma Superficial", detail: "Epiderme, cabelos, unhas, glândulas sudoríparas/mamárias, cristalino e esmalte dos dentes." },
-          { label: "Neuroectoderma & Crista Neural", detail: "SNC (encéfalo/medula), retina, gânglios nervosos, melanócitos e cartilagens dos arcos faríngeos." },
-          { label: "Mesoderma (Paraxial, Interm., Lateral)", detail: "Músculos, ossos, derme, rins e gônadas, coração, vasos sanguíneos e células do sangue." },
+          { label: "Neuroectoderma & Crista Neural", detail: "SNC (encéfalo/medula), retina, gânglios nervosos, melanócitos, cartilagens dos arcos faríngeos e medula da suprarrenal." },
+          { label: "Mesoderma (Paraxial, Interm., Lateral)", detail: "Músculos, ossos, derme, rins e gônadas, coração, vasos, células do sangue, baço e córtex da suprarrenal." },
           { label: "Endoderma", detail: "Epitélio dos sistemas digestório e respiratório, fígado, pâncreas, tireoide, paratireoides e timo." }
         ]
       },
       faringeo: {
         title: "Aparelho Faríngeo: Arcos, Bolsas, Sulcos e Face (Q8, Q9 e Q10)",
-        desc: "Não confunda os componentes externos, internos e mesenquimais do aparelho faríngeo:",
+        desc: "Não confunda os componentes externos, internos e mesenquimais do aparelho faríngeo. (Esquemas do intestino primitivo na Q8 e dos derivados dos arcos na Q9; aqui, o corte da faringe.)",
         svg: getInteractiveSVG("q9_face"),
+figures: [
+          { src: "faringe-corte.webp", alt: "Cortes do embrião mostrando estomodeu, membrana orofaríngea, bolsas e sulcos faríngeos e os arcos 1, 2, 3, 4 e 6", caption: "Intestino faríngeo (da membrana orofaríngea ao divertículo respiratório, futuro laringe/traqueia): bolsas endodérmicas por dentro, sulcos ectodérmicos por fora e arcos 1, 2, 3, 4 e 6.", credit: "Danowitz et al., CC BY 4.0, via Wikimedia Commons; rótulos traduzidos." }
+        ],
         cards: [
           { label: "1º Arco (Mandibular) • NC V", detail: "Origina proeminências maxilares e mandibulares, martelo, bigorna e músculos da mastigação." },
           { label: "2º Arco (Hioideo) • NC VII", detail: "Origina estribo, processo estiloide, parte superior do hioide e músculos da expressão facial." },
@@ -1511,8 +1559,12 @@
           <div class="lg:col-span-5 space-y-3">
             <h3 class="text-lg font-extrabold text-slate-900">${data.title}</h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${data.desc}</p>
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-center">
-              ${data.svg}
+            <div class="space-y-4">
+              ${(data.figures || []).map(f => `
+                <figure class="fig-real">
+                  <img src="assets/${f.src}" alt="${f.alt}" loading="lazy" />
+                  <figcaption>${f.caption} <span class="cred">${f.credit}</span></figcaption>
+                </figure>`).join("")}
             </div>
           </div>
           <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -1590,5 +1642,51 @@
 
 <!-- BioPlay: voltar ao hub -->
 <a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+
+<!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<audio id="bioplay-musica" src="../assets/musica/embriologia.mp3" loop preload="none"></audio>
+<script>
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
+b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
+a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
+</script>
+<script src="../assets/bioplay-sync.js"></script>
+<script>BioPlaySync.register('embriologia', ['embriologia_progress_v1']);</script>
+<script>
+(function () {
+  var KEY = 'embriologia_progress_v1';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  
+  var saved = load();
+  function persist() {
+    save({ xp: xp, currentQIndex: currentQIndex,
+           completedQuestions: Array.from(completedQuestions),
+           userBlanks: userBlanks, quizAnswered: quizAnswered });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof saved.xp === 'number') xp = saved.xp;
+    if (Array.isArray(saved.completedQuestions)) completedQuestions = new Set(saved.completedQuestions);
+    if (saved.userBlanks && typeof saved.userBlanks === 'object') {
+      Object.keys(saved.userBlanks).forEach(function (k) {
+        if (Array.isArray(saved.userBlanks[k])) userBlanks[k] = saved.userBlanks[k];
+      });
+    }
+    if (saved.quizAnswered && typeof saved.quizAnswered === 'object') quizAnswered = saved.quizAnswered;
+    try {
+      document.getElementById('xp-display').textContent = xp + ' XP';
+      renderQuestionPills();
+      loadQuestion(typeof saved.currentQIndex === 'number' ? saved.currentQIndex : 0);
+      renderExamList();
+    } catch (e) {}
+  });
+
+  setInterval(persist, 2000);
+  document.addEventListener('click', function () { setTimeout(persist, 300); }, true);
+  window.addEventListener('beforeunload', persist);
+})();
+</script>
 </body>
 </html>

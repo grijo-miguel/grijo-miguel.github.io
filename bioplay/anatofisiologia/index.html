@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
     <title>AnatoFisiologia dos Tecidos | Guia Didático Passo a Passo</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
     
     <script>
         tailwind.config = {
@@ -40,6 +41,16 @@
         .animate-fade-in {
             animation: fadeIn 0.3s ease-out forwards;
         }
+        .fig-card { background:#fff; border:1px solid #e2e8f0; border-radius:1rem; overflow:hidden; box-shadow:0 1px 2px rgba(15,23,42,.05); max-width:780px; margin-inline:auto; width:100%; }
+        .fig-card img { width:100%; height:auto; max-height:540px; object-fit:contain; background:#fff; display:block; }
+        .fig-card figcaption { padding:.65rem .9rem; font-size:.8rem; line-height:1.45; color:#475569; }
+        .fig-credit { display:block; margin-top:.2rem; font-size:.68rem; color:#94a3b8; }
+        .cell-fig { margin:-1.25rem -1.25rem 1rem; }
+        @media (min-width:640px){ .cell-fig{ margin:-1.5rem -1.5rem 1rem; } }
+        .cell-fig img { width:100%; height:260px; object-fit:contain; object-position:center; background:#f7ecdc; display:block; }
+        .cell-fig figcaption { padding:.55rem 1.25rem 0; font-size:.75rem; line-height:1.4; color:#64748b; }
+        #hero-figure img { width:100%; height:190px; object-fit:cover; display:block; }
+        @media (min-width:768px){ #hero-figure img{ height:210px; } }
     </style>
 </head>
 <body id="app-body" class="bg-sky-50/40 text-slate-800 antialiased min-h-screen flex flex-col transition-colors duration-500">
@@ -113,9 +124,10 @@
                         A barreira protetora e seletiva do nosso corpo.
                     </p>
                 </div>
-                <div id="hero-icon-box" class="hidden md:flex w-16 h-16 rounded-2xl bg-white/15 items-center justify-center text-3xl shrink-0">
-                    <i class="fa-solid fa-layer-group"></i>
-                </div>
+                <figure id="hero-figure" class="w-full md:w-80 shrink-0 rounded-2xl overflow-hidden bg-white/10 shadow-md">
+                    <img id="hero-img" src="assets/hero-epitelial.webp" alt="Micrografia de epitélio estratificado pavimentoso" loading="eager">
+                    <figcaption id="hero-caption" class="text-[11px] leading-snug text-white/90 px-3 py-2"></figcaption>
+                </figure>
             </div>
         </div>
 
@@ -148,6 +160,87 @@
 
     <!-- Banco de Dados Didático e Motor da Aplicação -->
     <script>
+
+        // =========================================================================
+        // IMAGENS (2026-12-23): micrografias/diagramas livres (Wikimedia Commons)
+        // e ilustrações geradas sem rótulos. Fontes e licenças em assets/CREDITOS.md
+        // =========================================================================
+        const HERO_IMAGES = {
+            epitelial: { src: "assets/hero-epitelial.webp", alt: "Micrografia de epitélio estratificado pavimentoso", caption: "Lâmina real: epitélio estratificado pavimentoso não queratinizado — muitas camadas, células achatando até a superfície, com núcleos até a última camada.", credit: "Berkshire Community College Bioscience Image Library, CC0, via Wikimedia Commons" },
+            conjuntivo: { src: "assets/hero-conjuntivo.svg", alt: "Diagrama de tecido conjuntivo frouxo areolar com fibras esparsas", caption: "Diagrama: tecido conjuntivo frouxo (areolar) — fibras colágenas esparsas e muita substância fundamental entre elas, com fibroblasto, macrófago e mastócito (versão ampliada e rotulada no Passo 3).", credit: "Diagrama próprio, baseado no Junqueira & Carneiro (Cap. 5)" },
+            muscular: { src: "assets/hero-muscular.webp", alt: "Micrografia de fibras musculares esqueléticas", caption: "Lâmina real: fibras musculares esqueléticas — estriações transversais e núcleos na periferia.", credit: "Community College Bioscience, CC0, via Wikimedia Commons" },
+            nervoso: { src: "assets/hero-nervoso.webp", alt: "Micrografia de feixe de nervo em corte longitudinal", caption: "Lâmina real: feixe de nervo em corte longitudinal — fibras nervosas correndo em paralelo, com núcleos alongados das células de Schwann.", credit: "Berkshire Community College Bioscience Image Library, CC0, via Wikimedia Commons" },
+            termos: { src: "../assets/capas/anatofisiologia.webp", alt: "Ilustração das camadas de um tecido", caption: "Ilustração das camadas de um tecido (capa do projeto).", credit: "Ilustração gerada por IA" },
+            prefixos: { src: "../assets/capas/anatofisiologia.webp", alt: "Ilustração das camadas de um tecido", caption: "Ilustração das camadas de um tecido (capa do projeto).", credit: "Ilustração gerada por IA" },
+            creditos: { src: "../assets/capas/anatofisiologia.webp", alt: "Ilustração das camadas de um tecido", caption: "Ilustração das camadas de um tecido (capa do projeto).", credit: "Ilustração gerada por IA" }
+        };
+
+        const PART_FIGURES = {
+            "epi-p1": [
+                { src: "assets/epitelio-estratificado-ilustracao.webp", alt: "Ilustração em corte de epitélio estratificado pavimentoso sobre a membrana basal", caption: "Corte de um epitélio estratificado: células basais cúbicas embaixo, achatando conforme sobem, apoiadas na membrana basal — sem vasos dentro do epitélio.", credit: "Ilustração gerada por IA, sem rótulos" }
+            ],
+            "epi-p3": [
+                { src: "assets/tipos-epitelio.svg", alt: "Quadro dos tipos de epitélio de revestimento do Junqueira", caption: "Os tipos de epitélio de revestimento do Junqueira & Carneiro (Cap. 4, Tabela 4.2): simples pavimentoso, cúbico e colunar; pseudoestratificado; estratificado pavimentoso não queratinizado e queratinizado; estratificado cúbico/colunar (raro, em ductos); e de transição. O estratificado prismático/colunar, também raro, aparece na conjuntiva do olho.", credit: "Diagrama próprio, baseado na Tabela 4.2 do Junqueira & Carneiro (Cap. 4)" },
+                { src: "assets/pseudoestratificado.svg", alt: "Diagrama de epitélio pseudoestratificado colunar ciliado com células caliciformes", caption: "Epitélio pseudoestratificado colunar ciliado da traqueia, agora com as células caliciformes (muco): os núcleos em alturas diferentes dão a falsa impressão de várias camadas, mas todas as células — colunares ciliadas, caliciformes e basais — tocam a lâmina basal; só as basais não alcançam a superfície.", credit: "Diagrama próprio, baseado no Junqueira & Carneiro (Cap. 4)" },
+                { src: "assets/epitelio-transicao.svg", alt: "Diagrama do epitélio de transição com a bexiga vazia e cheia", caption: "Epitélio de transição (urotélio): com a bexiga vazia, as células superficiais são globosas, em abóbada; com a bexiga cheia, elas se achatam e o epitélio afina (Junqueira & Carneiro, Cap. 4).", credit: "Diagrama próprio, baseado na descrição do Junqueira & Carneiro (Cap. 4)" }
+            ],
+            "conj-p3": [
+                { src: "assets/hero-conjuntivo.svg", alt: "Diagrama rotulado de tecido conjuntivo frouxo areolar", caption: "Tecido conjuntivo frouxo (areolar), em diagrama: poucas fibras colágenas esparsas, fibras elásticas finas e muita substância fundamental (gel) entre elas — o contrário do tecido denso, dominado por feixes de colágeno. Fibroblasto, macrófago, mastócito e capilar completam o quadro.", credit: "Diagrama próprio, baseado no Junqueira & Carneiro (Cap. 5)" }
+            ],
+            "conj-p4": [
+                { src: "assets/esfregaco-sanguineo.webp", alt: "Esfregaço sanguíneo humano corado por Giemsa", caption: "Esfregaço sanguíneo real (Giemsa): hemácias em massa, leucócitos de núcleo roxo e plaquetas como pontinhos entre elas.", credit: "Keith Chambers, CC BY-SA 3.0, via Wikimedia Commons" }
+            ],
+            "musc-p3": [
+                { src: "assets/sarcomero.svg", alt: "Diagrama do sarcômero relaxado e contraído", caption: "O sarcômero relaxado (cima) e contraído (baixo): os filamentos de actina deslizam sobre os de miosina, a banda I e a zona H encurtam e os discos Z se aproximam.", credit: "Redesenho em português a partir de David Richfield (Slashme), CC BY-SA 3.0, via Wikimedia Commons" }
+            ],
+            "musc-p4": [
+                { src: "assets/musculo-cardiaco-discos.svg", alt: "Diagrama de músculo cardíaco com discos intercalares", caption: "Músculo cardíaco em diagrama (não é lâmina): fibras ramificadas e estriadas, núcleo central em cada célula e os discos intercalares escuros e escalonados ligando uma célula à outra — na lâmina real eles são bem mais discretos.", credit: "Diagrama próprio, baseado no Junqueira & Carneiro (Cap. 10)" }
+            ],
+            "nerv-p1": [
+                { src: "assets/neuronio.svg", alt: "Diagrama de neurônio e células da glia ao lado de micrografia de tecido nervoso", caption: "Tecido nervoso: neurônio cercado pelas células da glia (esquerda, redesenho) e a lâmina real correspondente (direita, micrografia original).", credit: "Redesenho em português a partir de OpenStax College, CC BY 3.0, via Wikimedia Commons" }
+            ],
+            "nerv-p3": [
+                { src: "assets/potencial-acao.svg", alt: "Gráfico do potencial de ação: despolarização, repolarização e período refratário", caption: "A curva do potencial de ação num neurônio típico, como no gráfico: repouso −70 mV, limiar −55 mV e pico de +40 mV. No Guyton os números mudam conforme o local: a fibra nervosa calibrosa parte de −90 mV, com limiar de −65 mV e pico em torno de +35 mV (Cap. 5), enquanto o corpo celular (soma) do neurônio fica em −65 mV em repouso (Cap. 46). Ou seja: −65 mV é o limiar da fibra calibrosa e, ao mesmo tempo, o repouso do soma — a curva é a mesma, os valores é que dependem da fibra.", credit: "Redesenho em português a partir de Chris 73 / Diberri / tiZom, CC BY-SA 3.0, via Wikimedia Commons" }
+            ],
+            "nerv-p4": [
+                { src: "assets/sinapse.svg", alt: "Diagrama de uma sinapse química", caption: "A sinapse química: vesículas liberam o neurotransmissor na fenda sináptica e ele encontra os receptores do outro lado, no dendrito.", credit: "Redesenho em português a partir de Thomas Splettstoesser, CC BY-SA 4.0, via Wikimedia Commons" }
+            ]
+        };
+
+        const CELL_IMAGES = {
+            "Queratinócitos": { src: "assets/celula-queratinocito.webp", caption: "Queratinócito da camada espinhosa: núcleo central, filamentos de queratina (tonofilamentos) e projeções com desmossomos que dão o aspecto espinhoso." },
+            "Enterócitos (Células Absortivas Intestinais)": { src: "assets/celula-enterocito.webp", caption: "Enterócito colunar com a borda em escova de microvilosidades no topo." },
+            "Células Caliciformes": { src: "assets/celula-caliciforme.webp", caption: "Célula caliciforme em forma de cálice, cheia de grânulos de mucina no topo." },
+            "Células Ciliadas Respiratórias": { src: "assets/celula-ciliada-respiratoria.webp", caption: "Célula colunar respiratória com cílios móveis na superfície apical." },
+            "Pneumócitos Tipo I e Tipo II": { src: "assets/celula-pneumocitos.webp", caption: "Parede do alvéolo: pneumócito I bem fininho (troca gasosa) ao lado do pneumócito II arredondado, com corpos lamelares de surfactante." },
+            "Células Endoteliais (Endotélio)": { src: "assets/celula-endotelial.webp", caption: "Célula endotelial em lâmina bem fina forrando um capilar (epitélio simples pavimentoso), núcleo alongado junto à parede e uma hemácia no lúmen." },
+            "Células Acinares e Células Endócrinas": { src: "assets/celula-acinar-endocrina.webp", caption: "Ácino de células secretoras em volta de um lúmenzinho, ao lado de uma célula endócrina cheia de grânulos junto a um capilar." },
+            "Fibroblastos (e Fibrócitos)": { src: "assets/celula-fibroblasto.webp", caption: "Fibroblasto fusiforme cercado pelas fibras de colágeno que ele fabrica." },
+            "Macrófagos": { src: "assets/celula-macrofago.webp", caption: "Macrófago englobando uma bactéria por fagocitose." },
+            "Mastócitos": { src: "assets/celula-mastocito.webp", caption: "Mastócito lotado de grânulos escuros de histamina e heparina." },
+            "Plasmócitos": { src: "assets/celula-plasmocito.webp", caption: "Plasmócito: citoplasma basófilo cheio de retículo endoplasmático rugoso e núcleo excêntrico com cromatina em roda de carroça." },
+            "Adipócitos": { src: "assets/celula-adipocito.webp", caption: "Adipócito dominado por uma gotona de gordura, núcleo achatado na periferia." },
+            "Condroblastos e Condrócitos": { src: "assets/celula-condrocito.webp", caption: "Condrócitos dentro de lacunas na matriz azulada da cartilagem." },
+            "Osteoblastos, Osteócitos e Osteoclastos": { src: "assets/celula-osso-trio.svg", caption: "O trio do osso em diagrama: osteoblastos cúbicos alinhados na superfície de formação, sobre o osteoide; osteócito dentro da lacuna (pouco maior que a célula), ligado pelos canalículos; e osteoclasto gigante multinucleado dentro da lacuna de Howship, a depressão que ele escava na superfície do osso.", credit: "Diagrama próprio, baseado no Junqueira & Carneiro (Cap. 8)" },
+            "Hemácias, Leucócitos e Plaquetas": { src: "assets/celula-sangue-trio.webp", caption: "Hemácias bicôncavas sem núcleo, um neutrófilo de núcleo lobulado e fragmentos de plaquetas." },
+            "Fibra Muscular Estriada Esquelética": { src: "assets/celula-fibra-esqueletica.webp", caption: "Fibra esquelética longa e estriada, com muitos núcleos na periferia." },
+            "Cardiomiócito (Fibra Estriada Cardíaca)": { src: "assets/celula-cardiomiocito.webp", caption: "Cardiomiócito ramificado e estriado, núcleo central e disco intercalar escuro ligando à vizinha." },
+            "Fibra Muscular Lisa (Miócito Liso)": { src: "assets/celula-fibra-lisa.webp", caption: "Fibra lisa fusiforme, núcleo central alongado e nenhuma estriação." },
+            "Células Satélites (Células-Tronco Musculares)": { src: "assets/celula-satelite.webp", caption: "Célula satélite em meia-lua abraçando a superfície da fibra muscular." },
+            "Oligodendrócitos": { src: "assets/celula-oligodendrocito.webp", caption: "Oligodendrócito abraçando vários axônios do SNC com bainhas de mielina ao mesmo tempo." },
+            "Células de Schwann": { src: "assets/celula-schwann.webp", caption: "Célula de Schwann enrolando um único segmento de axônio periférico em mielina." },
+            "Astrócitos": { src: "assets/celula-astrocito.webp", caption: "Astrócito estrelado com pés vasculares abraçando um capilar cerebral." },
+            "Micróglia": { src: "assets/celula-microglia.webp", caption: "Micróglia: corpo pequeno e alongado, núcleo escuro alongado e prolongamentos curtos e irregulares de vigilância — bem menor e menos estrelada que o astrócito." },
+            "Células Ependimárias": { src: "assets/celula-ependimaria.webp", caption: "Células ependimárias cúbicas/colunares ciliadas forrando a cavidade por onde circula o líquor." }
+        };
+
+        function figureHTML(fig) {
+            return `<figure class="fig-card">
+                <img src="${fig.src}" alt="${fig.alt}" loading="lazy">
+                <figcaption>${fig.caption}<span class="fig-credit">${fig.credit}</span></figcaption>
+            </figure>`;
+        }
+
         const DATABASE = {
             // =========================================================================
             // 1. TECIDO EPITELIAL (TEMA: AZUL-CELESTE / TURQUESA - REVESTIMENTO & FLUIDOS)
@@ -263,9 +356,9 @@
                                 analogy: "É só responder duas perguntas simples: 'Quantos andares tem?' e 'Qual o formato da célula do último andar?'",
                                 content: "Os anatomistas dão dois sobrenomes para cada epitélio de revestimento:",
                                 bullets: [
-                                    "<strong>Pergunta 1 — Número de Camadas:</strong> <em>Simples</em> (apenas 1 camada de células, ótimo para deixar coisas passarem fácil); <em>Estratificado</em> (várias camadas empilhadas, ótimo para aguentar atrito e pancada); <em>Pseudoestratificado</em> (parece ter várias camadas porque os núcleos ficam em alturas diferentes, mas todas as células encostam no chão/lâmina basal).",
+                                    "<strong>Pergunta 1 — Número de Camadas:</strong> <em>Simples</em> (apenas 1 camada de células, ótimo para deixar coisas passarem fácil); <em>Estratificado</em> (várias camadas empilhadas, ótimo para aguentar atrito e pancada); <em>Pseudoestratificado</em> (parece ter várias camadas porque os núcleos ficam em alturas diferentes, mas todas as células encostam no chão/lâmina basal; na traqueia é colunar ciliado, com células caliciformes).",
                                     "<strong>Pergunta 2 — Formato da Célula da Superfície:</strong> <em>Pavimentoso</em> (achatado igual piso/ladrilho); <em>Cúbico</em> (quadradinho igual dado); <em>Colunar ou Prismático</em> (alto igual coluna/prédio).",
-                                    "<strong>Caso Especial — Epitélio de Transição (Urotélio):</strong> Exclusivo da bexiga e ureteres. Quando a bexiga está vazia, as células parecem balões redondos; quando enche de urina, elas esticam e ficam achatadas sem rasgar!"
+                                    "<strong>Caso Especial — Epitélio de Transição (Urotélio):</strong> Reveste a bexiga, os ureteres e o início da uretra. Quando a bexiga está vazia, as células superficiais são globosas, em abóbada; quando enche de urina, elas se achatam e o epitélio afina sem rasgar!"
                                 ]
                             },
                             {
@@ -875,7 +968,7 @@
                                 name: "Astrócitos",
                                 location: "Sistema Nervoso Central (entre neurônios e vasos sanguíneos)",
                                 role: "Nutrição, limpeza química e Barreira Hematoencefálica",
-                                description: "São células em formato de estrela que abraçam os capilares sanguíneos do cérebro formando a <strong>Barreira Hematoencefálica</strong> (um filtro rigoroso que impede toxinas do sangue de chegarem aos neurônios). Também limpam o excesso de potássio e neurotransmissores após cada impulso."
+                                description: "São células em formato de estrela cujos pés vasculares abraçam os capilares sanguíneos do cérebro, participando da <strong>Barreira Hematoencefálica</strong> (a vedação principal é das junções oclusivas entre as células endoteliais do capilar). Também limpam o excesso de potássio e neurotransmissores após cada impulso."
                             },
                             {
                                 name: "Micróglia",
@@ -887,7 +980,7 @@
                                 name: "Células Ependimárias",
                                 location: "Revestimento dos ventrículos cerebrais e canal da medula",
                                 role: "Produção e circulação do Líquor (Líquido Cefalorraquidiano)",
-                                description: "Formam uma camada parecida com um epitélio cúbico ciliado dentro das cavidades do cérebro. No plexo coroide, produzem o <strong>líquor</strong> (o líquido que amortece o cérebro contra pancadas), e seus cílios ajudam a mantê-lo circulando."
+                                description: "Formam uma camada parecida com um epitélio cúbico/colunar, em alguns locais ciliado, revestindo os ventrículos e o canal central da medula. O <strong>líquor</strong> é secretado pelo plexo coroide (epitélio cúbico simples sobre tecido conjuntivo vascularizado), e os cílios ependimários ajudam a fazê-lo circular."
                             }
                         ]
                     },
@@ -895,13 +988,13 @@
                         id: "nerv-p3",
                         label: "Passo 3: O Impulso Elétrico (Potencial de Ação)",
                         title: "Como Nasce a Eletricidade no Neurônio (Guyton Cap. 5)",
-                        summary: "Entenda de forma simples o que é o potencial de repouso (-90 mV), a despolarização pelo Sódio e a repolarização pelo Potássio.",
+                        summary: "Entenda de forma simples o que é o potencial de repouso (-90 mV na fibra nervosa calibrosa do Guyton), a despolarização pelo Sódio e a repolarização pelo Potássio.",
                         steps: [
                             {
                                 stepNum: "1",
-                                heading: "O Estado de Repouso (-90 mV): Uma Bateria Carregada",
+                                heading: "O Estado de Repouso (-90 mV na fibra calibrosa): Uma Bateria Carregada",
                                 analogy: "O neurônio em repouso é como uma pilha carregada: cheio de Sódio (Na⁺) esperando do lado de fora e cheio de Potássio (K⁺) do lado de dentro.",
-                                content: "Quando o neurônio está quieto esperando um estímulo, o interior da sua membrana tem carga elétrica negativa (-90 milivolts) em relação ao lado de fora. Por quê?",
+                                content: "Quando a fibra nervosa calibrosa está quieta esperando um estímulo, o interior da sua membrana tem carga elétrica negativa (-90 milivolts, Guyton Cap. 5) em relação ao lado de fora. No corpo celular do neurônio o repouso é menos negativo, cerca de -65 mV (Guyton Cap. 46), e o gráfico da figura usa -70 mV, valor típico de neurônio — muda o número conforme a fibra, não o mecanismo. Por que o interior é negativo?",
                                 bullets: [
                                     "<strong>Bomba de Sódio e Potássio (Na⁺-K⁺ ATPase):</strong> Trabalha o tempo todo gastando ATP para jogar <strong>3 íons Sódio (Na⁺) para fora</strong> e puxar <strong>2 íons Potássio (K⁺) para dentro</strong>. Como sai mais carga positiva do que entra, o interior fica negativo.",
                                     "<strong>Vazamento de Potássio:</strong> Existem canais de vazamento que deixam um pouco de K⁺ escapar para fora, deixando proteínas negativas presas lá dentro e reforçando os -90 mV."
@@ -1378,7 +1471,15 @@
             document.getElementById('hero-badge').textContent = data.badge;
             document.getElementById('hero-title').textContent = data.title;
             document.getElementById('hero-subtitle').textContent = data.subtitle;
-            document.getElementById('hero-icon-box').innerHTML = `<i class="fa-solid ${data.icon}"></i>`;
+            const heroImg = HERO_IMAGES[tabKey];
+            if (heroImg) {
+                const imgEl = document.getElementById('hero-img');
+                imgEl.src = heroImg.src;
+                imgEl.alt = heroImg.alt;
+                imgEl.style.objectFit = heroImg.src.endsWith('.svg') ? 'contain' : 'cover';
+                imgEl.style.background = heroImg.src.endsWith('.svg') ? '#fdf6ec' : '';
+                document.getElementById('hero-caption').innerHTML = `${heroImg.caption} <span class="opacity-75">${heroImg.credit}</span>`;
+            }
 
             // Configura Sub-abas
             const subWrapper = document.getElementById('subtabs-wrapper');
@@ -1529,6 +1630,8 @@
                     <p class="text-xs sm:text-sm text-slate-600 mt-1">${part.summary}</p>
                 </div>
 
+                ${(PART_FIGURES[part.id] || []).length ? `<div class="grid grid-cols-1 ${(PART_FIGURES[part.id].length > 1) ? 'md:grid-cols-2' : ''} gap-5 mb-6">${PART_FIGURES[part.id].map(figureHTML).join('')}</div>` : ''}
+
                 <div class="space-y-6">
                     ${stepsHTML}
                 </div>
@@ -1550,8 +1653,12 @@
             const nextPart = partsList[currentIndex + 1];
 
             const cellsGridHTML = part.cells.map(cell => `
-                <div class="bg-white rounded-2xl border ${theme.cardBorder} p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                <div class="bg-white rounded-2xl border ${theme.cardBorder} p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
                     <div>
+                        ${CELL_IMAGES[cell.name] ? `<figure class="cell-fig">
+                            <img src="${CELL_IMAGES[cell.name].src}" alt="Ilustração de ${cell.name}" loading="lazy">
+                            <figcaption>${CELL_IMAGES[cell.name].caption}<span class="fig-credit">${CELL_IMAGES[cell.name].credit || 'Ilustração gerada por IA, sem rótulos — conferir na revisão.'}</span></figcaption>
+                        </figure>` : ''}
                         <div class="flex items-start justify-between gap-2 mb-3">
                             <div class="flex items-center gap-2.5">
                                 <div class="w-10 h-10 rounded-xl ${theme.badgeBg} border flex items-center justify-center shrink-0">
@@ -1977,6 +2084,19 @@
                                         </p>
                                     </div>
                                 </div>
+                                <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex items-start gap-4 mt-4">
+                                    <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0">
+                                        <i class="fa-solid fa-microscope"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-base">
+                                            Junqueira & Carneiro — Histologia Básica: Texto & Atlas (13ª Edição)
+                                        </h4>
+                                        <p class="text-sm text-slate-600 mt-1">
+                                            Luiz Carlos Junqueira e José Carneiro • Editora Guanabara Koogan. (Referência para a morfologia dos tecidos e das células e para a conferência das lâminas e legendas desta página. As imagens são micrografias e diagramas livres do Wikimedia Commons, redesenhos em português e ilustrações geradas por IA, cada uma com legenda e crédito junto à figura.)
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1989,5 +2109,42 @@
 
 <!-- BioPlay: voltar ao hub -->
 <a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+
+<!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<audio id="bioplay-musica" src="../assets/musica/anatofisiologia.mp3" loop preload="none"></audio>
+<script>
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
+b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
+a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
+</script>
+<script src="../assets/bioplay-sync.js"></script>
+<script>BioPlaySync.register('anatofisiologia', ['anatofisiologia_progress_v1']);</script>
+<script>
+(function () {
+  var KEY = 'anatofisiologia_progress_v1';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  
+  var saved = load();
+  function persist() {
+    save({ currentMainTab: state.currentMainTab, currentSubTab: state.currentSubTab,
+           quizAnswers: state.quizAnswers });
+  }
+  if (saved.quizAnswers && typeof saved.quizAnswers === 'object') state.quizAnswers = saved.quizAnswers;
+  try {
+    if (typeof saved.currentMainTab === 'string' && DATABASE[saved.currentMainTab]) {
+      selectMainTab(saved.currentMainTab);
+      if (typeof saved.currentSubTab === 'string') selectSubTab(saved.currentSubTab);
+    }
+    updateGlobalScore();
+  } catch (e) {}
+
+  setInterval(persist, 2000);
+  document.addEventListener('click', function () { setTimeout(persist, 300); }, true);
+  window.addEventListener('beforeunload', persist);
+})();
+</script>
 </body>
 </html>

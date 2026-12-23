@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>EcoEras — Eras Geológicas</title>
   <style>
     /* =====================================================================
@@ -379,7 +380,7 @@
       box-shadow: var(--shadow-sm);
     }
     .hotspot-popup {
-      position: absolute;
+      position: relative; margin: 10px 16px 14px;
       right: 16px;
       bottom: 16px;
       max-width: 340px;
@@ -397,6 +398,42 @@
     .hs-close {
       background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--text-muted); padding: 0 4px;
     }
+
+
+    /* ===== Imagens EcoEras (fotos/ilustrações) ===== */
+    .hero-photo { display:block; width:100%; height:clamp(220px,38vw,410px); object-fit:cover; }
+    .hero-credit { position:absolute; right:12px; bottom:10px; background:rgba(0,0,0,.55); color:#fff;
+      font-size:.68rem; padding:3px 9px; border-radius:999px; }
+    .hotspot-chips { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px 4px; }
+    .hotspot-chip { border:1.5px solid var(--bot-main); background:var(--bot-light); color:var(--bot-dark);
+      border-radius:999px; padding:7px 13px; font-size:.82rem; font-weight:700; cursor:pointer; }
+    .hotspot-chip:hover { background:#fff; }
+    .eco-figure { margin:0 0 14px; }
+    .eco-figure img { display:block; width:100%; height:230px; object-fit:cover; border-radius:14px;
+      border:1px solid var(--border-soft); }
+    .eco-figure figcaption { font-size:.78rem; color:var(--text-muted); margin-top:6px; line-height:1.4; }
+    .eco-figure .img-credit { opacity:.75; font-size:.7rem; }
+    .eco-figure.small img { height:170px; }
+    .eco-figure.contain img { height:auto; max-height:360px; object-fit:contain; background:#f3f7ee; }
+    .plant-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
+    .plant-strip figure { margin:0; }
+    .plant-strip img { width:100%; height:110px; object-fit:cover; border-radius:12px; display:block;
+      border:1px solid var(--border-soft); }
+    .plant-strip figcaption { font-size:.74rem; font-weight:700; color:var(--bot-dark); text-align:center; margin-top:4px; }
+    .pool-card .pool-thumb, .match-card .pool-thumb { display:block; width:100%; height:64px; object-fit:cover;
+      border-radius:8px; }
+    .thumb-figure { margin:0 0 8px; }
+    .thumb-figure figcaption { font-size:.72rem; font-weight:700; color:var(--text-main); margin-top:4px; line-height:1.3; }
+    .thumb-figure .img-credit { display:block; font-weight:400; font-size:.62rem; color:var(--text-muted); opacity:.8; }
+    .hero-caption { padding:8px 16px 0; font-size:.78rem; color:var(--text-muted); line-height:1.4; }
+    .hero-caption .img-credit { opacity:.75; font-size:.7rem; }
+    .sc-caption { display:block; font-size:.72rem; font-weight:700; color:var(--text-muted); margin:-4px 0 8px; line-height:1.3; }
+    .sc-caption .img-credit { display:block; font-weight:400; font-size:.62rem; opacity:.8; }
+    .strata-credits { font-size:.66rem; color:var(--text-muted); opacity:.85; margin-top:6px; line-height:1.45; }
+    .shortcut-card .sc-thumb { display:block; width:100%; height:96px; object-fit:cover; border-radius:10px; margin-bottom:10px; }
+    .strata-layer { background-size:cover; background-position:center; min-height:86px;
+      display:flex; flex-direction:column; justify-content:flex-end; text-shadow:0 1px 6px rgba(0,0,0,.75); }
+    @media (max-width:640px){ .plant-strip{grid-template-columns:repeat(2,1fr);} .eco-figure img{height:190px;} }
 
     .hero-body {
       padding: 24px 26px;
@@ -1017,171 +1054,18 @@
     <section id="tab-inicio" class="tab-panel active">
       <div class="hero-card">
         <div class="hero-scene-wrap">
-          <div class="hotspot-hint">💡 Clique nos pontos brilhantes para descobrir curiosidades!</div>
-
-          <!-- Cenário Hero SVG: Dinossauro, Plantas Jurássicas e Camadas com Fóssil -->
-          <svg class="hero-svg" viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cenário Jurássico com dinossauro simpático, samambaias, cicadófita e fóssil nas camadas rochosas">
-            <!-- Céu e Sol suave -->
-            <defs>
-              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ccebf6"/>
-                <stop offset="100%" stop-color="#eff8ea"/>
-              </linearGradient>
-              <linearGradient id="rock1" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#cbb28c"/>
-                <stop offset="100%" stop-color="#b5976c"/>
-              </linearGradient>
-              <linearGradient id="rock2" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#9e7f5a"/>
-                <stop offset="100%" stop-color="#836645"/>
-              </linearGradient>
-              <linearGradient id="rock3" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#6b533b"/>
-                <stop offset="100%" stop-color="#533f2d"/>
-              </linearGradient>
-            </defs>
-
-            <rect width="1000" height="255" fill="url(#skyGrad)"/>
-            <circle cx="835" cy="70" r="38" fill="#fef08a" opacity="0.9"/>
-            <circle cx="835" cy="70" r="52" fill="#fef08a" opacity="0.35"/>
-
-            <!-- Nuvens -->
-            <g fill="#ffffff" opacity="0.82">
-              <ellipse cx="180" cy="68" rx="46" ry="18"/>
-              <ellipse cx="212" cy="58" rx="30" ry="18"/>
-              <ellipse cx="590" cy="52" rx="40" ry="14"/>
-              <ellipse cx="622" cy="45" rx="24" ry="14"/>
-            </g>
-
-            <!-- Montanhas ao fundo -->
-            <path d="M0 240 L120 140 L250 220 L380 130 L520 225 L670 148 L820 215 L940 155 L1000 195 L1000 255 L0 255 Z" fill="#bcd6be" opacity="0.65"/>
-
-            <!-- Esporos flutuando -->
-            <circle class="anim-float" cx="150" cy="150" r="4" fill="#40916c"/>
-            <circle class="anim-float-delay" cx="310" cy="120" r="3.5" fill="#d97706"/>
-            <circle class="anim-float" cx="690" cy="140" r="4" fill="#40916c"/>
-            <circle class="anim-float-delay" cx="890" cy="160" r="3" fill="#2d6a4f"/>
-
-            <!-- Conífera ao fundo à esquerda -->
-            <g class="anim-sway-slow">
-              <rect x="82" y="155" width="14" height="90" fill="#6d4c41" rx="3"/>
-              <polygon points="89,68 42,160 136,160" fill="#2d6a4f"/>
-              <polygon points="89,96 48,182 130,182" fill="#3a7d5e"/>
-              <polygon points="89,126 54,205 124,205" fill="#40916c"/>
-            </g>
-
-            <!-- Árvore de Ginkgo à direita -->
-            <g class="anim-sway-slow">
-              <rect x="860" y="150" width="16" height="96" fill="#7c5a44" rx="4"/>
-              <circle cx="868" cy="128" r="34" fill="#eab308" opacity="0.85"/>
-              <circle cx="842" cy="142" r="24" fill="#ca8a04" opacity="0.8"/>
-              <circle cx="894" cy="142" r="24" fill="#facc15" opacity="0.85"/>
-            </g>
-
-            <!-- Gramado / Solo Jurássico -->
-            <path d="M0 242 Q250 228 500 242 T1000 242 L1000 262 L0 262 Z" fill="#52b788"/>
-
-            <!-- Camadas Sedimentares -->
-            <rect x="0" y="258" width="1000" height="44" fill="url(#rock1)"/>
-            <rect x="0" y="302" width="1000" height="48" fill="url(#rock2)"/>
-            <rect x="0" y="350" width="1000" height="50" fill="url(#rock3)"/>
-            <!-- Linhas estratigráficas -->
-            <path d="M0 302 Q300 296 600 304 T1000 300" stroke="#7a5f42" stroke-width="2" fill="none" opacity="0.5"/>
-            <path d="M0 350 Q280 356 620 347 T1000 352" stroke="#473524" stroke-width="2" fill="none" opacity="0.5"/>
-
-            <!-- Fóssil: Esqueleto simplificado de dinossauro na camada média -->
-            <g transform="translate(220, 310)" fill="#f3ede0" stroke="#e2d7c2" stroke-width="1.5">
-              <!-- Costelas / Coluna -->
-              <path d="M10 18 Q55 0 110 14 Q145 22 175 10" fill="none" stroke="#f3ede0" stroke-width="5" stroke-linecap="round"/>
-              <line x1="50" y1="10" x2="46" y2="28" stroke="#f3ede0" stroke-width="3.5" stroke-linecap="round"/>
-              <line x1="65" y1="8" x2="63" y2="28" stroke="#f3ede0" stroke-width="3.5" stroke-linecap="round"/>
-              <line x1="80" y1="9" x2="80" y2="28" stroke="#f3ede0" stroke-width="3.5" stroke-linecap="round"/>
-              <line x1="95" y1="11" x2="97" y2="26" stroke="#f3ede0" stroke-width="3.5" stroke-linecap="round"/>
-              <!-- Crânio fóssil -->
-              <ellipse cx="184" cy="12" rx="14" ry="9"/>
-              <circle cx="187" cy="10" r="3" fill="#836645" stroke="none"/>
-            </g>
-
-            <!-- Fóssil: Amonita na camada inferior -->
-            <g transform="translate(650, 372)" fill="none" stroke="#f3ede0" stroke-width="3">
-              <path d="M0 0 C6 -6 14 -6 16 2 C18 12 8 18 -2 16 C-14 14 -20 0 -14 -12 C-6 -24 14 -26 24 -12"/>
-            </g>
-            <!-- Concha / Trilobita na camada superior -->
-            <g transform="translate(490, 280)" fill="#f3ede0" opacity="0.88">
-              <ellipse cx="0" cy="0" rx="14" ry="8"/>
-              <line x1="-6" y1="-6" x2="-6" y2="6" stroke="#b5976c" stroke-width="1.5"/>
-              <line x1="0" y1="-8" x2="0" y2="8" stroke="#b5976c" stroke-width="1.5"/>
-              <line x1="6" y1="-6" x2="6" y2="6" stroke="#b5976c" stroke-width="1.5"/>
-            </g>
-
-            <!-- Samambaias (esquerda) -->
-            <g class="anim-sway" transform="translate(175, 245)">
-              <path d="M0 0 Q-18 -38 -52 -58" stroke="#2d6a4f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-              <path d="M-12 -18 Q-28 -26 -30 -36 Q-18 -30 -12 -18 Z" fill="#40916c"/>
-              <path d="M-24 -32 Q-42 -36 -44 -48 Q-30 -44 -24 -32 Z" fill="#52b788"/>
-              <path d="M0 0 Q16 -42 46 -62" stroke="#2d6a4f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-              <path d="M12 -18 Q28 -26 30 -38 Q18 -32 12 -18 Z" fill="#40916c"/>
-              <path d="M24 -36 Q42 -40 44 -52 Q30 -48 24 -36 Z" fill="#52b788"/>
-            </g>
-
-            <!-- Cicadófita (direita) -->
-            <g class="anim-sway" transform="translate(745, 245)">
-              <rect x="-12" y="-42" width="24" height="44" rx="8" fill="#8b5e3c"/>
-              <path d="M0 -38 Q-35 -68 -62 -56" stroke="#2d6a4f" stroke-width="6" fill="none" stroke-linecap="round"/>
-              <path d="M0 -38 Q-24 -86 -4 -102" stroke="#40916c" stroke-width="6" fill="none" stroke-linecap="round"/>
-              <path d="M0 -38 Q30 -82 58 -68" stroke="#2d6a4f" stroke-width="6" fill="none" stroke-linecap="round"/>
-              <path d="M0 -38 Q36 -54 66 -38" stroke="#52b788" stroke-width="5" fill="none" stroke-linecap="round"/>
-            </g>
-
-            <!-- Dinossauro Simpático (Saurópode / Diplodoco fofo) -->
-            <g transform="translate(465, 162)">
-              <!-- Cauda -->
-              <path d="M-40 42 Q-105 46 -138 68 Q-102 68 -36 58 Z" fill="#52b788"/>
-              <!-- Pernas -->
-              <rect x="-32" y="48" width="22" height="36" rx="10" fill="#2d6a4f"/>
-              <rect x="26" y="48" width="22" height="36" rx="10" fill="#2d6a4f"/>
-              <!-- Corpo -->
-              <ellipse cx="8" cy="36" rx="56" ry="34" fill="#40916c"/>
-              <ellipse cx="10" cy="44" rx="40" ry="18" fill="#95d5b2" opacity="0.65"/>
-              <!-- Manchas suaves -->
-              <circle cx="-12" cy="24" r="6" fill="#2d6a4f" opacity="0.5"/>
-              <circle cx="14" cy="18" r="8" fill="#2d6a4f" opacity="0.5"/>
-              <circle cx="32" cy="28" r="5" fill="#2d6a4f" opacity="0.5"/>
-              <!-- Pescoço e cabeça -->
-              <path d="M44 26 Q72 -24 98 -60 Q114 -68 122 -52 Q118 -42 96 -40 Q74 -2 62 40 Z" fill="#40916c"/>
-              <ellipse cx="114" cy="-54" rx="22" ry="15" fill="#40916c"/>
-              <!-- Olho e sorriso fofo -->
-              <circle cx="122" cy="-57" r="4.5" fill="#ffffff"/>
-              <circle cx="123" cy="-57" r="2.2" fill="#1f2937"/>
-              <path d="M120 -47 Q127 -44 132 -48" stroke="#1b4332" stroke-width="2" fill="none" stroke-linecap="round"/>
-              <!-- Ramo na boca -->
-              <path d="M132 -48 L146 -54" stroke="#2d6a4f" stroke-width="2"/>
-              <ellipse cx="148" cy="-55" rx="5" ry="3" fill="#74c69d"/>
-            </g>
-
-            <!-- Hotspots Clicáveis -->
-            <g class="hotspot" onclick="showHotspot('dino')" role="button" tabindex="0" aria-label="Curiosidade sobre o Dinossauro">
-              <circle class="hs-ring" cx="585" cy="112" r="17" fill="#d97706" opacity="0.45"/>
-              <circle cx="585" cy="112" r="9" fill="#d97706" stroke="#fff" stroke-width="2.5"/>
-            </g>
-            <g class="hotspot" onclick="showHotspot('samambaia')" role="button" tabindex="0" aria-label="Curiosidade sobre as Samambaias">
-              <circle class="hs-ring" cx="175" cy="212" r="17" fill="#2d6a4f" opacity="0.45"/>
-              <circle cx="175" cy="212" r="9" fill="#2d6a4f" stroke="#fff" stroke-width="2.5"/>
-            </g>
-            <g class="hotspot" onclick="showHotspot('cicadofita')" role="button" tabindex="0" aria-label="Curiosidade sobre a Cicadófita">
-              <circle class="hs-ring" cx="745" cy="192" r="17" fill="#40916c" opacity="0.45"/>
-              <circle cx="745" cy="192" r="9" fill="#40916c" stroke="#fff" stroke-width="2.5"/>
-            </g>
-            <g class="hotspot" onclick="showHotspot('fossil')" role="button" tabindex="0" aria-label="Curiosidade sobre o Fóssil">
-              <circle class="hs-ring" cx="340" cy="322" r="17" fill="#1e5f74" opacity="0.45"/>
-              <circle cx="340" cy="322" r="9" fill="#1e5f74" stroke="#fff" stroke-width="2.5"/>
-            </g>
-            <g class="hotspot" onclick="showHotspot('camadas')" role="button" tabindex="0" aria-label="Curiosidade sobre as Camadas Rochosas">
-              <circle class="hs-ring" cx="650" cy="370" r="17" fill="#4f46e5" opacity="0.45"/>
-              <circle cx="650" cy="370" r="9" fill="#4f46e5" stroke="#fff" stroke-width="2.5"/>
-            </g>
-          </svg>
-
+          <div class="hotspot-hint">💡 Toque em um tema abaixo da foto para descobrir curiosidades!</div>
+          <img class="hero-photo" src="../assets/capas/ecoeras.webp" alt="Esqueletos de dinossauros em um museu de história natural">
+        </div>
+        <p class="hero-caption">Crânio de dinossauro terópode em museu de história natural — os dinossauros são o símbolo do Mesozoico. <span class="img-credit">Foto: Pexels</span></p>
+        <div class="hotspot-chips" aria-label="Curiosidades">
+          <button class="hotspot-chip" onclick="showHotspot('dino')">🦕 Dinossauros</button>
+          <button class="hotspot-chip" onclick="showHotspot('samambaia')">🌿 Samambaias</button>
+          <button class="hotspot-chip" onclick="showHotspot('cicadofita')">🌴 Cicadófitas</button>
+          <button class="hotspot-chip" onclick="showHotspot('fossil')">🦴 Fósseis nas rochas</button>
+          <button class="hotspot-chip" onclick="showHotspot('camadas')">🐚 Amonitas &amp; camadas</button>
+        </div>
+        <div class="hero-scene-wrap" style="background:none;">
           <!-- Popup de Hotspot -->
           <div id="hotspot-popup" class="hotspot-popup" role="dialog" aria-live="polite">
             <h4>
@@ -1225,17 +1109,20 @@
       <!-- Atalhos dos 3 Jogos -->
       <div class="shortcuts-grid">
         <button class="shortcut-card bot" onclick="switchTab('botanica')">
-          <span class="sc-icon">🌱</span>
+          <img class="sc-thumb" src="assets/samambaia.webp" alt="Samambaias arborescentes em floresta atual" loading="lazy">
+          <span class="sc-caption">Samambaias arborescentes atuais (referência visual) <span class="img-credit">Foto: Hans Hillewaert · Wikimedia Commons · CC BY-SA 3.0</span></span>
           <h3>Jogo: Botânica</h3>
           <p>Linha do tempo da flora, Detetive da Flora e Pares Botânicos — da invasão terrestre às angiospermas e pradarias.</p>
         </button>
         <button class="shortcut-card zoo" onclick="switchTab('zoologia')">
-          <span class="sc-icon">🦕</span>
+          <img class="sc-thumb" src="assets/dinossauro.webp" alt="Ilustração de dinossauro saurópode entre cicadófitas e coníferas" loading="lazy">
+          <span class="sc-caption">Saurópode mesozoico entre cicadófitas e coníferas (cena ilustrada) <span class="img-credit">Ilustração gerada por IA (cena interpretativa)</span></span>
           <h3>Jogo: Zoologia</h3>
           <p>Missão Evolução Animal, Linha do Tempo da Fauna e Classificação rápida de fósseis nas 4 grandes eras.</p>
         </button>
         <button class="shortcut-card uni" onclick="switchTab('unido')">
-          <span class="sc-icon">🔗</span>
+          <img class="sc-thumb" src="assets/amonita.webp" alt="Amonita fóssil Placenticeras meeki, do Cretáceo" loading="lazy">
+          <span class="sc-caption">Amonita <em>Placenticeras meeki</em> (Cretáceo, ~80 Ma) — cefalópode marinho mesozoico <span class="img-credit">Foto: Vassil · Wikimedia Commons · CC0</span></span>
           <h3>Desafio Unido</h3>
           <p>Construtor de Ecossistema (3 em 1), Ponte de Causa e Efeito e Simulado Geral completo com feedback.</p>
         </button>
@@ -1253,7 +1140,7 @@
 
       <div class="note-banner">
         <span>ℹ️</span>
-        <div><strong>Nota oficial da tabela:</strong> O número após o nome da divisão do tempo geológico indica a idade (em milhões de anos atrás — Ma) na qual ela se iniciou. Este guia segue fielmente a tabela de estudo fornecida (incluindo a nomenclatura clássica <em>Terciário</em> e as idades exatas).</div>
+        <div><strong>Nota oficial da tabela:</strong> O número após o nome da divisão do tempo geológico indica a idade (em milhões de anos atrás — Ma) na qual ela se iniciou. As idades seguem a escala estratigráfica internacional atual (ICS), com Paleógeno e Neógeno como períodos do Cenozoico.<br><strong>Nota didática:</strong> as gimnospermas surgem já no Devoniano superior (~380 Ma, com progimnospermas e sementes primitivas) e se diversificam no Carbonífero e no Permiano — o Permiano marca a expansão de coníferas, cicadófitas e ginkgos, não a origem do grupo. As angiospermas têm fósseis mais antigos de ~135–130 Ma (Cretáceo inferior) e irradiam ao longo do Cretáceo.</div>
       </div>
 
       <div class="sub-tabs">
@@ -1349,7 +1236,7 @@
           <div class="card" style="margin-bottom: 18px;">
             <h3 style="font-family: var(--font-serif); color: var(--geo-dark); margin-bottom: 8px;">📚 Referência Didática</h3>
             <p style="font-size: 0.9rem; color: var(--text-main); margin-bottom: 8px;">
-              Todo o conteúdo deste site — divisões do tempo geológico, idades em milhões de anos atrás, formas de vida, climas e principais eventos físicos — foi fielmente organizado a partir da tabela <strong>“Eras Geológicas”</strong> fornecida para estudo.
+              O conteúdo deste site — divisões do tempo geológico, idades em milhões de anos atrás, formas de vida, climas e principais eventos físicos — foi organizado a partir da tabela <strong>“Eras Geológicas”</strong> fornecida para estudo, com idades atualizadas pela escala ICS e notas didáticas onde a tabela simplifica as origens (gimnospermas desde o Devoniano superior, ~380 Ma; fósseis mais antigos de angiospermas de ~135–130 Ma).
             </p>
             <p style="font-size: 0.86rem; color: var(--text-muted); font-style: italic;">
               “O número após o nome da divisão do tempo geológico indica a idade (em milhões de anos atrás) na qual ela se iniciou.”
@@ -1375,15 +1262,77 @@
     /* =====================================================================
        DADOS CIENTÍFICOS FIÉIS À TABELA "ERAS GEOLÓGICAS"
        ===================================================================== */
+
+    /* ===== Imagens: fotos reais (Wikimedia Commons) e ilustrações geradas =====
+       Créditos completos em assets/CREDITOS.md. Legendas descrevem só o que a
+       imagem mostra; plantas/animais atuais são marcados como referência visual. */
+    const ECO_IMG = {
+      'estromatolitos': { short: 'Estromatólito fóssil (Pré-cambriano)', cap: 'Estromatólito fóssil pré-cambriano em corte — camadas laminadas formadas por tapetes de cianobactérias e carbonato de cálcio.', credit: 'Foto: Didier Descouens · Wikimedia Commons · CC BY-SA 4.0' },
+      'trilobita': { short: 'Paradoxides minor — trilobita (Cambriano médio)', cap: 'Trilobita Paradoxides minor, do Cambriano médio (Formação Jince, Boêmia) — artrópode marinho paleozoico; os trilobitas surgem no Cambriano.', credit: 'Foto: James St. John · Wikimedia Commons · CC BY 2.0' },
+      'nautiloide': { short: 'Orthoceras — nautiloide (Ordoviciano)', cap: 'Ilustração de Orthoceras, molusco cefalópode nautiloide do Ordoviciano médio.', credit: 'Ilustração: Nobu Tamura · Wikimedia Commons · CC BY 3.0' },
+      'cooksonia': { short: 'Cooksonia — reconstrução legendada + fóssil (Siluriano)', cap: 'À esquerda, reconstrução legendada de Cooksonia: eixos dicotômicos sem folhas, com esporângios terminais e base com rizoides. À direita, o fóssil de Cooksonia pertoni em museu — planta vascular primitiva (riniófita), do Siluriano ao Devoniano inicial; uma das primeiras plantas terrestres.', credit: 'Reconstrução esquemática própria · Foto do fóssil: Jonathan Chen · Wikimedia Commons · CC BY-SA 4.0' },
+      'peixe-devoniano': { short: 'Dunkleosteus terrelli (Devoniano superior)', cap: 'Crânio fóssil de Dunkleosteus terrelli em museu — placoderme (peixe encouraçado) do Devoniano superior.', credit: 'Foto: James St. John · Wikimedia Commons · CC BY 2.0' },
+      'floresta-carbonifera': { short: 'Floresta carbonífera (cena interpretativa)', cap: 'Cena interpretativa de floresta carbonífera: licófitas arborescentes (Lepidodendron/Sigillaria, de tronco com cicatrizes em losango), Calamites (cavalinhas gigantes), samambaias arborescentes, área alagada, libélula gigante e anfíbio primitivo — sem palmeiras, flores nem gramíneas.', credit: 'Ilustração gerada por IA (cena interpretativa)' },
+      'ginkgo': { short: 'Ginkgo atual (referência visual)', cap: 'Ginkgo atual, como referência visual — as gimnospermas surgem no Devoniano superior (~380 Ma) e se diversificam no Carbonífero e no Permiano, quando os ginkgos se expandem.', credit: 'Foto: Cayambe / Ginkgotree · Wikimedia Commons · CC BY-SA 3.0' },
+      'pinheiro': { short: 'Pinheiro atual — conífera (referência visual)', cap: 'Pinheiro atual (Pinus jeffreyi), como referência visual — as gimnospermas surgem no Devoniano superior (~380 Ma); as coníferas se estabelecem no Carbonífero e se expandem no Permiano. O gênero Pinus é bem mais recente.', credit: 'Foto: Vlad & Marina Butsky · Wikimedia Commons · CC BY 2.0' },
+      'triassico': { short: 'Dinossauro primitivo e cinodonte (Triássico, cena interpretativa)', cap: 'Cena interpretativa do Triássico: dinossauro primitivo pequeno e um cinodonte (parente dos mamíferos) entre coníferas primitivas de copa em guarda-chuva, cicadófitas, samambaias e cavalinhas — sem pinheiros modernos, flores nem gramíneas.', credit: 'Ilustração gerada por IA (cena interpretativa)' },
+      'dinossauro': { short: 'Saurópode mesozoico (cena ilustrada)', cap: 'Cena ilustrada mesozoica: saurópode entre cicadófitas, samambaias e coníferas, com uma ave primitiva no céu — sem flores nem gramíneas.', credit: 'Ilustração gerada por IA (cena interpretativa)' },
+      'archaeopteryx': { short: 'Archaeopteryx lithographica (Jurássico)', cap: 'Fóssil original de Archaeopteryx lithographica (espécime de Berlim) — ave primitiva do Jurássico superior.', credit: 'Foto: H. Raab · Wikimedia Commons · CC BY-SA 3.0' },
+      'amonita': { short: 'Placenticeras meeki — amonita (Cretáceo)', cap: 'Amonita Placenticeras meeki, do Cretáceo (~80 Ma, Alberta, Canadá), com a madrepérola opalescente chamada ammolite — molusco cefalópode marinho mesozoico, grupo extinto no fim do Cretáceo.', credit: 'Foto: Vassil · Wikimedia Commons · CC0' },
+      'angiosperma': { short: 'Magnólia atual — angiosperma (referência visual)', cap: 'Flor de magnólia atual — angiosperma (planta com flor); os fósseis mais antigos do grupo têm ~135–130 Ma (Cretáceo inferior) e a radiação e o domínio ocorrem ao longo do Cretáceo.', credit: 'Foto: Ianaré Sévi · Wikimedia Commons · CC BY-SA 3.0' },
+      'samambaia': { short: 'Samambaias arborescentes atuais (referência visual)', cap: 'Samambaias arborescentes atuais em floresta, como referência visual.', credit: 'Foto: Hans Hillewaert · Wikimedia Commons · CC BY-SA 3.0' },
+      'cicadofita': { short: 'Cycas revoluta atual — cicadófita (referência visual)', cap: 'Cicadófita atual (Cycas revoluta), como referência visual — gimnosperma de destaque no Jurássico; o grupo das gimnospermas é bem mais antigo (Devoniano superior, ~380 Ma).', credit: 'Foto: Krzysztof Ziarnek · Wikimedia Commons · CC BY-SA 4.0' },
+      'plesiadapis': { short: 'Plesiadapis cookei (Paleoceno tardio)', cap: 'Réplica de esqueleto de Plesiadapis cookei em museu — mamífero do Paleoceno tardio, parente próximo dos primatas (não um primata verdadeiro).', credit: 'Foto: Jonathan Chen · Wikimedia Commons · CC BY-SA 4.0' },
+      'pradaria': { short: 'Pradaria atual de gramíneas (referência visual)', cap: 'Pradaria/estepe atual de gramíneas, como referência visual das primeiras pradarias do Eoceno (pela tabela de estudo).', credit: 'Foto: Ghilarovus · Wikimedia Commons · CC BY-SA 4.0' },
+      'primata': { short: 'Sifaka atual — lêmure (referência visual)', cap: 'Primata atual (sifaka, um lêmure) em árvore, como referência visual — não é um fóssil nem um primata simiesco do Oligoceno.', credit: 'Foto: Charles J. Sharp · Wikimedia Commons · CC BY-SA 4.0' },
+      'savana': { short: 'Savana atual (referência visual)', cap: 'Paisagem atual de savana/pradaria com árvores esparsas, como referência visual da expansão das pradarias no Mioceno.', credit: 'Foto: ProfessorX · Wikimedia Commons · Domínio público' },
+      'deserto': { short: 'Deserto atual (referência visual)', cap: 'Deserto de areia atual, como referência visual da aridez e dos desertos do Plioceno.', credit: 'Foto: Nepenthes · Wikimedia Commons · CC BY-SA 3.0' },
+      'mamute': { short: 'Mamute-lanoso (Quaternário, cena ilustrada)', cap: 'Cena ilustrada de mamute-lanoso em estepe fria do Quaternário.', credit: 'Ilustração gerada por IA (cena interpretativa)' }
+    };
+    const PERIOD_IMG = {
+      'precambriano': 'estromatolitos', 'cambriano': 'trilobita', 'ordoviciano': 'nautiloide',
+      'siluriano': 'cooksonia', 'devoniano': 'peixe-devoniano', 'carbonifero': 'floresta-carbonifera',
+      'permiano': 'ginkgo', 'triassico': 'triassico', 'jurassico': 'archaeopteryx', 'cretaceo': 'amonita',
+      'paleoceno': 'plesiadapis', 'eoceno': 'pradaria', 'oligoceno': 'primata', 'mioceno': 'savana',
+      'plioceno': 'deserto', 'quaternario': 'mamute'
+    };
+    function ecoFigure(imgKey, small, hideCaption) {
+      const im = ECO_IMG[imgKey];
+      if (!im) return '';
+      // hideCaption: no jogo de classificar, a legenda nomearia a era/período (resposta)
+      const cap = hideCaption
+        ? `<figcaption>Imagem a classificar — a legenda (o que é e o período) aparece depois da sua resposta. <span class="img-credit">${im.credit}</span></figcaption>`
+        : `<figcaption>${im.cap} <span class="img-credit">${im.credit}</span></figcaption>`;
+      const alt = hideCaption ? 'Imagem do fóssil, planta ou cena a classificar' : im.cap;
+      return `<figure class="eco-figure${small ? ' small' : ''}${imgKey === 'cooksonia' ? ' contain' : ''}"><img src="assets/${imgKey}.webp" alt="${alt}" loading="lazy">${cap}</figure>`;
+    }
+    function ecoThumb(imgKey) {
+      const im = ECO_IMG[imgKey];
+      if (!im) return '';
+      return `<figure class="thumb-figure"><img class="pool-thumb" src="assets/${imgKey}.webp" alt="${im.short}" loading="lazy"><figcaption>${im.short}<span class="img-credit">${im.credit}</span></figcaption></figure>`;
+    }
+    function classifyImgKey(detail) {
+      const d = detail.toLowerCase();
+      const key = d.includes('pré-cambriano') ? 'precambriano' : d.includes('cambriano') ? 'cambriano'
+        : d.includes('ordoviciano') ? 'ordoviciano' : d.includes('siluriano') ? 'siluriano'
+        : d.includes('devoniano') ? 'devoniano' : d.includes('carbonífero') ? 'carbonifero'
+        : d.includes('permiano') ? 'permiano' : d.includes('triássico') ? 'triassico'
+        : d.includes('jurássico') ? 'jurassico' : d.includes('cretáceo') ? 'cretaceo'
+        : d.includes('paleoceno') ? 'paleoceno' : d.includes('eoceno') ? 'eoceno'
+        : d.includes('oligoceno') ? 'oligoceno' : d.includes('mioceno') ? 'mioceno'
+        : d.includes('plioceno') ? 'plioceno' : 'quaternario';
+      return PERIOD_IMG[key];
+    }
+
     const ERAS_DATA = [
       {
         id: 'precambriano',
         era: 'Pré-cambriano',
-        eraAge: '4.500 Ma',
+        eraAge: '4.567 Ma',
         periodo: '—',
         epoca: '—',
         displayName: 'Pré-cambriano',
-        age: '4.500 Ma',
+        age: '4.567 Ma',
         icon: 'microbe',
         vida: 'Origem da vida (pelo menos há 3,5 bilhões de anos). Origem dos eucariotos (pelo menos há 1,5 bilhão de anos). Animais multicelulares em torno de 700 milhões de anos. Os primeiros fungos.',
         botanica: 'Sem plantas terrestres ainda — vida concentrada nos oceanos (microorganismos, eucariotos e primeiros fungos; sem plantas vasculares/terrestres).',
@@ -1394,11 +1343,11 @@
       {
         id: 'cambriano',
         era: 'Paleozoico',
-        eraAge: '570 Ma',
-        periodo: 'Cambriano (570)',
+        eraAge: '538,8 Ma',
+        periodo: 'Cambriano (538,8)',
         epoca: '—',
         displayName: 'Cambriano',
-        age: '570 Ma',
+        age: '538,8 Ma',
         icon: 'shell',
         vida: 'Evolução dos esqueletos externos dos animais. Evolução explosiva dos filos. Evolução dos cordados.',
         botanica: 'Vida ainda aquática (sem invasão terrestre confirmada neste período).',
@@ -1409,11 +1358,11 @@
       {
         id: 'ordoviciano',
         era: 'Paleozoico',
-        eraAge: '570 Ma',
-        periodo: 'Ordoviciano (510)',
+        eraAge: '538,8 Ma',
+        periodo: 'Ordoviciano (486,9)',
         epoca: '—',
         displayName: 'Ordoviciano',
-        age: '510 Ma',
+        age: '486,9 Ma',
         icon: 'shell',
         vida: 'O período começa com o primeiro importante evento de extinção. Os crustáceos fósseis mais antigos. Diversificação de moluscos. Possível invasão inicial do ambiente terrestre por plantas.',
         botanica: 'Possível invasão inicial do ambiente terrestre por plantas.',
@@ -1424,11 +1373,11 @@
       {
         id: 'siluriano',
         era: 'Paleozoico',
-        eraAge: '570 Ma',
-        periodo: 'Siluriano (439)',
+        eraAge: '538,8 Ma',
+        periodo: 'Siluriano (443,1)',
         epoca: '—',
         displayName: 'Siluriano',
-        age: '439 Ma',
+        age: '443,1 Ma',
         icon: 'fish',
         vida: 'O período começa com importante evento de extinção. As primeiras plantas fósseis. Os primeiros peixes cartilaginosos.',
         botanica: 'As primeiras plantas fósseis.',
@@ -1439,29 +1388,29 @@
       {
         id: 'devoniano',
         era: 'Paleozoico',
-        eraAge: '570 Ma',
-        periodo: 'Devoniano (408)',
+        eraAge: '538,8 Ma',
+        periodo: 'Devoniano (419,6)',
         epoca: '—',
         displayName: 'Devoniano',
-        age: '408 Ma',
+        age: '419,6 Ma',
         icon: 'fish',
-        vida: 'Era dos peixes. Diversificação das plantas terrestres. Primeira aparição de insetos; extinção das plantas vasculares primitivas.',
-        botanica: 'Diversificação das plantas terrestres; extinção das plantas vasculares primitivas.',
+        vida: 'Era dos peixes. Diversificação das plantas terrestres. Primeira aparição de insetos; extinção das plantas vasculares primitivas. No fim do período, surgem as primeiras gimnospermas (~380 Ma).',
+        botanica: 'Diversificação das plantas terrestres; extinção das plantas vasculares primitivas. No Devoniano superior (~380 Ma), progimnospermas e sementes primitivas marcam o surgimento das gimnospermas.',
         zoologia: 'Era dos peixes; primeira aparição de insetos.',
         clima: 'Mares sobre a maior parte das terras, com montanhas localmente.',
-        link: 'Com as plantas terrestres se diversificando, surgiu alimento e abrigo em terra firme para a primeira aparição dos insetos — ao mesmo tempo em que os mares viviam a Era dos Peixes.'
+        link: 'Com as plantas terrestres se diversificando, surgiu alimento e abrigo em terra firme para a primeira aparição dos insetos — ao mesmo tempo em que os mares viviam a Era dos Peixes. E atenção: é já no fim do Devoniano (~380 Ma) que surgem as primeiras gimnospermas!'
       },
       {
         id: 'carbonifero',
         era: 'Paleozoico',
-        eraAge: '570 Ma',
-        periodo: 'Carbonífero (362) — Mississipiano (362) e Pensilvaniano (322)',
+        eraAge: '538,8 Ma',
+        periodo: 'Carbonífero (358,9) — Mississipiano (358,9) e Pensilvaniano (323,2)',
         epoca: '—',
         displayName: 'Carbonífero',
-        age: '362 Ma',
+        age: '358,9 Ma',
         icon: 'fern',
         vida: 'Os anfíbios aparecem no ambiente terrestre; as florestas aparecem e tornam-se dominantes. Origem dos répteis. Era dos anfíbios.',
-        botanica: 'As florestas aparecem e tornam-se dominantes.',
+        botanica: 'As florestas aparecem e tornam-se dominantes (licófitas como Lepidodendron, Calamites e samambaias arborescentes); as gimnospermas, surgidas no Devoniano superior, diversificam-se.',
         zoologia: 'Os anfíbios aparecem no ambiente terrestre (Era dos anfíbios); origem dos répteis.',
         clima: 'Quente, com pequena variação sazonal nos trópicos; nível das terras baixo, áreas alagadas, com a formação de depósitos de carvão.',
         link: 'Clima quente, baixo e alagado fez as florestas dominarem (e virarem depósitos de carvão!) — o ambiente úmido perfeito para a Era dos Anfíbios e para a origem dos primeiros répteis.'
@@ -1469,26 +1418,26 @@
       {
         id: 'permiano',
         era: 'Paleozoico',
-        eraAge: '570 Ma',
-        periodo: 'Permiano (290)',
+        eraAge: '538,8 Ma',
+        periodo: 'Permiano (298,9)',
         epoca: '—',
         displayName: 'Permiano',
-        age: '290 Ma',
+        age: '298,9 Ma',
         icon: 'conifer',
-        vida: 'Origem das coníferas, cicadófitas e ginkgos; desaparecem os tipos de florestas anteriores. Os répteis diversificam-se. A maior extinção em massa ocorre no final do período.',
-        botanica: 'Origem das coníferas, cicadófitas e ginkgos; desaparecem os tipos de florestas anteriores.',
+        vida: 'Diversificação e expansão das gimnospermas (coníferas, cicadófitas e ginkgos), surgidas já no Devoniano superior (~380 Ma); recuam as florestas úmidas anteriores. Os répteis diversificam-se. A maior extinção em massa ocorre no final do período.',
+        botanica: 'Expansão de coníferas, cicadófitas e ginkgos — diversificação das gimnospermas, não a origem do grupo (Devoniano superior, ~380 Ma); recuam as florestas úmidas do Carbonífero.',
         zoologia: 'Os répteis diversificam-se; a maior extinção em massa ocorre no final do período.',
         clima: 'No início do período, glaciação extensiva no Hemisfério Sul; soerguimento dos Apalaches. Aridez marcante em algumas áreas.',
-        link: 'A aridez e as mudanças climáticas substituíram as florestas úmidas do Carbonífero por plantas mais resistentes (coníferas, cicadófitas e ginkgos) e impulsionaram os répteis — até a maior extinção em massa!'
+        link: 'A aridez e as mudanças climáticas substituíram as florestas úmidas do Carbonífero por gimnospermas mais resistentes à seca (coníferas, cicadófitas e ginkgos, em expansão — o grupo já existia desde o Devoniano superior) e impulsionaram os répteis — até a maior extinção em massa!'
       },
       {
         id: 'triassico',
         era: 'Mesozoico',
-        eraAge: '245 Ma',
-        periodo: 'Triássico (245)',
+        eraAge: '251,9 Ma',
+        periodo: 'Triássico (251,9)',
         epoca: '—',
         displayName: 'Triássico',
-        age: '245 Ma',
+        age: '251,9 Ma',
         icon: 'dino',
         vida: 'Florestas de gimnospermas e samambaias. Os primeiros dinossauros e os primeiros mamíferos.',
         botanica: 'Florestas de gimnospermas e samambaias.',
@@ -1499,11 +1448,11 @@
       {
         id: 'jurassico',
         era: 'Mesozoico',
-        eraAge: '245 Ma',
-        periodo: 'Jurássico (208)',
+        eraAge: '251,9 Ma',
+        periodo: 'Jurássico (201,4)',
         epoca: '—',
         displayName: 'Jurássico',
-        age: '208 Ma',
+        age: '201,4 Ma',
         icon: 'dino',
         vida: 'Gimnospermas, em especial as cicadófitas. As aves aparecem.',
         botanica: 'Gimnospermas, em especial as cicadófitas.',
@@ -1514,26 +1463,26 @@
       {
         id: 'cretaceo',
         era: 'Mesozoico',
-        eraAge: '245 Ma',
-        periodo: 'Cretáceo (145)',
+        eraAge: '251,9 Ma',
+        periodo: 'Cretáceo (143,1)',
         epoca: '—',
         displayName: 'Cretáceo',
-        age: '145 Ma',
+        age: '143,1 Ma',
         icon: 'flower',
-        vida: 'Angiospermas e muitos grupos de insetos aparecem, diversificam-se e tornam-se dominantes. A era dos répteis. Extinção dos dinossauros no final do período.',
-        botanica: 'Angiospermas aparecem, diversificam-se e tornam-se dominantes.',
+        vida: 'Angiospermas (fósseis mais antigos de ~135–130 Ma, no Cretáceo inferior) e muitos grupos de insetos diversificam-se e tornam-se dominantes. A era dos répteis. Extinção dos dinossauros no final do período.',
+        botanica: 'Fósseis mais antigos de angiospermas de ~135–130 Ma (Cretáceo inferior); radiação e domínio do grupo ao longo do Cretáceo.',
         zoologia: 'Muitos grupos de insetos aparecem, diversificam-se e tornam-se dominantes. A era dos répteis. Extinção dos dinossauros no final do período.',
         clima: 'Clima uniforme em todo o período. Níveis dos mares elevados. A África e a América do Sul se separam.',
-        link: 'Conexão clássica: o surgimento e domínio das flores (angiospermas) andou de mãos dadas com a diversificação de muitos grupos de insetos! Tudo isso em clima uniforme, até a extinção dos dinossauros.'
+        link: 'Conexão clássica: a radiação das flores (angiospermas, com fósseis mais antigos de ~135–130 Ma) andou de mãos dadas com a diversificação de muitos grupos de insetos! Tudo isso em clima uniforme, até a extinção dos dinossauros.'
       },
       {
         id: 'paleoceno',
         era: 'Cenozoico',
-        eraAge: '65 Ma',
-        periodo: 'Terciário (65)',
-        epoca: 'Paleoceno (65)',
+        eraAge: '66 Ma',
+        periodo: 'Paleógeno (66)',
+        epoca: 'Paleoceno (66)',
         displayName: 'Paleoceno',
-        age: '65 Ma',
+        age: '66 Ma',
         icon: 'mammal',
         vida: 'Primeiros mamíferos insetívoros e primatas.',
         botanica: 'Reorganização vegetal pós-extinção com angiospermas/florestas em clima mais frio a ameno (transição após o Cretáceo).',
@@ -1544,11 +1493,11 @@
       {
         id: 'eoceno',
         era: 'Cenozoico',
-        eraAge: '65 Ma',
-        periodo: 'Terciário (65)',
-        epoca: 'Eoceno (56,5)',
+        eraAge: '66 Ma',
+        periodo: 'Paleógeno (66)',
+        epoca: 'Eoceno (56)',
         displayName: 'Eoceno',
-        age: '56,5 Ma',
+        age: '56 Ma',
         icon: 'grass',
         vida: 'Disseminação extensiva de mamíferos e aves; formação inicial de pradarias.',
         botanica: 'Formação inicial de pradarias.',
@@ -1559,11 +1508,11 @@
       {
         id: 'oligoceno',
         era: 'Cenozoico',
-        eraAge: '65 Ma',
-        periodo: 'Terciário (65)',
-        epoca: 'Oligoceno (35,4)',
+        eraAge: '66 Ma',
+        periodo: 'Paleógeno (66)',
+        epoca: 'Oligoceno (33,9)',
         displayName: 'Oligoceno',
-        age: '35,4 Ma',
+        age: '33,9 Ma',
         icon: 'mammal',
         vida: 'Mamíferos folífagos, primatas simiescos; surgimento de muitos gêneros atuais de plantas.',
         botanica: 'Surgimento de muitos gêneros atuais de plantas.',
@@ -1574,11 +1523,11 @@
       {
         id: 'mioceno',
         era: 'Cenozoico',
-        eraAge: '65 Ma',
-        periodo: 'Terciário (65)',
-        epoca: 'Mioceno (23,2)',
+        eraAge: '66 Ma',
+        periodo: 'Neógeno (23,0)',
+        epoca: 'Mioceno (23,0)',
         displayName: 'Mioceno',
-        age: '23,2 Ma',
+        age: '23,0 Ma',
         icon: 'grass',
         vida: 'Expansão das pradarias, à medida que as florestas recuam. Animais graminívoros, macacos.',
         botanica: 'Expansão das pradarias, à medida que as florestas recuam.',
@@ -1589,11 +1538,11 @@
       {
         id: 'plioceno',
         era: 'Cenozoico',
-        eraAge: '65 Ma',
-        periodo: 'Terciário (65)',
-        epoca: 'Plioceno (5,2)',
+        eraAge: '66 Ma',
+        periodo: 'Neógeno (23,0)',
+        epoca: 'Plioceno (5,3)',
         displayName: 'Plioceno',
-        age: '5,2 Ma',
+        age: '5,3 Ma',
         icon: 'human',
         vida: 'Aridez, com formação de desertos. Primeira aparição dos homens-macacos.',
         botanica: 'Aridez, com formação de desertos (expansão de áreas secas).',
@@ -1604,11 +1553,11 @@
       {
         id: 'quaternario',
         era: 'Cenozoico',
-        eraAge: '65 Ma',
-        periodo: 'Quaternário (1,6)',
-        epoca: 'Pleistoceno (1,6) e Recente (0,01)',
+        eraAge: '66 Ma',
+        periodo: 'Quaternário (2,58)',
+        epoca: 'Pleistoceno (2,58) e Holoceno (0,0117)',
         displayName: 'Quaternário',
-        age: '1,6 Ma',
+        age: '2,58 Ma',
         icon: 'human',
         vida: 'A era dos seres humanos. Extinção de muitos mamíferos e aves de grande porte.',
         botanica: 'Flora moderna adaptada às flutuações glaciais e interglaciais.',
@@ -1621,15 +1570,15 @@
     const HOTSPOTS = {
       dino: {
         title: '🦕 Dinossauros (Mesozoico)',
-        body: 'Os primeiros dinossauros surgiram no Triássico (245 Ma), as aves apareceram no Jurássico (208 Ma) e o Cretáceo (145 Ma) ficou marcado como a Era dos Répteis, encerrando com a extinção dos dinossauros.'
+        body: 'Os primeiros dinossauros surgiram no Triássico (251,9 Ma), as aves apareceram no Jurássico (201,4 Ma) e o Cretáceo (143,1 Ma) ficou marcado como a Era dos Répteis, encerrando com a extinção dos dinossauros.'
       },
       samambaia: {
         title: '🌿 Samambaias',
-        body: 'No Triássico (245 Ma), as florestas eram formadas por gimnospermas e samambaias. Mas lembre-se: as grandes florestas dominantes já haviam começado no Carbonífero (362 Ma)!'
+        body: 'No Triássico (251,9 Ma), as florestas eram formadas por gimnospermas e samambaias. Mas lembre-se: as grandes florestas dominantes já haviam começado no Carbonífero (358,9 Ma)!'
       },
       cicadofita: {
         title: '🌴 Cicadófitas (Gimnospermas)',
-        body: 'Dica de ouro: as cicadófitas, coníferas e ginkgos TÊM ORIGEM no Permiano (290 Ma), e depois são o grande destaque botânico do Jurássico (208 Ma)!'
+        body: 'Dica de ouro: as gimnospermas surgem já no Devoniano superior (~380 Ma) e se diversificam no Carbonífero e no Permiano — é no Permiano que coníferas, cicadófitas e ginkgos se expandem, para depois serem o grande destaque botânico do Jurássico (201,4 Ma)!'
       },
       fossil: {
         title: '🦴 Fósseis nas Rochas',
@@ -1637,133 +1586,133 @@
       },
       camadas: {
         title: '🐚 Amonitas & Camadas',
-        body: 'Cada camada guarda pistas do clima e da vida de uma época. As 4 grandes eras são: Pré-cambriano (4.500 Ma), Paleozoico (570 Ma), Mesozoico (245 Ma) e Cenozoico (65 Ma).'
+        body: 'Cada camada guarda pistas do clima e da vida de uma época. As 4 grandes eras são: Pré-cambriano (4.567 Ma), Paleozoico (538,8 Ma), Mesozoico (251,9 Ma) e Cenozoico (66 Ma).'
       }
     };
 
     /* ================= PERGUNTAS DE BOTÂNICA ================= */
     const BOT_TIMELINE_ITEMS = [
-      { id: 'ord', order: 1, text: 'Possível invasão inicial do ambiente terrestre por plantas', period: 'Ordoviciano (510 Ma)', exp: 'No Ordoviciano, há a possível invasão inicial da terra firme pelas plantas.' },
-      { id: 'sil', order: 2, text: 'As primeiras plantas fósseis', period: 'Siluriano (439 Ma)', exp: 'No Siluriano, encontramos as primeiras plantas fósseis em continentes planos e clima ameno.' },
-      { id: 'dev', order: 3, text: 'Diversificação das plantas terrestres e extinção das vasculares primitivas', period: 'Devoniano (408 Ma)', exp: 'No Devoniano, as plantas terrestres se diversificam (e surgem os primeiros insetos!).' },
-      { id: 'car', order: 4, text: 'Florestas aparecem e tornam-se dominantes', period: 'Carbonífero (362 Ma)', exp: 'Em clima quente e alagado, as florestas dominam e formam depósitos de carvão.' },
-      { id: 'per', order: 5, text: 'Origem das coníferas, cicadófitas e ginkgos', period: 'Permiano (290 Ma)', exp: 'Desaparecem as florestas anteriores e surgem coníferas, cicadófitas e ginkgos.' },
-      { id: 'jur', order: 6, text: 'Gimnospermas, em especial as cicadófitas, em destaque', period: 'Jurássico (208 Ma)', exp: 'No Jurássico ameno, as cicadófitas se destacam na paisagem dos dinossauros.' },
-      { id: 'cre', order: 7, text: 'Angiospermas aparecem, diversificam-se e dominam', period: 'Cretáceo (145 Ma)', exp: 'As plantas com flores (angiospermas) dominam junto com muitos grupos de insetos.' },
-      { id: 'eoc', order: 8, text: 'Formação inicial de pradarias', period: 'Eoceno (56,5 Ma)', exp: 'No Eoceno, começa a formação inicial de pradarias.' },
-      { id: 'oli', order: 9, text: 'Surgimento de muitos gêneros atuais de plantas', period: 'Oligoceno (35,4 Ma)', exp: 'No Oligoceno, surgem muitos gêneros atuais de plantas.' },
-      { id: 'mio', order: 10, text: 'Expansão das pradarias e recuo das florestas', period: 'Mioceno (23,2 Ma)', exp: 'No Mioceno, as pradarias se expandem e sustentam animais graminívoros.' },
-      { id: 'pli', order: 11, text: 'Aridez, com formação de desertos', period: 'Plioceno (5,2 Ma)', exp: 'No Plioceno frio e árido, áreas secas e desertos se formam.' }
+      { id: 'ord', order: 1, text: 'Possível invasão inicial do ambiente terrestre por plantas', period: 'Ordoviciano (486,9 Ma)', exp: 'No Ordoviciano, há a possível invasão inicial da terra firme pelas plantas.' },
+      { id: 'sil', order: 2, text: 'As primeiras plantas fósseis', period: 'Siluriano (443,1 Ma)', exp: 'No Siluriano, encontramos as primeiras plantas fósseis em continentes planos e clima ameno.' },
+      { id: 'dev', order: 3, text: 'Diversificação das plantas terrestres e extinção das vasculares primitivas', period: 'Devoniano (419,6 Ma)', exp: 'No Devoniano, as plantas terrestres se diversificam (e surgem os primeiros insetos!); no fim do período (~380 Ma) surgem as primeiras gimnospermas.' },
+      { id: 'car', order: 4, text: 'Florestas aparecem e tornam-se dominantes', period: 'Carbonífero (358,9 Ma)', exp: 'Em clima quente e alagado, as florestas dominam e formam depósitos de carvão.' },
+      { id: 'per', order: 5, text: 'Expansão de coníferas, cicadófitas e ginkgos', period: 'Permiano (298,9 Ma)', exp: 'Recuam as florestas úmidas anteriores e expandem-se coníferas, cicadófitas e ginkgos — diversificação das gimnospermas, surgidas já no Devoniano superior (~380 Ma).' },
+      { id: 'jur', order: 6, text: 'Gimnospermas, em especial as cicadófitas, em destaque', period: 'Jurássico (201,4 Ma)', exp: 'No Jurássico ameno, as cicadófitas se destacam na paisagem dos dinossauros.' },
+      { id: 'cre', order: 7, text: 'Angiospermas irradiam e dominam', period: 'Cretáceo (143,1 Ma)', exp: 'Fósseis mais antigos de angiospermas de ~135–130 Ma (Cretáceo inferior); ao longo do Cretáceo, as plantas com flores dominam junto com muitos grupos de insetos.' },
+      { id: 'eoc', order: 8, text: 'Formação inicial de pradarias', period: 'Eoceno (56 Ma)', exp: 'No Eoceno, começa a formação inicial de pradarias.' },
+      { id: 'oli', order: 9, text: 'Surgimento de muitos gêneros atuais de plantas', period: 'Oligoceno (33,9 Ma)', exp: 'No Oligoceno, surgem muitos gêneros atuais de plantas.' },
+      { id: 'mio', order: 10, text: 'Expansão das pradarias e recuo das florestas', period: 'Mioceno (23,0 Ma)', exp: 'No Mioceno, as pradarias se expandem e sustentam animais graminívoros.' },
+      { id: 'pli', order: 11, text: 'Aridez, com formação de desertos', period: 'Plioceno (5,3 Ma)', exp: 'No Plioceno frio e árido, áreas secas e desertos se formam.' }
     ];
 
     const BOT_QUIZ = [
-      { q: 'Em qual período ocorre a "possível invasão inicial do ambiente terrestre por plantas"?', opts: ['Cambriano (570)', 'Ordoviciano (510)', 'Siluriano (439)', 'Devoniano (408)'], ans: 1, exp: 'No Ordoviciano (510 Ma) ocorre a possível invasão inicial terrestre; já as primeiras plantas fósseis são do Siluriano (439 Ma).' },
-      { q: 'Em qual período são registradas "as primeiras plantas fósseis"?', opts: ['Ordoviciano (510)', 'Siluriano (439)', 'Devoniano (408)', 'Carbonífero (362)'], ans: 1, exp: 'No Siluriano (439 Ma), com topografia continental plana e clima ameno, surgem as primeiras plantas fósseis.' },
-      { q: 'Quando ocorre a "diversificação das plantas terrestres" e a "extinção das plantas vasculares primitivas"?', opts: ['Siluriano (439)', 'Devoniano (408)', 'Permiano (290)', 'Triássico (245)'], ans: 1, exp: 'No Devoniano (408 Ma) — que também é a Era dos Peixes e marca a primeira aparição dos insetos.' },
-      { q: 'Em qual período as florestas aparecem e tornam-se dominantes, gerando depósitos de carvão?', opts: ['Carbonífero (362)', 'Permiano (290)', 'Jurássico (208)', 'Cretáceo (145)'], ans: 0, exp: 'No Carbonífero (362 Ma), terras baixas, quentes e alagadas favoreceram florestas dominantes que formaram depósitos de carvão.' },
-      { q: 'A origem das coníferas, cicadófitas e ginkgos ocorre em qual período?', opts: ['Carbonífero (362)', 'Permiano (290)', 'Triássico (245)', 'Jurássico (208)'], ans: 1, exp: 'Cuidado com a pegadinha! Elas têm ORIGEM no Permiano (290 Ma), quando desaparecem os tipos de florestas anteriores.' },
-      { q: 'Qual é o destaque botânico do Triássico (245 Ma)?', opts: ['Angiospermas dominantes', 'Florestas de gimnospermas e samambaias', 'Expansão das pradarias', 'Primeiras plantas fósseis'], ans: 1, exp: 'No Triássico (245 Ma), florestas de gimnospermas e samambaias acompanharam os primeiros dinossauros e mamíferos.' },
-      { q: 'No Jurássico (208 Ma), qual grupo de plantas recebe destaque especial na tabela?', opts: ['Angiospermas', 'Gimnospermas, em especial as cicadófitas', 'Pradarias', 'Plantas vasculares primitivas'], ans: 1, exp: 'No Jurássico (208 Ma), o destaque são as gimnospermas, especialmente as cicadófitas.' },
-      { q: 'Em qual período as angiospermas aparecem, diversificam-se e tornam-se dominantes?', opts: ['Triássico (245)', 'Jurássico (208)', 'Cretáceo (145)', 'Paleoceno (65)'], ans: 2, exp: 'No Cretáceo (145 Ma), as angiospermas se diversificam e dominam junto com muitos grupos de insetos!' },
-      { q: 'Qual é a diferença entre Eoceno e Mioceno quanto às pradarias?', opts: ['No Eoceno elas desaparecem e no Mioceno surgem', 'No Eoceno há formação inicial; no Mioceno há expansão (florestas recuam)', 'No Eoceno viram carvão; no Mioceno viram desertos', 'Não há diferença na tabela'], ans: 1, exp: 'Eoceno (56,5 Ma) = formação inicial de pradarias. Mioceno (23,2 Ma) = expansão das pradarias à medida que as florestas recuam.' },
-      { q: 'Em qual época do Terciário ocorre o "surgimento de muitos gêneros atuais de plantas"?', opts: ['Paleoceno (65)', 'Eoceno (56,5)', 'Oligoceno (35,4)', 'Plioceno (5,2)'], ans: 2, exp: 'No Oligoceno (35,4 Ma), junto com mamíferos folífagos e primatas simiescos.' },
-      { q: 'Qual época é marcada por "aridez, com formação de desertos"?', opts: ['Eoceno (56,5)', 'Oligoceno (35,4)', 'Mioceno (23,2)', 'Plioceno (5,2)'], ans: 3, exp: 'No Plioceno (5,2 Ma), clima frio com aridez, formação de desertos e primeira aparição dos homens-macacos.' },
-      { q: 'No Pré-cambriano (4.500 Ma) e no Cambriano (570 Ma), o que podemos afirmar sobre as plantas terrestres?', opts: ['Já formavam florestas', 'Eram dominadas por angiospermas', 'Ainda não havia plantas terrestres estabelecidas', 'Eram apenas pradarias'], ans: 2, exp: 'A vida ainda estava concentrada nos oceanos (no Pré-cambriano surgiram os primeiros fungos).' }
+      { q: 'Em qual período ocorre a "possível invasão inicial do ambiente terrestre por plantas"?', opts: ['Cambriano (538,8)', 'Ordoviciano (486,9)', 'Siluriano (443,1)', 'Devoniano (419,6)'], ans: 1, exp: 'No Ordoviciano (486,9 Ma) ocorre a possível invasão inicial terrestre; já as primeiras plantas fósseis são do Siluriano (443,1 Ma).' },
+      { q: 'Em qual período são registradas "as primeiras plantas fósseis"?', opts: ['Ordoviciano (486,9)', 'Siluriano (443,1)', 'Devoniano (419,6)', 'Carbonífero (358,9)'], ans: 1, exp: 'No Siluriano (443,1 Ma), com topografia continental plana e clima ameno, surgem as primeiras plantas fósseis.' },
+      { q: 'Quando ocorre a "diversificação das plantas terrestres" e a "extinção das plantas vasculares primitivas"?', opts: ['Siluriano (443,1)', 'Devoniano (419,6)', 'Permiano (298,9)', 'Triássico (251,9)'], ans: 1, exp: 'No Devoniano (419,6 Ma) — que também é a Era dos Peixes, marca a primeira aparição dos insetos e, no fim do período (~380 Ma), o surgimento das primeiras gimnospermas.' },
+      { q: 'Em qual período as florestas aparecem e tornam-se dominantes, gerando depósitos de carvão?', opts: ['Carbonífero (358,9)', 'Permiano (298,9)', 'Jurássico (201,4)', 'Cretáceo (143,1)'], ans: 0, exp: 'No Carbonífero (358,9 Ma), terras baixas, quentes e alagadas favoreceram florestas dominantes que formaram depósitos de carvão.' },
+      { q: 'Em qual período coníferas, cicadófitas e ginkgos se expandem, com o recuo das florestas úmidas anteriores?', opts: ['Carbonífero (358,9)', 'Permiano (298,9)', 'Triássico (251,9)', 'Jurássico (201,4)'], ans: 1, exp: 'Cuidado com a pegadinha! As gimnospermas surgem já no Devoniano superior (~380 Ma) e se diversificam no Carbonífero; no Permiano (298,9 Ma) coníferas, cicadófitas e ginkgos se expandem.' },
+      { q: 'Qual é o destaque botânico do Triássico (251,9 Ma)?', opts: ['Angiospermas dominantes', 'Florestas de gimnospermas e samambaias', 'Expansão das pradarias', 'Primeiras plantas fósseis'], ans: 1, exp: 'No Triássico (251,9 Ma), florestas de gimnospermas e samambaias acompanharam os primeiros dinossauros e mamíferos.' },
+      { q: 'No Jurássico (201,4 Ma), qual grupo de plantas recebe destaque especial na tabela?', opts: ['Angiospermas', 'Gimnospermas, em especial as cicadófitas', 'Pradarias', 'Plantas vasculares primitivas'], ans: 1, exp: 'No Jurássico (201,4 Ma), o destaque são as gimnospermas, especialmente as cicadófitas.' },
+      { q: 'Em qual período as angiospermas irradiam e tornam-se dominantes?', opts: ['Triássico (251,9)', 'Jurássico (201,4)', 'Cretáceo (143,1)', 'Paleoceno (66)'], ans: 2, exp: 'No Cretáceo: os fósseis mais antigos de angiospermas têm ~135–130 Ma (Cretáceo inferior) e o grupo irradia e domina ao longo do período, junto com muitos grupos de insetos!' },
+      { q: 'Qual é a diferença entre Eoceno e Mioceno quanto às pradarias?', opts: ['No Eoceno elas desaparecem e no Mioceno surgem', 'No Eoceno há formação inicial; no Mioceno há expansão (florestas recuam)', 'No Eoceno viram carvão; no Mioceno viram desertos', 'Não há diferença na tabela'], ans: 1, exp: 'Eoceno (56 Ma) = formação inicial de pradarias. Mioceno (23,0 Ma) = expansão das pradarias à medida que as florestas recuam.' },
+      { q: 'Em qual época do Paleógeno ocorre o "surgimento de muitos gêneros atuais de plantas"?', opts: ['Paleoceno (66)', 'Eoceno (56)', 'Oligoceno (33,9)', 'Plioceno (5,3)'], ans: 2, exp: 'No Oligoceno (33,9 Ma), junto com mamíferos folífagos e primatas simiescos.' },
+      { q: 'Qual época é marcada por "aridez, com formação de desertos"?', opts: ['Eoceno (56)', 'Oligoceno (33,9)', 'Mioceno (23,0)', 'Plioceno (5,3)'], ans: 3, exp: 'No Plioceno (5,3 Ma), clima frio com aridez, formação de desertos e primeira aparição dos homens-macacos.' },
+      { q: 'No Pré-cambriano (4.567 Ma) e no Cambriano (538,8 Ma), o que podemos afirmar sobre as plantas terrestres?', opts: ['Já formavam florestas', 'Eram dominadas por angiospermas', 'Ainda não havia plantas terrestres estabelecidas', 'Eram apenas pradarias'], ans: 2, exp: 'A vida ainda estava concentrada nos oceanos (no Pré-cambriano surgiram os primeiros fungos).' }
     ];
 
     const BOT_MATCH_PAIRS = [
-      { id: 'm1', left: 'Primeiras plantas fósseis', right: 'Siluriano (439 Ma)' },
-      { id: 'm2', left: 'Florestas dominantes (carvão)', right: 'Carbonífero (362 Ma)' },
-      { id: 'm3', left: 'Origem de coníferas, cicadófitas e ginkgos', right: 'Permiano (290 Ma)' },
-      { id: 'm4', left: 'Florestas de gimnospermas e samambaias', right: 'Triássico (245 Ma)' },
-      { id: 'm5', left: 'Angiospermas tornam-se dominantes', right: 'Cretáceo (145 Ma)' },
-      { id: 'm6', left: 'Formação inicial de pradarias', right: 'Eoceno (56,5 Ma)' },
-      { id: 'm7', left: 'Surgimento de gêneros atuais de plantas', right: 'Oligoceno (35,4 Ma)' },
-      { id: 'm8', left: 'Expansão das pradarias / recuo florestal', right: 'Mioceno (23,2 Ma)' }
+      { id: 'm1', left: 'Primeiras plantas fósseis', right: 'Siluriano (443,1 Ma)' },
+      { id: 'm2', left: 'Florestas dominantes (carvão)', right: 'Carbonífero (358,9 Ma)' },
+      { id: 'm3', left: 'Expansão de coníferas, cicadófitas e ginkgos', right: 'Permiano (298,9 Ma)' },
+      { id: 'm4', left: 'Florestas de gimnospermas e samambaias', right: 'Triássico (251,9 Ma)' },
+      { id: 'm5', left: 'Angiospermas tornam-se dominantes', right: 'Cretáceo (143,1 Ma)' },
+      { id: 'm6', left: 'Formação inicial de pradarias', right: 'Eoceno (56 Ma)' },
+      { id: 'm7', left: 'Surgimento de gêneros atuais de plantas', right: 'Oligoceno (33,9 Ma)' },
+      { id: 'm8', left: 'Expansão das pradarias / recuo florestal', right: 'Mioceno (23,0 Ma)' }
     ];
 
     /* ================= PERGUNTAS DE ZOOLOGIA ================= */
     const ZOO_QUIZ = [
-      { q: 'No Pré-cambriano (4.500 Ma), há pelo menos quantos anos surgiu a vida?', opts: ['700 milhões', '1,5 bilhão', '3,5 bilhões', '4,5 bilhões'], ans: 2, hint: 'Os eucariotos são há ~1,5 bilhão e os multicelulares ~700 milhões.', exp: 'Origem da vida: pelo menos 3,5 bilhões de anos. Eucariotos: 1,5 bilhão. Animais multicelulares: ~700 milhões.' },
-      { q: 'Qual é o grande destaque do Cambriano (570 Ma)?', opts: ['Era dos peixes', 'Exoesqueletos, explosão dos filos e cordados', 'Primeiros dinossauros', 'Primeiros anfíbios'], ans: 1, hint: 'Marca o início do Paleozoico!', exp: 'No Cambriano (570 Ma) ocorreu a evolução dos esqueletos externos, explosiva dos filos e dos cordados.' },
-      { q: 'No Ordoviciano (510 Ma), quais animais marinhos são destacados na tabela?', opts: ['Peixes cartilaginosos', 'Crustáceos fósseis mais antigos e diversificação de moluscos', 'Primeiros mamíferos', 'Aves'], ans: 1, hint: 'Também marca o 1º importante evento de extinção.', exp: 'Ordoviciano (510 Ma): 1º importante evento de extinção, crustáceos fósseis mais antigos e diversificação de moluscos.' },
-      { q: 'Em qual período surgem os primeiros peixes cartilaginosos?', opts: ['Cambriano (570)', 'Ordoviciano (510)', 'Siluriano (439)', 'Devoniano (408)'], ans: 2, hint: 'Logo antes da "Era dos Peixes".', exp: 'Os primeiros peixes cartilaginosos surgem no Siluriano (439 Ma).' },
-      { q: 'Qual período é conhecido como "Era dos peixes" e marca a primeira aparição de insetos?', opts: ['Siluriano (439)', 'Devoniano (408)', 'Carbonífero (362)', 'Permiano (290)'], ans: 1, hint: 'É também quando as plantas terrestres se diversificam.', exp: 'Devoniano (408 Ma): Era dos peixes e primeira aparição de insetos.' },
-      { q: 'No Carbonífero (362 Ma), além da "Era dos anfíbios", qual outro grupo se origina?', opts: ['Aves', 'Répteis', 'Mamíferos', 'Primatas'], ans: 1, hint: 'Eles se diversificariam muito no período seguinte.', exp: 'No Carbonífero (362 Ma), os anfíbios vão para a terra e ocorre a origem dos répteis.' },
-      { q: 'Em qual período ocorre a diversificação dos répteis e a MAIOR extinção em massa?', opts: ['Devoniano (408)', 'Carbonífero (362)', 'Permiano (290)', 'Cretáceo (145)'], ans: 2, hint: 'Encerra a Era Paleozoica.', exp: 'No final do Permiano (290 Ma) ocorre a maior extinção em massa da história da Terra.' },
-      { q: 'Quais dois grandes grupos aparecem pela primeira vez no Triássico (245 Ma)?', opts: ['Aves e insetos', 'Primeiros dinossauros e primeiros mamíferos', 'Répteis e anfíbios', 'Primatas e aves'], ans: 1, hint: 'É o primeiro período do Mesozoico.', exp: 'Triássico (245 Ma): primeiros dinossauros e primeiros mamíferos.' },
-      { q: 'Em qual período as aves aparecem?', opts: ['Triássico (245)', 'Jurássico (208)', 'Cretáceo (145)', 'Eoceno (56,5)'], ans: 1, hint: 'É o período do meio do Mesozoico.', exp: 'No Jurássico (208 Ma), as aves aparecem em meio a gimnospermas e cicadófitas.' },
-      { q: 'Qual período é chamado de "A era dos répteis" e termina com a extinção dos dinossauros?', opts: ['Triássico (245)', 'Jurássico (208)', 'Cretáceo (145)', 'Paleoceno (65)'], ans: 2, hint: 'É também quando muitos grupos de insetos se diversificam.', exp: 'Cretáceo (145 Ma): era dos répteis, explosão de insetos e extinção dos dinossauros no final.' },
-      { q: 'No Paleoceno (65 Ma), quais animais aparecem primeiro?', opts: ['Mamíferos folífagos e simiescos', 'Primeiros mamíferos insetívoros e primatas', 'Animais graminívoros', 'Homens-macacos'], ans: 1, hint: 'É a primeira época do Terciário.', exp: 'Paleoceno (65 Ma): primeiros mamíferos insetívoros e primatas.' },
-      { q: 'Em qual época ocorre a "disseminação extensiva de mamíferos e aves"?', opts: ['Paleoceno (65)', 'Eoceno (56,5)', 'Oligoceno (35,4)', 'Mioceno (23,2)'], ans: 1, hint: 'A mesma época da formação inicial das pradarias.', exp: 'Eoceno (56,5 Ma): disseminação extensiva de mamíferos e aves.' },
-      { q: 'Mamíferos folífagos e primatas simiescos caracterizam qual época?', opts: ['Paleoceno (65)', 'Eoceno (56,5)', 'Oligoceno (35,4)', 'Mioceno (23,2)'], ans: 2, hint: 'Época do surgimento de muitos gêneros atuais de plantas.', exp: 'Oligoceno (35,4 Ma): mamíferos folífagos e primatas simiescos.' },
-      { q: 'Animais graminívoros e macacos são típicos de qual época?', opts: ['Oligoceno (35,4)', 'Mioceno (23,2)', 'Plioceno (5,2)', 'Pleistoceno (1,6)'], ans: 1, hint: 'Quando as pradarias se expandem e as florestas recuam.', exp: 'Mioceno (23,2 Ma): animais graminívoros e macacos.' },
-      { q: 'Em qual época ocorre a "primeira aparição dos homens-macacos"?', opts: ['Mioceno (23,2)', 'Plioceno (5,2)', 'Pleistoceno (1,6)', 'Recente (0,01)'], ans: 1, hint: 'Quando o Panamá une as Américas.', exp: 'Plioceno (5,2 Ma): primeira aparição dos homens-macacos.' },
-      { q: 'No Quaternário (Pleistoceno e Recente), o que ocorre com a fauna?', opts: ['Era dos répteis', 'Era dos humanos e extinção de muitos mamíferos e aves de grande porte', 'Explosão dos filos', 'Origem dos cordados'], ans: 1, hint: 'Inclui os últimos 1,6 milhão de anos.', exp: 'Quaternário (1,6 Ma): a era dos seres humanos e extinção de muitos mamíferos e aves de grande porte.' }
+      { q: 'No Pré-cambriano (4.567 Ma), há pelo menos quantos anos surgiu a vida?', opts: ['700 milhões', '1,5 bilhão', '3,5 bilhões', '4,5 bilhões'], ans: 2, hint: 'Os eucariotos são há ~1,5 bilhão e os multicelulares ~700 milhões.', exp: 'Origem da vida: pelo menos 3,5 bilhões de anos. Eucariotos: 1,5 bilhão. Animais multicelulares: ~700 milhões.' },
+      { q: 'Qual é o grande destaque do Cambriano (538,8 Ma)?', opts: ['Era dos peixes', 'Exoesqueletos, explosão dos filos e cordados', 'Primeiros dinossauros', 'Primeiros anfíbios'], ans: 1, hint: 'Marca o início do Paleozoico!', exp: 'No Cambriano (538,8 Ma) ocorreu a evolução dos esqueletos externos, explosiva dos filos e dos cordados.' },
+      { q: 'No Ordoviciano (486,9 Ma), quais animais marinhos são destacados na tabela?', opts: ['Peixes cartilaginosos', 'Crustáceos fósseis mais antigos e diversificação de moluscos', 'Primeiros mamíferos', 'Aves'], ans: 1, hint: 'Também marca o 1º importante evento de extinção.', exp: 'Ordoviciano (486,9 Ma): 1º importante evento de extinção, crustáceos fósseis mais antigos e diversificação de moluscos.' },
+      { q: 'Em qual período surgem os primeiros peixes cartilaginosos?', opts: ['Cambriano (538,8)', 'Ordoviciano (486,9)', 'Siluriano (443,1)', 'Devoniano (419,6)'], ans: 2, hint: 'Logo antes da "Era dos Peixes".', exp: 'Os primeiros peixes cartilaginosos surgem no Siluriano (443,1 Ma).' },
+      { q: 'Qual período é conhecido como "Era dos peixes" e marca a primeira aparição de insetos?', opts: ['Siluriano (443,1)', 'Devoniano (419,6)', 'Carbonífero (358,9)', 'Permiano (298,9)'], ans: 1, hint: 'É também quando as plantas terrestres se diversificam.', exp: 'Devoniano (419,6 Ma): Era dos peixes e primeira aparição de insetos.' },
+      { q: 'No Carbonífero (358,9 Ma), além da "Era dos anfíbios", qual outro grupo se origina?', opts: ['Aves', 'Répteis', 'Mamíferos', 'Primatas'], ans: 1, hint: 'Eles se diversificariam muito no período seguinte.', exp: 'No Carbonífero (358,9 Ma), os anfíbios vão para a terra e ocorre a origem dos répteis.' },
+      { q: 'Em qual período ocorre a diversificação dos répteis e a MAIOR extinção em massa?', opts: ['Devoniano (419,6)', 'Carbonífero (358,9)', 'Permiano (298,9)', 'Cretáceo (143,1)'], ans: 2, hint: 'Encerra a Era Paleozoica.', exp: 'No final do Permiano (298,9 Ma) ocorre a maior extinção em massa da história da Terra.' },
+      { q: 'Quais dois grandes grupos aparecem pela primeira vez no Triássico (251,9 Ma)?', opts: ['Aves e insetos', 'Primeiros dinossauros e primeiros mamíferos', 'Répteis e anfíbios', 'Primatas e aves'], ans: 1, hint: 'É o primeiro período do Mesozoico.', exp: 'Triássico (251,9 Ma): primeiros dinossauros e primeiros mamíferos.' },
+      { q: 'Em qual período as aves aparecem?', opts: ['Triássico (251,9)', 'Jurássico (201,4)', 'Cretáceo (143,1)', 'Eoceno (56)'], ans: 1, hint: 'É o período do meio do Mesozoico.', exp: 'No Jurássico (201,4 Ma), as aves aparecem em meio a gimnospermas e cicadófitas.' },
+      { q: 'Qual período é chamado de "A era dos répteis" e termina com a extinção dos dinossauros?', opts: ['Triássico (251,9)', 'Jurássico (201,4)', 'Cretáceo (143,1)', 'Paleoceno (66)'], ans: 2, hint: 'É também quando muitos grupos de insetos se diversificam.', exp: 'Cretáceo (143,1 Ma): era dos répteis, explosão de insetos e extinção dos dinossauros no final.' },
+      { q: 'No Paleoceno (66 Ma), quais animais aparecem primeiro?', opts: ['Mamíferos folífagos e simiescos', 'Primeiros mamíferos insetívoros e primatas', 'Animais graminívoros', 'Homens-macacos'], ans: 1, hint: 'É a primeira época do Paleógeno.', exp: 'Paleoceno (66 Ma): primeiros mamíferos insetívoros e primatas.' },
+      { q: 'Em qual época ocorre a "disseminação extensiva de mamíferos e aves"?', opts: ['Paleoceno (66)', 'Eoceno (56)', 'Oligoceno (33,9)', 'Mioceno (23,0)'], ans: 1, hint: 'A mesma época da formação inicial das pradarias.', exp: 'Eoceno (56 Ma): disseminação extensiva de mamíferos e aves.' },
+      { q: 'Mamíferos folífagos e primatas simiescos caracterizam qual época?', opts: ['Paleoceno (66)', 'Eoceno (56)', 'Oligoceno (33,9)', 'Mioceno (23,0)'], ans: 2, hint: 'Época do surgimento de muitos gêneros atuais de plantas.', exp: 'Oligoceno (33,9 Ma): mamíferos folífagos e primatas simiescos.' },
+      { q: 'Animais graminívoros e macacos são típicos de qual época?', opts: ['Oligoceno (33,9)', 'Mioceno (23,0)', 'Plioceno (5,3)', 'Pleistoceno (2,58)'], ans: 1, hint: 'Quando as pradarias se expandem e as florestas recuam.', exp: 'Mioceno (23,0 Ma): animais graminívoros e macacos.' },
+      { q: 'Em qual época ocorre a "primeira aparição dos homens-macacos"?', opts: ['Mioceno (23,0)', 'Plioceno (5,3)', 'Pleistoceno (2,58)', 'Holoceno (0,0117)'], ans: 1, hint: 'Quando o Panamá une as Américas.', exp: 'Plioceno (5,3 Ma): primeira aparição dos homens-macacos.' },
+      { q: 'No Quaternário (Pleistoceno e Holoceno), o que ocorre com a fauna?', opts: ['Era dos répteis', 'Era dos humanos e extinção de muitos mamíferos e aves de grande porte', 'Explosão dos filos', 'Origem dos cordados'], ans: 1, hint: 'Inclui os últimos 2,58 milhões de anos.', exp: 'Quaternário (2,58 Ma): a era dos seres humanos e extinção de muitos mamíferos e aves de grande porte.' }
     ];
 
     const ZOO_TIMELINE_ITEMS = [
       { id: 'z1', order: 1, text: 'Animais multicelulares (~700 Ma)', period: 'Pré-cambriano', exp: 'Antes mesmo do Cambriano já havia multicelulares.' },
-      { id: 'z2', order: 2, text: 'Exoesqueletos, explosão dos filos e cordados', period: 'Cambriano (570 Ma)', exp: 'Início do Paleozoico.' },
-      { id: 'z3', order: 3, text: 'Primeiros peixes cartilaginosos', period: 'Siluriano (439 Ma)', exp: 'Logo antes do Devoniano.' },
-      { id: 'z4', order: 4, text: 'Era dos peixes e 1ª aparição de insetos', period: 'Devoniano (408 Ma)', exp: 'Diversificação marinha e primeiros insetos em terra.' },
-      { id: 'z5', order: 5, text: 'Anfíbios em terra e origem dos répteis', period: 'Carbonífero (362 Ma)', exp: 'Era dos anfíbios.' },
-      { id: 'z6', order: 6, text: '1ºs dinossauros e 1ºs mamíferos', period: 'Triássico (245 Ma)', exp: 'Início do Mesozoico.' },
-      { id: 'z7', order: 7, text: 'Aves aparecem', period: 'Jurássico (208 Ma)', exp: 'Meio do Mesozoico.' },
-      { id: 'z8', order: 8, text: 'Extinção dos dinossauros', period: 'Fim do Cretáceo (145 Ma)', exp: 'Encerra o Mesozoico.' },
-      { id: 'z9', order: 9, text: 'Primeiros mamíferos insetívoros e primatas', period: 'Paleoceno (65 Ma)', exp: 'Início do Cenozoico.' },
-      { id: 'z10', order: 10, text: 'Homens-macacos', period: 'Plioceno (5,2 Ma)', exp: 'Final do Terciário.' },
-      { id: 'z11', order: 11, text: 'Era dos seres humanos', period: 'Quaternário (1,6 Ma)', exp: 'Pleistoceno e Recente.' }
+      { id: 'z2', order: 2, text: 'Exoesqueletos, explosão dos filos e cordados', period: 'Cambriano (538,8 Ma)', exp: 'Início do Paleozoico.' },
+      { id: 'z3', order: 3, text: 'Primeiros peixes cartilaginosos', period: 'Siluriano (443,1 Ma)', exp: 'Logo antes do Devoniano.' },
+      { id: 'z4', order: 4, text: 'Era dos peixes e 1ª aparição de insetos', period: 'Devoniano (419,6 Ma)', exp: 'Diversificação marinha e primeiros insetos em terra.' },
+      { id: 'z5', order: 5, text: 'Anfíbios em terra e origem dos répteis', period: 'Carbonífero (358,9 Ma)', exp: 'Era dos anfíbios.' },
+      { id: 'z6', order: 6, text: '1ºs dinossauros e 1ºs mamíferos', period: 'Triássico (251,9 Ma)', exp: 'Início do Mesozoico.' },
+      { id: 'z7', order: 7, text: 'Aves aparecem', period: 'Jurássico (201,4 Ma)', exp: 'Meio do Mesozoico.' },
+      { id: 'z8', order: 8, text: 'Extinção dos dinossauros', period: 'Fim do Cretáceo (143,1 Ma)', exp: 'Encerra o Mesozoico.' },
+      { id: 'z9', order: 9, text: 'Primeiros mamíferos insetívoros e primatas', period: 'Paleoceno (66 Ma)', exp: 'Início do Cenozoico.' },
+      { id: 'z10', order: 10, text: 'Homens-macacos', period: 'Plioceno (5,3 Ma)', exp: 'Final do Neógeno.' },
+      { id: 'z11', order: 11, text: 'Era dos seres humanos', period: 'Quaternário (2,58 Ma)', exp: 'Pleistoceno e Holoceno.' }
     ];
 
     const CLASSIFY_CARDS = [
-      { text: 'Origem da vida (3,5 bilhões de anos)', era: 'Pré-cambriano', detail: 'Pré-cambriano (4.500 Ma)' },
-      { text: 'Primeiros fungos e eucariotos', era: 'Pré-cambriano', detail: 'Pré-cambriano (4.500 Ma)' },
-      { text: 'Evolução explosiva dos filos e cordados', era: 'Paleozoico', detail: 'Cambriano (570 Ma)' },
-      { text: 'Crustáceos fósseis mais antigos', era: 'Paleozoico', detail: 'Ordoviciano (510 Ma)' },
-      { text: 'Primeiros peixes cartilaginosos', era: 'Paleozoico', detail: 'Siluriano (439 Ma)' },
-      { text: 'Era dos peixes e 1ºs insetos', era: 'Paleozoico', detail: 'Devoniano (408 Ma)' },
-      { text: 'Era dos anfíbios e origem dos répteis', era: 'Paleozoico', detail: 'Carbonífero (362 Ma)' },
-      { text: 'Maior extinção em massa da história', era: 'Paleozoico', detail: 'Final do Permiano (290 Ma)' },
-      { text: 'Primeiros dinossauros e 1ºs mamíferos', era: 'Mesozoico', detail: 'Triássico (245 Ma)' },
-      { text: 'Aves aparecem e cicadófitas se destacam', era: 'Mesozoico', detail: 'Jurássico (208 Ma)' },
-      { text: 'Angiospermas dominantes e extinção dos dinossauros', era: 'Mesozoico', detail: 'Cretáceo (145 Ma)' },
-      { text: 'Primeiros mamíferos insetívoros e primatas', era: 'Cenozoico', detail: 'Paleoceno (65 Ma)' },
-      { text: 'Disseminação de mamíferos/aves e início das pradarias', era: 'Cenozoico', detail: 'Eoceno (56,5 Ma)' },
-      { text: 'Mamíferos folífagos e primatas simiescos', era: 'Cenozoico', detail: 'Oligoceno (35,4 Ma)' },
-      { text: 'Animais graminívoros e macacos', era: 'Cenozoico', detail: 'Mioceno (23,2 Ma)' },
-      { text: 'Primeira aparição dos homens-macacos', era: 'Cenozoico', detail: 'Plioceno (5,2 Ma)' },
-      { text: 'A era dos seres humanos', era: 'Cenozoico', detail: 'Quaternário (1,6 Ma)' }
+      { text: 'Origem da vida (3,5 bilhões de anos)', era: 'Pré-cambriano', detail: 'Pré-cambriano (4.567 Ma)' },
+      { text: 'Primeiros fungos e eucariotos', era: 'Pré-cambriano', detail: 'Pré-cambriano (4.567 Ma)' },
+      { text: 'Evolução explosiva dos filos e cordados', era: 'Paleozoico', detail: 'Cambriano (538,8 Ma)' },
+      { text: 'Crustáceos fósseis mais antigos', era: 'Paleozoico', detail: 'Ordoviciano (486,9 Ma)' },
+      { text: 'Primeiros peixes cartilaginosos', era: 'Paleozoico', detail: 'Siluriano (443,1 Ma)' },
+      { text: 'Era dos peixes e 1ºs insetos', era: 'Paleozoico', detail: 'Devoniano (419,6 Ma)' },
+      { text: 'Era dos anfíbios e origem dos répteis', era: 'Paleozoico', detail: 'Carbonífero (358,9 Ma)' },
+      { text: 'Maior extinção em massa da história', era: 'Paleozoico', detail: 'Final do Permiano (298,9 Ma)' },
+      { text: 'Primeiros dinossauros e 1ºs mamíferos', era: 'Mesozoico', detail: 'Triássico (251,9 Ma)' },
+      { text: 'Aves aparecem e cicadófitas se destacam', era: 'Mesozoico', detail: 'Jurássico (201,4 Ma)' },
+      { text: 'Angiospermas dominantes e extinção dos dinossauros', era: 'Mesozoico', detail: 'Cretáceo (143,1 Ma)' },
+      { text: 'Primeiros mamíferos insetívoros e primatas', era: 'Cenozoico', detail: 'Paleoceno (66 Ma)' },
+      { text: 'Disseminação de mamíferos/aves e início das pradarias', era: 'Cenozoico', detail: 'Eoceno (56 Ma)' },
+      { text: 'Mamíferos folífagos e primatas simiescos', era: 'Cenozoico', detail: 'Oligoceno (33,9 Ma)' },
+      { text: 'Animais graminívoros e macacos', era: 'Cenozoico', detail: 'Mioceno (23,0 Ma)' },
+      { text: 'Primeira aparição dos homens-macacos', era: 'Cenozoico', detail: 'Plioceno (5,3 Ma)' },
+      { text: 'A era dos seres humanos', era: 'Cenozoico', detail: 'Quaternário (2,58 Ma)' }
     ];
 
     /* ================= DESAFIO UNIDO: CAUSA E EFEITO & SIMULADO ================= */
     const CAUSE_EFFECT_QUIZ = [
       { q: 'As pradarias se expandem e as florestas recuam (Mioceno). Qual mudança na fauna acompanha diretamente isso?', opts: ['Explosão de insetos polinizadores', 'Animais graminívoros e macacos', 'Era dos anfíbios', 'Aves aparecem'], ans: 1, exp: 'Mais gramíneas (pradarias) = mais animais graminívoros!' },
-      { q: 'As angiospermas (plantas com flores) aparecem e se diversificam (Cretáceo). Quem se diversifica junto?', opts: ['Primeiros anfíbios', 'Muitos grupos de insetos', 'Crustáceos antigos', 'Primeiros cordados'], ans: 1, exp: 'A coevolução entre angiospermas e insetos marcou o Cretáceo (145 Ma).' },
+      { q: 'As angiospermas (plantas com flores) irradiam no Cretáceo. Quem se diversifica junto?', opts: ['Primeiros anfíbios', 'Muitos grupos de insetos', 'Crustáceos antigos', 'Primeiros cordados'], ans: 1, exp: 'A coevolução entre angiospermas (fósseis mais antigos de ~135–130 Ma) e insetos marcou o Cretáceo.' },
       { q: 'Terras baixas, quentes e alagadas com formação de depósitos de carvão (Carbonífero). Qual dupla domina?', opts: ['Florestas dominantes + Era dos anfíbios', 'Desertos + homens-macacos', 'Cicadófitas + aves', 'Gêneros atuais + primatas simiescos'], ans: 0, exp: 'O ambiente úmido e quente do Carbonífero uniu florestas dominantes e anfíbios.' },
-      { q: 'O soerguimento do Panamá une as Américas em um clima frio e árido (Plioceno). O que surge nessa época?', opts: ['Primeiros mamíferos', 'Homens-macacos', 'Era dos seres humanos', 'Primeiras plantas fósseis'], ans: 1, exp: 'Plioceno (5,2 Ma): frio, aridez/desertos, Panamá une Américas e primeira aparição dos homens-macacos.' },
-      { q: 'A Índia colide com a Ásia e a Austrália se separa da Antártica em clima ameno a muito quente (Eoceno). O que muda na vida?', opts: ['Disseminação de mamíferos/aves e formação inicial de pradarias', 'Extinção dos dinossauros', 'Origem dos répteis', 'Maior extinção em massa'], ans: 0, exp: 'Eoceno (56,5 Ma) conecta essas mudanças tectônicas ao início das pradarias e expansão de mamíferos e aves.' },
-      { q: 'No Permiano há aridez marcante e glaciação no Sul. O que substitui as florestas anteriores?', opts: ['Angiospermas', 'Coníferas, cicadófitas e ginkgos', 'Pradarias', 'Apenas fungos'], ans: 1, exp: 'Permiano (290 Ma): desaparecem florestas anteriores e surgem coníferas, cicadófitas e ginkgos.' },
-      { q: 'A América do Sul separa-se da Antártica enquanto Alpes e Himalaia se elevam (Oligoceno). Qual combinação ocorre?', opts: ['Gêneros atuais de plantas + mamíferos folífagos e primatas simiescos', 'Dinossauros + samambaias', 'Peixes cartilaginosos + plantas fósseis', 'Exoesqueletos + mares rasos'], ans: 0, exp: 'Oligoceno (35,4 Ma): montanhas + gêneros atuais de plantas + folífagos e primatas simiescos.' },
-      { q: 'Mais de duas dúzias de avanços e recuos glaciais entre frio e ameno (Quaternário). Qual impacto na fauna?', opts: ['Origem dos primeiros répteis', 'Era dos humanos e extinção de muitos grandes mamíferos e aves', 'Explosão dos filos', 'Início da vida marinha'], ans: 1, exp: 'Quaternário (1,6 Ma): flutuações glaciais, humanos e extinção da megafauna.' }
+      { q: 'O soerguimento do Panamá une as Américas em um clima frio e árido (Plioceno). O que surge nessa época?', opts: ['Primeiros mamíferos', 'Homens-macacos', 'Era dos seres humanos', 'Primeiras plantas fósseis'], ans: 1, exp: 'Plioceno (5,3 Ma): frio, aridez/desertos, Panamá une Américas e primeira aparição dos homens-macacos.' },
+      { q: 'A Índia colide com a Ásia e a Austrália se separa da Antártica em clima ameno a muito quente (Eoceno). O que muda na vida?', opts: ['Disseminação de mamíferos/aves e formação inicial de pradarias', 'Extinção dos dinossauros', 'Origem dos répteis', 'Maior extinção em massa'], ans: 0, exp: 'Eoceno (56 Ma) conecta essas mudanças tectônicas ao início das pradarias e expansão de mamíferos e aves.' },
+      { q: 'No Permiano há aridez marcante e glaciação no Sul. O que substitui as florestas úmidas anteriores?', opts: ['Angiospermas', 'Coníferas, cicadófitas e ginkgos em expansão', 'Pradarias', 'Apenas fungos'], ans: 1, exp: 'Permiano (298,9 Ma): recuam as florestas úmidas e expandem-se coníferas, cicadófitas e ginkgos — gimnospermas surgidas já no Devoniano superior (~380 Ma).' },
+      { q: 'A América do Sul separa-se da Antártica enquanto Alpes e Himalaia se elevam (Oligoceno). Qual combinação ocorre?', opts: ['Gêneros atuais de plantas + mamíferos folífagos e primatas simiescos', 'Dinossauros + samambaias', 'Peixes cartilaginosos + plantas fósseis', 'Exoesqueletos + mares rasos'], ans: 0, exp: 'Oligoceno (33,9 Ma): montanhas + gêneros atuais de plantas + folífagos e primatas simiescos.' },
+      { q: 'Mais de duas dúzias de avanços e recuos glaciais entre frio e ameno (Quaternário). Qual impacto na fauna?', opts: ['Origem dos primeiros répteis', 'Era dos humanos e extinção de muitos grandes mamíferos e aves', 'Explosão dos filos', 'Início da vida marinha'], ans: 1, exp: 'Quaternário (2,58 Ma): flutuações glaciais, humanos e extinção da megafauna.' }
     ];
 
     const SIMULADO_GERAL = [
-      { q: 'Qual é a idade de início do Pré-cambriano e do Paleozoico, respectivamente?', opts: ['4.500 Ma e 570 Ma', '3.500 Ma e 245 Ma', '4.500 Ma e 245 Ma', '570 Ma e 65 Ma'], ans: 0, ref: 'Pré-cambriano' },
-      { q: 'Quais são as duas subdivisões do Carbonífero (362 Ma)?', opts: ['Pleistoceno e Recente', 'Mississipiano (362) e Pensilvaniano (322)', 'Paleoceno e Eoceno', 'Triássico e Jurássico'], ans: 1, ref: 'Paleozoico' },
+      { q: 'Qual é a idade de início do Pré-cambriano e do Paleozoico, respectivamente?', opts: ['4.567 Ma e 538,8 Ma', '3.500 Ma e 251,9 Ma', '4.567 Ma e 251,9 Ma', '538,8 Ma e 66 Ma'], ans: 0, ref: 'Pré-cambriano' },
+      { q: 'Quais são as duas subdivisões do Carbonífero (358,9 Ma)?', opts: ['Pleistoceno e Holoceno', 'Mississipiano (358,9) e Pensilvaniano (323,2)', 'Paleoceno e Eoceno', 'Triássico e Jurássico'], ans: 1, ref: 'Paleozoico' },
       { q: 'Em qual período ocorre o soerguimento dos Apalaches?', opts: ['Devoniano', 'Carbonífero', 'Permiano', 'Triássico'], ans: 2, ref: 'Paleozoico' },
-      { q: 'Em qual período a África e a América do Sul se separam?', opts: ['Triássico (245)', 'Jurássico (208)', 'Cretáceo (145)', 'Eoceno (56,5)'], ans: 2, ref: 'Mesozoico' },
-      { q: 'Qual época do Terciário iniciou-se há 35,4 Ma?', opts: ['Paleoceno', 'Eoceno', 'Oligoceno', 'Mioceno'], ans: 2, ref: 'Cenozoico' },
-      { q: 'Qual época do Quaternário iniciou-se há 0,01 Ma?', opts: ['Plioceno', 'Pleistoceno', 'Recente', 'Mioceno'], ans: 2, ref: 'Cenozoico' },
-      { q: 'Em qual período os continentes estão unidos num supercontinente e há extensas áreas áridas?', opts: ['Triássico (245)', 'Jurássico (208)', 'Cretáceo (145)', 'Siluriano (439)'], ans: 0, ref: 'Mesozoico' },
-      { q: 'Quando ocorre a "glaciação da África no final do período"?', opts: ['Cambriano (570)', 'Ordoviciano (510)', 'Siluriano (439)', 'Permiano (290)'], ans: 1, ref: 'Paleozoico' },
+      { q: 'Em qual período a África e a América do Sul se separam?', opts: ['Triássico (251,9)', 'Jurássico (201,4)', 'Cretáceo (143,1)', 'Eoceno (56)'], ans: 2, ref: 'Mesozoico' },
+      { q: 'Qual época do Paleógeno iniciou-se há 33,9 Ma?', opts: ['Paleoceno', 'Eoceno', 'Oligoceno', 'Mioceno'], ans: 2, ref: 'Cenozoico' },
+      { q: 'Qual época do Quaternário iniciou-se há 0,0117 Ma?', opts: ['Plioceno', 'Pleistoceno', 'Holoceno', 'Mioceno'], ans: 2, ref: 'Cenozoico' },
+      { q: 'Em qual período os continentes estão unidos num supercontinente e há extensas áreas áridas?', opts: ['Triássico (251,9)', 'Jurássico (201,4)', 'Cretáceo (143,1)', 'Siluriano (443,1)'], ans: 0, ref: 'Mesozoico' },
+      { q: 'Quando ocorre a "glaciação da África no final do período"?', opts: ['Cambriano (538,8)', 'Ordoviciano (486,9)', 'Siluriano (443,1)', 'Permiano (298,9)'], ans: 1, ref: 'Paleozoico' },
       { q: 'A elevação dos Alpes e do Himalaia e vulcões nas Montanhas Rochosas ocorrem no:', opts: ['Paleoceno', 'Eoceno', 'Oligoceno', 'Plioceno'], ans: 2, ref: 'Cenozoico' },
-      { q: 'Qual evento físico define o Paleoceno (65 Ma)?', opts: ['Desaparecem, em grande parte, os mares continentais extensos e rasos', 'União das Américas pelo Panamá', 'Níveis dos mares elevados', 'Bombardeamento de meteoritos'], ans: 0, ref: 'Cenozoico' },
-      { q: 'Quando a glaciação começa novamente no Hemisfério Sul?', opts: ['Mioceno (23,2)', 'Plioceno (5,2)', 'Permiano (290)', 'Ordoviciano (510)'], ans: 0, ref: 'Cenozoico' },
-      { q: 'Quando a glaciação começa no Hemisfério Norte?', opts: ['Eoceno (56,5)', 'Oligoceno (35,4)', 'Mioceno (23,2)', 'Plioceno (5,2)'], ans: 3, ref: 'Cenozoico' },
-      { q: 'Qual idade (em Ma) marca o início do Mesozoico e do Cenozoico?', opts: ['290 Ma e 65 Ma', '245 Ma e 65 Ma', '208 Ma e 56,5 Ma', '245 Ma e 1,6 Ma'], ans: 1, ref: 'Mesozoico' },
-      { q: 'Em qual período surgem os primeiros peixes cartilaginosos e as primeiras plantas fósseis?', opts: ['Ordoviciano (510)', 'Siluriano (439)', 'Devoniano (408)', 'Cambriano (570)'], ans: 1, ref: 'Paleozoico' },
-      { q: 'Qual época tem "A era dos seres humanos"?', opts: ['Plioceno (5,2)', 'Quaternário — Pleistoceno (1,6) e Recente (0,01)', 'Mioceno (23,2)', 'Oligoceno (35,4)'], ans: 1, ref: 'Cenozoico' }
+      { q: 'Qual evento físico define o Paleoceno (66 Ma)?', opts: ['Desaparecem, em grande parte, os mares continentais extensos e rasos', 'União das Américas pelo Panamá', 'Níveis dos mares elevados', 'Bombardeamento de meteoritos'], ans: 0, ref: 'Cenozoico' },
+      { q: 'Quando a glaciação começa novamente no Hemisfério Sul?', opts: ['Mioceno (23,0)', 'Plioceno (5,3)', 'Permiano (298,9)', 'Ordoviciano (486,9)'], ans: 0, ref: 'Cenozoico' },
+      { q: 'Quando a glaciação começa no Hemisfério Norte?', opts: ['Eoceno (56)', 'Oligoceno (33,9)', 'Mioceno (23,0)', 'Plioceno (5,3)'], ans: 3, ref: 'Cenozoico' },
+      { q: 'Qual idade (em Ma) marca o início do Mesozoico e do Cenozoico?', opts: ['298,9 Ma e 66 Ma', '251,9 Ma e 66 Ma', '201,4 Ma e 56 Ma', '251,9 Ma e 2,58 Ma'], ans: 1, ref: 'Mesozoico' },
+      { q: 'Em qual período surgem os primeiros peixes cartilaginosos e as primeiras plantas fósseis?', opts: ['Ordoviciano (486,9)', 'Siluriano (443,1)', 'Devoniano (419,6)', 'Cambriano (538,8)'], ans: 1, ref: 'Paleozoico' },
+      { q: 'Qual época tem "A era dos seres humanos"?', opts: ['Plioceno (5,3)', 'Quaternário — Pleistoceno (2,58) e Holoceno (0,0117)', 'Mioceno (23,0)', 'Oligoceno (33,9)'], ans: 1, ref: 'Cenozoico' }
     ];
 
     /* ================= ESTADO & LOCALSTORAGE ================= */
@@ -1970,41 +1919,42 @@
             <div>
               <p style="font-size:0.82rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">👇 Clique em uma Era na coluna:</p>
               <div class="strata-column">
-                <div class="strata-layer strata-ceno" onclick="switchGuiaView('Cenozoico')">
-                  <strong>Cenozoico (65 Ma)</strong>
-                  <span>Terciário e Quaternário • Mamíferos &amp; Humanos</span>
+                <div class="strata-layer strata-ceno" style="background-image:linear-gradient(rgba(20,60,40,.35),rgba(20,60,40,.78)),url(assets/mamute.webp)" onclick="switchGuiaView('Cenozoico')">
+                  <strong>Cenozoico (66 Ma)</strong>
+                  <span>Paleógeno, Neógeno e Quaternário • Mamíferos &amp; Humanos</span>
                 </div>
-                <div class="strata-layer strata-meso" onclick="switchGuiaView('Mesozoico')">
-                  <strong>Mesozoico (245 Ma)</strong>
+                <div class="strata-layer strata-meso" style="background-image:linear-gradient(rgba(90,45,5,.30),rgba(90,45,5,.78)),url(assets/dinossauro.webp)" onclick="switchGuiaView('Mesozoico')">
+                  <strong>Mesozoico (251,9 Ma)</strong>
                   <span>Triássico, Jurássico e Cretáceo • Dinossauros &amp; Flores</span>
                 </div>
-                <div class="strata-layer strata-paleo" onclick="switchGuiaView('Paleozoico')">
-                  <strong>Paleozoico (570 Ma)</strong>
+                <div class="strata-layer strata-paleo" style="background-image:linear-gradient(rgba(10,50,65,.30),rgba(10,50,65,.80)),url(assets/trilobita.webp)" onclick="switchGuiaView('Paleozoico')">
+                  <strong>Paleozoico (538,8 Ma)</strong>
                   <span>Cambriano ao Permiano • Peixes, Anfíbios &amp; Florestas</span>
                 </div>
-                <div class="strata-layer strata-pre" onclick="switchGuiaView('Pré-cambriano')">
-                  <strong>Pré-cambriano (4.500 Ma)</strong>
+                <div class="strata-layer strata-pre" style="background-image:linear-gradient(rgba(45,35,25,.35),rgba(45,35,25,.82)),url(assets/estromatolitos.webp)" onclick="switchGuiaView('Pré-cambriano')">
+                  <strong>Pré-cambriano (4.567 Ma)</strong>
                   <span>Origem da vida, eucariotos, fungos &amp; multicelulares</span>
                 </div>
               </div>
+              <p class="strata-credits">Imagens da coluna, de cima para baixo: mamute-lanoso (ilustração gerada por IA) · saurópode mesozoico (ilustração gerada por IA) · trilobita <em>Paradoxides minor</em>, do Cambriano médio (Foto: James St. John · Wikimedia Commons · CC BY 2.0) · estromatólito fóssil (Foto: Didier Descouens · Wikimedia Commons · CC BY-SA 4.0).</p>
             </div>
             <div>
               <h3 style="font-family:var(--font-serif); font-size:1.25rem; margin-bottom:12px;">🧠 Mnemônicos para Memorizar a Ordem</h3>
               <div class="mnemonic-grid">
                 <div class="mnemonic-card">
-                  <span class="mn-tag" style="background:var(--geo-light); color:var(--geo-dark);">Paleozoico (570 Ma)</span>
+                  <span class="mn-tag" style="background:var(--geo-light); color:var(--geo-dark);">Paleozoico (538,8 Ma)</span>
                   <h4>Cam - Or - Si - De - Car - Per</h4>
                   <p><strong>Cam</strong>briano, <strong>Or</strong>doviciano, <strong>Si</strong>luriano, <strong>De</strong>voniano, <strong>Car</strong>bonífero, <strong>Per</strong>miano.</p>
                 </div>
                 <div class="mnemonic-card">
-                  <span class="mn-tag" style="background:var(--zoo-light); color:var(--zoo-dark);">Mesozoico (245 Ma)</span>
+                  <span class="mn-tag" style="background:var(--zoo-light); color:var(--zoo-dark);">Mesozoico (251,9 Ma)</span>
                   <h4>Tri - Ju - Cre</h4>
                   <p><strong>Tri</strong>ássico (1ºs dinos), <strong>Ju</strong>rássico (aves e cicadófitas), <strong>Cre</strong>táceo (angiospermas e extinção).</p>
                 </div>
                 <div class="mnemonic-card">
-                  <span class="mn-tag" style="background:var(--bot-light); color:var(--bot-dark);">Cenozoico (65 Ma)</span>
-                  <h4>Pa - Eo - Oli - Mio - Pli | Plei - Re</h4>
-                  <p><strong>Pa</strong>leoceno, <strong>Eo</strong>ceno, <strong>Oli</strong>goceno, <strong>Mio</strong>ceno, <strong>Pli</strong>oceno + <strong>Plei</strong>stoceno e <strong>Re</strong>cente.</p>
+                  <span class="mn-tag" style="background:var(--bot-light); color:var(--bot-dark);">Cenozoico (66 Ma)</span>
+                  <h4>Pa - Eo - Oli - Mio - Pli | Plei - Ho</h4>
+                  <p><strong>Pa</strong>leoceno, <strong>Eo</strong>ceno, <strong>Oli</strong>goceno, <strong>Mio</strong>ceno, <strong>Pli</strong>oceno + <strong>Plei</strong>stoceno e <strong>Ho</strong>loceno.</p>
                 </div>
               </div>
 
@@ -2012,8 +1962,8 @@
                 <h4 style="color:var(--uni-dark); margin-bottom:8px;">🔗 Mapa Rápido: Clima → Planta → Animal</h4>
                 <ul style="padding-left:18px; font-size:0.88rem; display:grid; gap:6px;">
                   <li><strong>Carbonífero:</strong> Quente/alagado → Florestas (carvão) → Era dos anfíbios.</li>
-                  <li><strong>Permiano:</strong> Árido/glaciação no Sul → Coníferas, cicadófitas e ginkgos → Répteis se diversificam (maior extinção no fim).</li>
-                  <li><strong>Cretáceo:</strong> Clima uniforme → Angiospermas dominam → Muitos grupos de insetos se diversificam.</li>
+                  <li><strong>Permiano:</strong> Árido/glaciação no Sul → Coníferas, cicadófitas e ginkgos se expandem (gimnospermas desde o Devoniano superior) → Répteis se diversificam (maior extinção no fim).</li>
+                  <li><strong>Cretáceo:</strong> Clima uniforme → Angiospermas irradiam e dominam (fósseis mais antigos ~135–130 Ma) → Muitos grupos de insetos se diversificam.</li>
                   <li><strong>Mioceno:</strong> Moderado/glaciação no Sul → Pradarias se expandem → Animais graminívoros e macacos.</li>
                   <li><strong>Plioceno:</strong> Frio/árido + Panamá → Desertos → Homens-macacos.</li>
                 </ul>
@@ -2054,6 +2004,7 @@
               </div>
               <span class="age-badge">Início: ${d.age}</span>
             </div>
+            ${ecoFigure(PERIOD_IMG[d.id])}
             <div class="trio-grid">
               <div class="trio-box trio-bot"><h4>🌿 Botânica</h4><p>${d.botanica}</p></div>
               <div class="trio-box trio-zoo"><h4>🐾 Zoologia / Vida</h4><p>${d.zoologia}</p></div>
@@ -2127,7 +2078,7 @@
         <div class="pool-grid">
           ${botTL.pool.map(item => {
             const used = botTL.chosen.some(c => c.id === item.id);
-            return `<button class="pool-card" ${used ? 'disabled' : ''} onclick="pickBotTL('${item.id}')">${item.text}</button>`;
+            return `<button class="pool-card" ${used ? 'disabled' : ''} onclick="pickBotTL('${item.id}')">${ecoThumb(({ sil:'cooksonia', dev:'samambaia', car:'floresta-carbonifera', per:'pinheiro', jur:'cicadofita', cre:'angiosperma', eoc:'pradaria', oli:'ginkgo', mio:'savana', pli:'deserto' })[item.id])}${item.text}</button>`;
           }).join('')}
         </div>
         ${allDone ? `<button class="btn btn-primary" onclick="checkBotTL()">✅ Conferir Ordem</button>` : ''}
@@ -2251,7 +2202,7 @@
             ${BOT_MATCH_PAIRS.map(p => {
               const done = botMatchState.matched.includes(p.id);
               const sel = botMatchState.leftSel === p.id;
-              return `<button class="match-card ${done ? 'matched' : ''} ${sel ? 'selected' : ''}" ${done ? 'disabled' : ''} onclick="pickMatchLeft('${p.id}')">🌿 ${p.left}</button>`;
+              return `<button class="match-card ${done ? 'matched' : ''} ${sel ? 'selected' : ''}" ${done ? 'disabled' : ''} onclick="pickMatchLeft('${p.id}')">${ecoThumb(({ m1:'cooksonia', m2:'floresta-carbonifera', m3:'pinheiro', m4:'samambaia', m5:'angiosperma', m6:'pradaria', m7:'ginkgo', m8:'savana' })[p.id])}${p.left}</button>`;
             }).join('')}
           </div>
           <div class="match-col">
@@ -2399,7 +2350,7 @@
         <div class="pool-grid">
           ${zooTL.pool.map(item => {
             const used = zooTL.chosen.some(c => c.id === item.id);
-            return `<button class="pool-card zoo" ${used ? 'disabled' : ''} onclick="pickZooTL('${item.id}')">${item.text}</button>`;
+            return `<button class="pool-card zoo" ${used ? 'disabled' : ''} onclick="pickZooTL('${item.id}')">${ecoThumb(({ z1:'estromatolitos', z2:'trilobita', z4:'peixe-devoniano', z5:'floresta-carbonifera', z6:'triassico', z7:'archaeopteryx', z8:'amonita', z9:'plesiadapis', z10:'deserto', z11:'mamute' })[item.id])}${item.text}</button>`;
           }).join('')}
         </div>
         ${allDone ? `<button class="btn btn-zoo" onclick="checkZooTL()">✅ Conferir Ordem</button>` : ''}
@@ -2452,6 +2403,7 @@
           <span style="font-size:0.78rem; font-weight:800; color:var(--zoo-dark); text-transform:uppercase;">A qual das 4 Grandes Eras pertence?</span>
           <div class="cl-text">“${c.text}”</div>
         </div>
+        ${ecoFigure(classifyImgKey(c.detail), true, true)}
         <div class="era-buttons">
           <button class="era-btn pre" onclick="answerClassify('Pré-cambriano')">Pré-cambriano</button>
           <button class="era-btn paleo" onclick="answerClassify('Paleozoico')">Paleozoico</button>
@@ -2467,14 +2419,16 @@
       classifyState.answered = true;
       const c = classifyState.list[classifyState.idx];
       const fb = document.getElementById('cl-fb');
+      const im = ECO_IMG[classifyImgKey(c.detail)];
+      const reveal = im ? `<br>🖼️ <strong>Legenda da imagem:</strong> ${im.cap}` : '';
       if (era === c.era) {
         classifyState.score++; classifyState.streak++; playTone('ok'); addXP(8);
         fb.className = 'feedback-box show ok';
-        fb.innerHTML = `<strong>✅ Isso mesmo!</strong> Pertence ao <strong>${c.era}</strong> — ${c.detail}.`;
+        fb.innerHTML = `<strong>✅ Isso mesmo!</strong> Pertence ao <strong>${c.era}</strong> — ${c.detail}.${reveal}`;
       } else {
         classifyState.streak = 0; playTone('err');
         fb.className = 'feedback-box show err';
-        fb.innerHTML = `<strong>❌ Não foi dessa vez.</strong> O correto é <strong>${c.era}</strong> (${c.detail}).`;
+        fb.innerHTML = `<strong>❌ Não foi dessa vez.</strong> O correto é <strong>${c.era}</strong> (${c.detail}).${reveal}`;
       }
       document.getElementById('cl-next').innerHTML = `<button class="btn btn-zoo" onclick="nextClassify()">Próxima carta →</button>`;
     }
@@ -2549,6 +2503,7 @@
           </div>
           <button class="btn btn-outline btn-sm" onclick="nextEcoTarget()">🎲 Sortear outro</button>
         </div>
+        ${ecoFigure(PERIOD_IMG[r.target.id], true)}
 
         <div class="eco-columns">
           <div class="eco-col bot">
@@ -2749,5 +2704,17 @@
 
 <!-- BioPlay: voltar ao hub -->
 <a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+
+<!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<audio id="bioplay-musica" src="../assets/musica/ecoeras.mp3" loop preload="none"></audio>
+<script>
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
+b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
+a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
+</script>
+<script src="../assets/bioplay-sync.js"></script>
+<script>BioPlaySync.register('ecoeras', ['ecoeras_progress_v1']);</script>
 </body>
 </html>

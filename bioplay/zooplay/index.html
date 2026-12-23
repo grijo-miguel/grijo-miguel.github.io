@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>ZooPlay IFRJ — Ciências Biológicas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -371,6 +372,31 @@
         { id: 'e_2', title: 'Crescimento Exponencial × Logístico (K)', suggestion: 'Curva em "J" versus curva sigmoidal destacando a capacidade de suporte (K).' },
         { id: 'e_3', title: 'Trabalho de Campo — Praia Vermelha', suggestion: 'Foto de registro da coleta e zonação de costão rochoso às 08h00.' }
       ]
+    };
+
+
+    // Imagens didáticas padrão de cada slot (o aluno pode trocar pela própria foto)
+    const DEFAULT_SLOT_IMAGES = {
+      z1_1: { src: 'assets/z1_1-pt.webp', caption: "Planos corporais de esponja: áscon, sícon e lêucon (fluxo de água em azul).", credit: "Philcha · CC BY-SA 3.0 · Wikimedia Commons (rótulos adicionados)" },
+      z1_2: { src: 'assets/z1_2.webp', caption: "Pólipo séssil (anêmonas-do-mar) × medusa livre-natante (Aurelia aurita).", credit: "Giacomo Merculiano (domínio público) e Luc Viatour · CC BY-SA 3.0 · Wikimedia Commons" },
+      z1_3: { src: 'assets/z1_3.webp', caption: "Anatomia interna da minhoca (Oligochaeta) em corte numerado: 1 epiderme · 2 músculo circular · 3 músculo longitudinal · 4 cerdas dorsais · 5 intestino · 6 tiflossole · 7 cerdas ventrais · 8 vaso ventral · 9 gânglio segmentar · 10 vaso dorsal · 11 cordão nervoso ventral · 12 nefróstoma (funil ciliado que coleta o fluido do celoma) · 13 túbulo enrolado do metanefrídio (já no segmento seguinte) · 14 vesícula terminal e nefridióporo (abertura na parede ventral, logo abaixo do ponto).", credit: "Reytan / B kimmel · domínio público · Wikimedia Commons" },
+      z1_4: { src: 'assets/z1_4.webp', caption: "Diversidade de Arthropoda: crustáceos, hexápodes, miriápodes e quelicerados.", credit: "Cédric Aria et al. · CC BY-SA 4.0 · Wikimedia Commons" },
+      z2_1: { src: 'assets/z2_1.webp', caption: "Cladograma simplificado: Craniata → Vertebrata → Gnathostomata → Osteichthyes → Tetrapoda → Amniota (Sauropsida × Synapsida).", credit: "Esquema próprio do ZooPlay (simplificado)" },
+      z2_2: { src: 'assets/z2_2-pt.webp', caption: "Anatomia do anfioxo (Branchiostoma): notocorda, tubo neural dorsal e fendas faríngeas.", credit: "Systematicist · CC BY-SA 4.0 · Wikimedia Commons (redesenhado/traduzido)" },
+      z2_3: { src: 'assets/z2_3-pt.webp', caption: "Arcos branquiais: o 1º (mandibular) e o 2º (hióideo) na origem das maxilas.", credit: "Dysalatornis · CC0 · Wikimedia Commons (redesenhado/traduzido)" },
+      z2_4: { src: 'assets/z2_4.webp', caption: "Reconstrução de Dunkleosteus terrelli, placoderme predador do Devoniano (barra = 1 m). Revisão de 2024: corpo mais curto e profundo do que nas reconstruções antigas.", credit: "Russell K. Engelman · CC BY 4.0 · Palaeontologia Electronica, via Wikimedia Commons" },
+      z2_5: { src: 'assets/z2_5-membranas.webp', caption: "Ovo amniótico em corte e suas membranas extraembrionárias: âmnio (bolsa de líquido que protege o embrião contra choques e dessecação), cório (membrana externa, trocas gasosas com o meio), alantoide (armazena resíduos nitrogenados como ácido úrico e, junto ao cório, faz trocas gasosas) e saco vitelínico (nutrição a partir da gema); albúmen é reserva de água e proteína, e a casca porosa protege permitindo a respiração.", credit: "Diagrama redesenhado para o BioPlay" },
+      z2_6: { src: 'assets/z2_6.webp', caption: "Contracorrente nas lamelas branquiais: a água entra rica em O₂ e sai pobre; o sangue entra pobre e sai rico — fluxos opostos mantêm o gradiente em toda a lamela.", credit: "Esquema próprio do ZooPlay" },
+      m_1: { src: 'assets/m_1-pt.webp', caption: "Evolução da orelha média dos mamíferos: ossos pós-dentários viram martelo e bigorna.", credit: "Zlir'a · CC0 · Wikimedia Commons (redesenhado/traduzido)" },
+      m_2: { src: 'assets/m_2-pt.webp', caption: "Molar tribosfênico (superior rosa × inferior roxo, vistas lateral e oclusal): cúspides do trígono/trigonídeo cortam e a bacia do talonídeo tritura.", credit: "Neil Pezzoni · CC BY 4.0 · Wikimedia Commons (redesenhado/traduzido)" },
+      m_3: { src: 'assets/m_3.webp', caption: "Captura de pequenos mamíferos em campo (captura-marcação-recaptura).", credit: "USFWS Mountain Prairie · domínio público · Wikimedia Commons" },
+      m_4: { src: 'assets/m_4.webp', caption: "Chiroptera (asa com patágio) e Didelphimorphia (gambá-de-orelha-branca, Didelphis albiventris).", credit: "Salix · CC BY-SA 3.0 e Alexandre Toda Faitarone · CC BY-SA 4.0 · Wikimedia Commons" },
+      c_1: { src: 'assets/c_1-pt.webp', caption: "Fragmentação de habitat: uma estrada corta o fragmento e isola populações.", credit: "LlacaUrbden1 · CC BY-SA 4.0 · Wikimedia Commons (redesenhado/traduzido)" },
+      c_2: { src: 'assets/c_2.webp', caption: "Coral-sol (Tubastraea coccinea) na Ilha de Âncora, Búzios (RJ): espécie exótica invasora que cobre costões rochosos do Sudeste.", credit: "Maraguary · domínio público · Wikimedia Commons" },
+      c_3: { src: 'assets/c_3.webp', caption: "In-situ (Mata Atlântica protegida) × ex-situ (lobo-mexicano em cativeiro).", credit: "AmbrosimM · CC BY-SA 4.0 e Marumari · CC BY-SA 3.0 · Wikimedia Commons" },
+      e_1: { src: 'assets/e_1-exemplo.webp', caption: "Diagrama ombrotérmico de Walter–Lieth — exemplo de leitura com valores fictícios (não são dados do Rio nem da Prática 2): seco quando a barra de precipitação fica abaixo da linha de temperatura (P < 2T).", credit: "Esquema próprio do ZooPlay" },
+      e_2: { src: 'assets/e_2.webp', caption: "Curva em J (exponencial, sem limite) × curva em S (logística, tendendo à capacidade de suporte K; crescimento máximo em K/2).", credit: "Esquema próprio do ZooPlay" },
+      e_3: { src: 'assets/e_3.webp', caption: "Praia Vermelha, Urca — local da prática de campo e zonação de costão rochoso.", credit: "Ferreiraandreza · CC BY-SA 4.0 · Wikimedia Commons" }
     };
 
     const DISCIPLINES = {
@@ -1020,6 +1046,9 @@
         <div class="space-y-8">
           <!-- Hero -->
           <div class="rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-green-600 text-white p-6 sm:p-10 shadow-lg relative overflow-hidden">
+            <img src="../assets/capas/zooplay.webp" alt="Besouro metálico sobre folha" class="absolute inset-0 w-full h-full object-cover opacity-30" />
+            <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/70 via-emerald-900/40 to-transparent"></div>
+            <p class="absolute bottom-2 right-3 z-10 text-[10px] text-white/70">📷 Besouro metálico sobre folha · Foto: Pexels</p>
             <div class="relative z-10 max-w-3xl">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-4">
                 🎓 IFRJ · Ciências Biológicas
@@ -1150,15 +1179,17 @@
       return `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           ${slots.map(slot => {
-            const imgData = state.customImages[slot.id];
+            const customImg = state.customImages[slot.id];
+            const defaultImg = DEFAULT_SLOT_IMAGES[slot.id];
+            const imgData = safeImageSrc(customImg || (defaultImg && defaultImg.src));
             return `
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
                 <div class="relative aspect-video bg-stone-100 dark:bg-slate-800/80 flex items-center justify-center overflow-hidden border-b border-stone-200 dark:border-slate-800">
                   ${imgData ? `
-                    <img src="${imgData}" alt="${slot.title}" class="w-full h-full object-contain bg-stone-950/5 dark:bg-black/20" />
-                    <button onclick="removeSlotImage('${slot.id}', '${d.id}')" title="Remover imagem" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-xs font-semibold shadow-md">
+                    <img src="${escapeAttrZoo(imgData)}" alt="${escapeAttrZoo(slot.title)}" loading="lazy" class="w-full h-full object-contain bg-stone-950/5 dark:bg-black/20" />
+                    ${customImg ? `<button onclick="removeSlotImage('${slot.id}', '${d.id}')" title="Remover imagem" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-xs font-semibold shadow-md">
                       🗑️ Remover
-                    </button>
+                    </button>` : ''}
                   ` : `
                     <div class="p-6 text-center max-w-xs">
                       <div class="w-12 h-12 rounded-2xl mx-auto mb-2.5 flex items-center justify-center text-2xl bg-white dark:bg-slate-700 shadow-sm">📷</div>
@@ -1168,6 +1199,7 @@
                 </div>
                 <div class="p-4 space-y-3 flex-1 flex flex-col">
                   <h4 class="font-bold text-sm text-slate-900 dark:text-white">${slot.title}</h4>
+                  ${!customImg && defaultImg ? `<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${defaultImg.caption}</p><p class="text-[10px] text-slate-400 dark:text-slate-500">📷 ${defaultImg.credit}</p>` : ''}
                   <div class="mt-auto flex flex-col sm:flex-row gap-2">
                     <label class="cursor-pointer px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-xs font-semibold text-center transition-colors">
                       📁 Enviar Arquivo
@@ -1239,9 +1271,22 @@
       reader.readAsDataURL(file);
     }
 
+    // Segurança: escapar atributo e validar URL de imagem do usuário
+    function escapeAttrZoo(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function safeImageSrc(v) {
+      if (typeof v !== 'string') return '';
+      const t = v.trim();
+      if (/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(t)) return t;
+      try { const u = new URL(t); return (u.protocol === 'http:' || u.protocol === 'https:') ? t : ''; }
+      catch (e) { return /^assets\//.test(t) ? t : ''; }
+    }
     function handleImageUrl(url, slotId, discId) {
-      const trimmed = (url || '').trim();
-      if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
+      const trimmed = safeImageSrc(url || '');
+      if (!trimmed || trimmed.startsWith('data:')) {
         showToast('Cole uma URL iniciando com http:// ou https://', '⚠️');
         return;
       }
@@ -1552,5 +1597,32 @@
 
 <!-- BioPlay: voltar ao hub -->
 <a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+
+<!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<audio id="bioplay-musica" src="../assets/musica/zooplay.mp3" loop preload="none"></audio>
+<script>
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
+b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
+a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
+</script>
+<script src="../assets/bioplay-sync.js"></script>
+<script>
+BioPlaySync.register('zooplay', ['zooplay_progress', 'zooplay_theme'], {
+  strip: function (dados) {
+    try {
+      var prog = JSON.parse(dados.keys['zooplay_progress'] || 'null');
+      if (prog && prog.customImages) {
+        Object.keys(prog.customImages).forEach(function (k) {
+          if (String(prog.customImages[k]).indexOf('data:') === 0) delete prog.customImages[k];
+        });
+        dados.keys['zooplay_progress'] = JSON.stringify(prog);
+      }
+    } catch (e) {}
+    return dados;
+  }
+});
+</script>
 </body>
 </html>

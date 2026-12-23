@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Plantão Bioquímico — Bioquímica Clínica</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,6 +17,9 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade { animation: fadeIn 0.25s ease-out; }
+      .bioq-fig img{width:100%;height:auto;display:block}
+    .bioq-fig figcaption{font-size:11px;color:#64748b;margin-top:4px;line-height:1.35}
+    .bioq-fig .cred{opacity:.75}
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
@@ -38,6 +42,11 @@
           <span id="hub-xp" class="text-amber-400 font-mono-lab">0</span>
         </div>
       </div>
+
+      <figure class="bioq-fig">
+        <img src="../assets/capas/bioquimica.webp" alt="Tubos de ensaio com amostras em bancada de laboratório" class="rounded-2xl" style="max-height:220px;object-fit:cover" loading="eager" />
+        <figcaption style="color:#94a3b8">Tubos de ensaio com amostras em bancada de laboratório de análises clínicas: é do tubo de coleta que saem os laudos deste plantão. <span class="cred">Foto: Tara Winstead / Pexels.</span></figcaption>
+      </figure>
 
       <p class="text-sm text-slate-300 leading-relaxed">
         Escolha qualquer módulo abaixo para iniciar ou alternar rapidamente entre o glossário agrupado, casos clínicos, associação de sintomas, simuladores e testes:
@@ -311,8 +320,10 @@
             <button onclick="setElectrophoresis('nefrotica')" id="electro-btn-nefrotica" class="electro-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer">Síndrome Nefrótica</button>
           </div>
 
+          <div id="electro-chart" class="bg-slate-900 rounded-2xl p-4 text-white"></div>
           <div id="electro-bars" class="bg-slate-900 rounded-2xl p-4 text-white space-y-3"></div>
           <div id="electro-caption" class="bg-indigo-50 border border-indigo-200 text-indigo-950 p-3.5 rounded-2xl text-xs leading-relaxed"></div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Nota: os valores deste simulador são ilustrativos, para estudo (ex.: cirrose com β+γ = 4,0 g/dL; síndrome nefrótica com α2 = 1,8 g/dL). Os valores de referência reais variam conforme o laboratório e o método utilizado.</p>
         </div>
       </div>
 
@@ -353,6 +364,7 @@
           </div>
         </div>
 
+        <div id="gas-chart" class="bg-white rounded-2xl border border-slate-200 p-3"></div>
         <div id="gas-diagnosis-box" class="bg-slate-900 text-white rounded-2xl p-5 space-y-2"></div>
       </div>
     </section>
@@ -372,6 +384,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-2">
           <h3 class="font-extrabold text-base text-teal-800">1. 🍬 Glicídios &amp; Homeostase Glicêmica</h3>
+          <figure class="bioq-fig"><img src="assets/pancreas-ilhota.webp" alt="À esquerda, pâncreas em vista frontal: cabeça abraçada pela curva em C do duodeno, à direita do paciente, corpo e cauda apontando para o baço, à esquerda do paciente. À direita, ilhota de Langerhans com células beta produtoras de insulina no centro e células alfa produtoras de glucagon na periferia, cercada por ácinos exócrinos." class="rounded-2xl border border-slate-200" loading="lazy" /><figcaption>Pâncreas em vista frontal (à esquerda): a cabeça fica abraçada pela curva em C do duodeno, do lado direito do paciente, e o corpo e a cauda apontam para o baço, do lado esquerdo. No detalhe ampliado (à direita), ilhota de Langerhans cercada por ácinos exócrinos: células β, produtoras de insulina, no centro (verde-azuladas); células α, produtoras de glucagon, na periferia (laranjas); células δ, produtoras de somatostatina, esparsas (roxas). <span class="cred">Diagrama redesenhado para o BioPlay, com rótulos em português.</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
             <li><strong>Insulina (células β):</strong> hipoglicemiante; ativa GLUT-4 (músculo/adiposo), glicogênese e lipogênese; inibe gliconeogênese e lipólise.</li>
             <li><strong>Glucagon (células α) &amp; Contrarreguladores (Cortisol, Adrenalina, GH):</strong> hiperglicemiantes; estimulam glicogenólise e gliconeogênese hepática.</li>
@@ -382,6 +395,7 @@
 
         <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-2">
           <h3 class="font-extrabold text-base text-amber-800">2. 🧈 Lipídios, Friedewald &amp; Aterosclerose</h3>
+          <figure class="bioq-fig"><img src="assets/arteria-aterosclerose.webp" alt="Artéria saudável (luz ampla) × artéria com placa aterosclerótica estreitando a luz." class="rounded-2xl border border-slate-200" loading="lazy" /><figcaption>À esquerda, artéria saudável, de luz ampla; à direita, placa aterosclerótica (núcleo lipídico amarelo, sob capa fina) estreitando a luz por onde passam as hemácias. <span class="cred">Ilustração gerada por IA, sem rótulos.</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
             <li><strong>Dosagem Direta do HDL-c:</strong> Precipitação ou bloqueio seletivo das lipoproteínas contendo <strong>ApoB</strong> (quilomícrons, VLDL, IDL, LDL), dosando enzimaticamente apenas o colesterol restante na fração HDL.</li>
             <li><strong>Por que o LDL-c é calculado (Friedewald)?</strong> A ultracentrifugação (padrão-ouro) é cara e demorada; estima-se <code class="font-mono-lab">LDL = CT − HDL − (TG/5)</code>, válida apenas se <strong>TG ≤ 400 mg/dL</strong>.</li>
@@ -391,6 +405,7 @@
 
         <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-2">
           <h3 class="font-extrabold text-base text-purple-800">3. 🧪 Enzimas Clínicas, Pancreatite Aguda vs. CAD</h3>
+          <figure class="bioq-fig"><img src="assets/tubos-laboratorio.webp" alt="Tubos de coleta: ALT, AST, lipase e amilase são dosadas no soro dessas amostras." class="rounded-2xl border border-slate-200" loading="lazy" /><figcaption>Tubos de coleta: ALT, AST, lipase e amilase são dosadas no soro dessas amostras. <span class="cred">Foto: Polina Tankilevitch / Pexels.</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
             <li><strong>ALT (TGP) vs. AST (TGO):</strong> ALT é citoplasmática e muito mais específica para lesão hepatocelular; AST está no fígado, miocárdio e músculo esquelético. <strong>CK</strong> marca lesão muscular (rabdomiólise) e cardíaca.</li>
             <li><strong>Lipase vs. Amilase:</strong> A <strong>Lipase</strong> tem maior especificidade pancreática e permanece elevada por mais tempo (7–14 dias) que a amilase (que também sobe em parotidite).</li>
@@ -400,6 +415,7 @@
 
         <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-2">
           <h3 class="font-extrabold text-base text-rose-800">4. 🫀 Fígado, Proteínas, Colestase &amp; Gilbert</h3>
+          <figure class="bioq-fig"><img src="assets/figado-vesicula.webp" alt="Fígado com lobo direito maior e lobo esquerdo menor, vesícula biliar verde sob o lobo direito e estruturas do hilo hepático." class="rounded-2xl border border-slate-200" loading="lazy" /><figcaption>Fígado: lobo direito, maior (à esquerda da imagem), e lobo esquerdo, menor (à direita); vesícula biliar verde sob o lobo direito e estruturas do hilo hepático (vermelho, azul e verde-amarelado), sem rótulo de cada vaso/ducto. <span class="cred">Ilustração gerada por IA, sem rótulos.</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
             <li><strong>Lesão vs. Função Hepática:</strong> AST/ALT avaliam integridade do hepatócito (necrose); <strong>Albumina</strong> (meia-vida ~20 dias) e <strong>TP/INR</strong> (fatores II, VII, IX, X — meia-vida curta) avaliam a <strong>capacidade de síntese</strong>.</li>
             <li><strong>Proteínas Totais normais com Albumina baixa na Cirrose:</strong> Compensação pelo aumento policlonal de imunoglobulinas (hipergamaglobulinemia), gerando a <strong>ponte β-γ</strong> na eletroforese.</li>
@@ -410,6 +426,7 @@
 
         <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-2">
           <h3 class="font-extrabold text-base text-sky-800">5. 🦋 Hormônios (Eixo Tireoidiano &amp; Adrenal)</h3>
+          <figure class="bioq-fig"><img src="assets/tireoide-adrenal.webp" alt="Tireoide abraçando a traqueia (esquerda) e glândula adrenal sobre o rim (direita)." class="rounded-2xl border border-slate-200" loading="lazy" /><figcaption>À esquerda, tireoide (dois lobos ligados pelo istmo) abraçando a traqueia, sob a cartilagem tireoide; à direita, glândula adrenal (amarela; o desenho não separa córtex e medula) sobre o polo superior do rim em corte, com ureter saindo abaixo. <span class="cred">Ilustração gerada por IA, sem rótulos.</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
             <li><strong>Doença de Graves (Hipertireoidismo Primário Autoimune):</strong> Anticorpos <strong>TRAb</strong> estimulam continuamente o receptor de TSH → T3L e T4L elevados → feedback negativo intenso suprime o <strong>TSH (&lt; 0,01)</strong>.</li>
             <li><strong>Tireoidite de Hashimoto (Anti-TPO+):</strong> Destruição autoimune da tireoide reduz T4 livre e eleva o TSH por perda do feedback negativo.</li>
@@ -419,6 +436,7 @@
 
         <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-2">
           <h3 class="font-extrabold text-base text-emerald-800">6. 🫘 Função Renal, Nefrótica, ADH &amp; Ácido-Base</h3>
+          <figure class="bioq-fig"><a href="assets/nefron-adh.webp" target="_blank" rel="noopener" title="Abrir o diagrama do néfron em tamanho grande"><img src="assets/nefron-adh.webp" alt="Diagrama do néfron em português: corpúsculo renal, túbulo proximal, alça de Henle, túbulo distal e ducto coletor, com reabsorção, secreção e ação do ADH." class="rounded-2xl border border-slate-200" loading="lazy" /></a><figcaption>Néfron e ducto coletor (rótulos em português): onde cada segmento reabsorve/secreta e onde ADH e aldosterona agem (túbulo distal final e ducto coletor, inserindo aquaporinas-2). Números = concentração aproximada do líquido tubular em cada segmento (mOsm/L), de ~300 no proximal a ~1.200 no fundo da alça e na urina concentrada com ADH. BRA = bradicinina. Toque/clique na imagem para ampliar e ler os rótulos. <span class="cred">Diagrama: Michał Komorniczak / Wikimedia Commons (CC BY-SA).</span></figcaption></figure>
           <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4">
             <li><strong>DRC Estágio G4 A3 (TFGe 24 mL/min, RAC 650 mg/g):</strong> Cursa com <strong>azotemia</strong> (acúmulo de ureia e creatinina), <strong>hipercalemia</strong> (menor excreção de K⁺), <strong>anemia</strong> (queda de eritropoetina) e <strong>cilindros granulosos</strong>.</li>
             <li><strong>Síndrome Nefrótica:</strong> Proteinúria maciça (&gt; 3,5 g/24h), hipoalbuminemia, <strong>edema periorbitário e anasarca generalizada</strong> (queda da pressão oncótica) e <strong>hipercolesterolemia reativa</strong> (estímulo compensatório da síntese hepática de lipoproteínas).</li>
@@ -1819,7 +1837,10 @@
             <strong>📋 Enunciado / História Clínica:</strong><br/>${c.summary}
           </div>
 
-          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <div class="overflow-x-auto rounded-2xl border-2 border-slate-300 shadow-sm" style="background:repeating-linear-gradient(#fff,#fff 27px,#f8fafc 28px)">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-100 border-b border-dashed border-slate-300 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+              <span>🧪 Laudo laboratorial — Plantão Bioquímico</span><span class="font-mono-lab normal-case tracking-normal">caso fictício de estudo</span>
+            </div>
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-900 text-white">
                 <tr>
@@ -1908,10 +1929,10 @@
       {
         system: '🍬 Emergência Metabólica',
         clues: 'Paciente com DM1 suspendeu insulina; apresenta dor abdominal, vômitos, hálito cetônico e respiração de Kussmaul.',
-        labs: 'Glicemia: 430 mg/dL (VR: 70–99) | pH arterial: 7,16 (VR: 7,35–7,45) | HCO₃⁻: 11 mmol/L (VR: 22–26) | Cetonemia +++ (VR: Neg) | Lipase: 42 U/L (VR: 13–60)',
+        labs: 'Glicemia: 430 mg/dL (VR: 70–99) | pH arterial: 7,28 (VR: 7,35–7,45) | PaCO₂: 24 mmHg (VR: 35–45) | HCO₃⁻: 11 mmol/L (VR: 22–26) | Cetonemia +++ (VR: Neg) | Lipase: 42 U/L (VR: 13–60)',
         options: ['Cetoacidose Diabética (CAD)', 'Pancreatite Aguda por Hipertrigliceridemia', 'Alcalose Metabólica Hipoclorêmica', 'Diabetes Insipidus Nefrogênico'],
         ans: 0,
-        explain: 'Hiperglicemia + acidose metabólica (pH 7,16, HCO₃⁻ 11) + cetonemia e respiração de Kussmaul (com lipase normal) definem CAD.'
+        explain: 'Hiperglicemia + acidose metabólica (pH 7,28, HCO₃⁻ 11) com compensação respiratória adequada (PaCO₂ 24, pela fórmula de Winter) + cetonemia e respiração de Kussmaul (com lipase normal) definem CAD.'
       },
       {
         system: '🧪 Enzimas & Lipídios',
@@ -2545,6 +2566,88 @@
       }
     }
 
+
+    // Curva de densitometria da eletroforese (SVG próprio; altura ajustada pela largura do pico,
+    // para a ÁREA sob o pico acompanhar a fração em g/dL — a ponte β-γ é larga e não vira um pico gigante)
+    function drawElectroChart(data) {
+      const el = document.getElementById('electro-chart');
+      if (!el) return;
+      const W = 640, H = 240, base = 190, top = 18;
+      const peaks = data.bars.map((b, i) => {
+        const val = parseFloat(b.val.replace(',', '.'));
+        const label = b.label.split(' (')[0].replace(' Globulina', '').replace('Beta + Gama', 'β+γ (ponte)');
+        return { label, val, valTxt: b.val };
+      });
+      const n = peaks.length;
+      const xs = peaks.map((_, i) => 70 + i * ((W - 130) / Math.max(n - 1, 1)));
+      const maxV = Math.max(...peaks.map((p) => p.val));
+      const widths = peaks.map((p, i) => (i === 0 ? 26 : (p.label.includes('ponte') ? 62 : 34)));
+      let d = `M 24 ${base}`;
+      for (let x = 24; x <= W - 24; x += 4) {
+        let y = 0;
+        peaks.forEach((p, i) => {
+          const hgt = ((p.val * Math.sqrt(26 / widths[i])) / maxV) * (base - top);
+          y += hgt * Math.exp(-Math.pow(x - xs[i], 2) / (2 * Math.pow(widths[i] / 2.2, 2)));
+        });
+        d += ` L ${x} ${(base - Math.min(y, base - top)).toFixed(1)}`;
+      }
+      d += ` L ${W - 24} ${base} Z`;
+      const labels = peaks.map((p, i) => `
+        <text x="${xs[i]}" y="${base + 18}" text-anchor="middle" font-size="12" font-weight="700" fill="#e2e8f0">${p.label}</text>
+        <text x="${xs[i]}" y="${base + 34}" text-anchor="middle" font-size="11" fill="#5eead4">${p.valTxt}</text>
+        <rect x="${xs[i] - widths[i] / 2}" y="${base + 42}" width="${widths[i]}" height="10" rx="3" fill="#f8fafc" opacity="${(0.25 + 0.75 * p.val / maxV).toFixed(2)}"/>`).join('');
+      el.innerHTML = `
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-teal-300 mb-1">Curva de densitometria + bandas do gel — frações da albumina (ânodo +) à gama (cátodo −)</div>
+        <svg viewBox="0 0 ${W} ${H + 44}" class="w-full" role="img" aria-label="Curva de eletroforese de proteínas séricas, da albumina no ânodo à gama no cátodo"><rect width="${W}" height="${H + 44}" fill="#0f172a"/>
+          <text x="14" y="${base / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8" transform="rotate(-90 14 ${base / 2})">densidade da banda →</text>
+          <line x1="24" y1="${base}" x2="${W - 24}" y2="${base}" stroke="#475569" stroke-width="1.5"/>
+          <text x="30" y="${base + 70}" font-size="11" font-weight="700" fill="#94a3b8">+ ânodo (albumina migra mais)</text>
+          <text x="${W - 30}" y="${base + 70}" text-anchor="end" font-size="11" font-weight="700" fill="#94a3b8">cátodo − (gama migra menos)</text>
+          <path d="${d}" fill="rgba(45,212,191,.28)" stroke="#2dd4bf" stroke-width="2.5" stroke-linejoin="round"/>
+          ${labels}
+        </svg>
+        <p class="text-[11px] text-slate-400 leading-relaxed">Legenda: cada pico é uma fração (valor em g/dL sob o nome); a área sob o pico acompanha a fração — por isso a ponte β-γ da cirrose aparece larga e fundida, não como um pico estreito gigante. Barrinhas claras = bandas do gel. <span class="opacity-75">Gráfico próprio (SVG), esquemático, sem recorte de livro.</span></p>`;
+    }
+
+    // Diagrama ácido-base simplificado (SVG próprio; isóbaras por Henderson–Hasselbalch)
+    function drawGasChart(ph, paco2, hco3) {
+      const el = document.getElementById('gas-chart');
+      if (!el) return;
+      const W = 640, H = 300, L = 52, R = W - 18, T = 16, B = H - 44;
+      const x = (v) => L + (v - 7.10) / (7.65 - 7.10) * (R - L);
+      const y = (v) => B - (v - 10) / (44 - 10) * (B - T);
+      let iso = '';
+      [20, 35, 45, 60].forEach((p) => {
+        let d = '', started = false;
+        for (let v = 7.10; v <= 7.651; v += 0.01) {
+          const hh = 0.03 * p * Math.pow(10, v - 6.1);
+          if (hh < 10 || hh > 44) continue;
+          d += `${started ? ' L' : 'M'} ${x(v).toFixed(1)} ${y(hh).toFixed(1)}`; started = true;
+        }
+        const hot = Math.abs(p - paco2) <= 5;
+        iso += `<path d="${d}" fill="none" stroke="${hot ? '#0d9488' : '#cbd5e1'}" stroke-width="${hot ? 2.5 : 1.5}"/>`;
+        const hhLab = 0.03 * p * Math.pow(10, 7.58 - 6.1);
+        if (hhLab > 11 && hhLab < 43) iso += `<text x="${x(7.58)}" y="${y(hhLab) - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="${hot ? '#0f766e' : '#94a3b8'}">PaCO₂ ${p}</text>`;
+        else if (p === 60) iso += `<text x="${x(7.44)}" y="${y(41)}" text-anchor="middle" font-size="11" font-weight="700" fill="${hot ? '#0f766e' : '#94a3b8'}">PaCO₂ 60</text>`;
+      });
+      const grid = [7.2, 7.35, 7.4, 7.45, 7.6].map((v) =>
+        `<line x1="${x(v)}" y1="${T}" x2="${x(v)}" y2="${B}" stroke="#e2e8f0"/><text x="${x(v)}" y="${B + 18}" text-anchor="middle" font-size="11" fill="#64748b">${v.toFixed(2).replace('.', ',')}</text>`).join('')
+        + [10, 22, 26, 36, 44].map((v) =>
+        `<line x1="${L}" y1="${y(v)}" x2="${R}" y2="${y(v)}" stroke="#e2e8f0"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#64748b">${v}</text>`).join('');
+      el.innerHTML = `
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Diagrama ácido-base (Davenport simplificado) — mexa nos controles e veja o ponto andar</div>
+        <svg viewBox="0 0 ${W} ${H}" class="w-full" role="img" aria-label="Diagrama ácido-base com pH, bicarbonato e curvas de PaCO2"><rect width="${W}" height="${H}" fill="#ffffff"/>
+          <rect x="${x(7.35)}" y="${y(26)}" width="${x(7.45) - x(7.35)}" height="${y(22) - y(26)}" fill="rgba(45,212,191,.25)" stroke="#14b8a6" stroke-dasharray="4 3"/>
+          <text x="${x(7.40)}" y="${y(26) - 6}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e">VR</text>
+          ${grid}${iso}
+          <circle cx="${x(ph)}" cy="${y(hco3)}" r="8" fill="#e11d48" stroke="#fff" stroke-width="2.5"/>
+          <text x="${x(ph)}" y="${y(hco3) - 14}" text-anchor="middle" font-size="12" font-weight="800" fill="#be123c">pH ${ph.toFixed(2).replace('.', ',')} · HCO₃⁻ ${hco3}</text>
+          <text x="${(L + R) / 2}" y="${H - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">pH arterial →</text>
+          <text x="14" y="${(T + B) / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569" transform="rotate(-90 14 ${(T + B) / 2})">HCO₃⁻ (mmol/L)</text>
+        </svg>
+        <p class="text-[11px] text-slate-500 leading-relaxed">Legenda: eixo horizontal = pH arterial; eixo vertical = HCO₃⁻ (mmol/L); caixa verde = VR (valores de referência do texto: pH 7,35–7,45; HCO₃⁻ 22–26); curvas = PaCO₂ constante (mmHg), calculadas por Henderson–Hasselbalch (pKa aparente 6,1); ponto vermelho = valores dos controles. Se o ponto não cair sobre a curva do PaCO₂ digitado, os três valores estão inconsistentes entre si. Gráfico próprio (SVG), sem recorte de livro.</p>`;
+    }
+
     function setElectrophoresis(profile) {
       document.querySelectorAll('.electro-btn').forEach((b) => {
         b.className = 'electro-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 cursor-pointer';
@@ -2601,6 +2704,7 @@
         `).join('');
       }
       if (capEl) capEl.innerHTML = data.caption;
+      drawElectroChart(data);
     }
 
     function loadVomitCaseInGas() {
@@ -2621,6 +2725,10 @@
 
       let title = 'Equilíbrio Ácido-Base Normal';
       let detail = 'pH (7,35–7,45), PaCO₂ (35–45 mmHg) e HCO₃⁻ (22–26 mmol/L) dentro dos limites fisiológicos.';
+      if (ph >= 7.35 && ph <= 7.45 && (paco2 < 35 || paco2 > 45 || hco3 < 22 || hco3 > 26)) {
+        title = 'pH Normal, mas Componentes Alterados';
+        detail = 'O pH está na faixa de referência, porém PaCO₂ e/ou HCO₃⁻ estão fora dela: pense em distúrbio compensado (ou misto), não em equilíbrio normal.';
+      }
 
       if (ph < 7.35) {
         if (hco3 < 22 && paco2 <= 45) {
@@ -2646,6 +2754,11 @@
         }
       }
 
+      const paco2Esperada = hco3 / (0.03 * Math.pow(10, ph - 6.1));
+      if (Math.abs(paco2Esperada - paco2) > 6) {
+        detail += ` Atenção: por Henderson–Hasselbalch, pH ${ph.toFixed(2).replace('.', ',')} com HCO₃⁻ ${hco3} pediria PaCO₂ ≈ ${Math.round(paco2Esperada)} mmHg — confira se os três valores combinam.`;
+      }
+      drawGasChart(ph, paco2, hco3);
       const box = document.getElementById('gas-diagnosis-box');
       if (box) {
         box.innerHTML = `
@@ -3126,14 +3239,14 @@
         patient: 'Jovem, 19 anos, portador de DM1, omitiu doses de insulina durante quadro infeccioso; chega torporoso, desidratado, com dor abdominal difusa, hálito cetônico e respiração profunda e rápida (Kussmaul).',
         exams: [
           { name: 'Glicemia Capilar / Sérica', value: '465 mg/dL (↑↑↑)', ref: '70–99 mg/dL' },
-          { name: 'pH Arterial / HCO₃⁻', value: '7,14 / 9 mmol/L (↓↓)', ref: '7,35–7,45 / 22–26 mmol/L' },
+          { name: 'pH Arterial / PaCO₂ / HCO₃⁻', value: '7,25 / 21 mmHg / 9 mmol/L (↓↓)', ref: '7,35–7,45 / 35–45 mmHg / 22–26 mmol/L' },
           { name: 'Cetonemia / Cetonúria', value: 'Fortemente positivas (++++)', ref: 'Negativas' },
           { name: 'Lipase Sérica', value: '39 U/L (Normal)', ref: '13–60 U/L' }
         ],
         keywords: ['cetoacidose', 'cetoacidose diabetica', 'cad'],
         canonicalAnswer: 'Cetoacidose Diabética (CAD)',
         hint: 'Tríade de hiperglicemia, acidose metabólica (pH < 7,30; HCO₃⁻ < 15) e cetonemia intensa, com lipase normal.',
-        explanation: 'A deficiência absoluta de insulina somada ao excesso de glucagon/contrarreguladores desencadeia lipólise maciça e cetogênese hepática (ácidos acetoacético e β-hidroxibutírico), gerando acidose metabólica grave (pH 7,14), respiração de Kussmaul e lipase normal.'
+        explanation: 'A deficiência absoluta de insulina somada ao excesso de glucagon/contrarreguladores desencadeia lipólise maciça e cetogênese hepática (ácidos acetoacético e β-hidroxibutírico), gerando acidose metabólica grave (pH 7,25, HCO₃⁻ 9) com compensação respiratória adequada (PaCO₂ 21, pela fórmula de Winter), respiração de Kussmaul e lipase normal.'
       },
       {
         module: '🫘 Glomerulopatias & Proteínas',
@@ -3362,5 +3475,46 @@
 
 <!-- BioPlay: voltar ao hub -->
 <a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+
+<!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<audio id="bioplay-musica" src="../assets/musica/bioquimica.mp3" loop preload="none"></audio>
+<script>
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
+b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
+a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
+</script>
+<script src="../assets/bioplay-sync.js"></script>
+<script>BioPlaySync.register('bioquimica', ['bioquimica_progress_v1']);</script>
+<script>
+(function () {
+  var KEY = 'bioquimica_progress_v1';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  
+  var saved = load();
+  var FIELDS = ['xp','selectedCaseId','caseFilter','termsMode','termsGroup','termsQueuePos',
+    'syndromeIndex','syndromeScore','symptomsIndex','symptomsScore','quizIndex','quizScore',
+    'finalTestIndex','finalTestScore','friedewaldCurrent'];
+  function persist() {
+    var data = {};
+    FIELDS.forEach(function (f) { data[f] = state[f]; });
+    data.completedCases = Array.from(state.completedCases);
+    data.termsCorrectSet = Array.from(state.termsCorrectSet);
+    data.termsWrongSet = Array.from(state.termsWrongSet);
+    save(data);
+  }
+  FIELDS.forEach(function (f) { if (f in saved) state[f] = saved[f]; });
+  if (Array.isArray(saved.completedCases)) state.completedCases = new Set(saved.completedCases);
+  if (Array.isArray(saved.termsCorrectSet)) state.termsCorrectSet = new Set(saved.termsCorrectSet);
+  if (Array.isArray(saved.termsWrongSet)) state.termsWrongSet = new Set(saved.termsWrongSet);
+  try { renderCaseList(); renderCaseDetail(); } catch (e) {}
+
+  setInterval(persist, 2000);
+  document.addEventListener('click', function () { setTimeout(persist, 300); }, true);
+  window.addEventListener('beforeunload', persist);
+})();
+</script>
 </body>
 </html>

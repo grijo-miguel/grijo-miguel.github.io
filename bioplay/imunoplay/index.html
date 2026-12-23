@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
     <title>ImunoPlay — Aprenda Imunologia Jogando</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,9 +12,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome para ícones complementares -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- Tone.js para efeitos sonoros sintetizados -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" integrity="sha512-jduERlz7En1IUZR54bqzpNI64AbffZWR//KJgF71SJ8D8/liKFZ+s1RxmUmB+bhCnIfzebdZsULwOrbVB5f3nQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <script>
         tailwind.config = {
@@ -118,6 +119,23 @@
             border-radius: 0.75rem;
             touch-action: none;
         }
+
+        /* Figuras ilustradas (módulos, casos, jogos) */
+        .bioplay-figure img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .bioplay-figure figcaption {
+            font-size: 0.75rem;
+            line-height: 1.45;
+            color: #94a3b8;
+            padding: 0.6rem 0.9rem 0.75rem;
+        }
+        .bioplay-figure .fig-credit {
+            color: #64748b;
+            font-size: 0.68rem;
+        }
     </style>
 </head>
 <body class="bg-cellular min-h-screen flex flex-col font-sans">
@@ -166,7 +184,7 @@
                 <button id="sound-toggle" onclick="toggleSound()" title="Alternar Som" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 transition-colors">
                     <i id="sound-icon" class="fas fa-volume-up"></i>
                 </button>
-                <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-slate-800 text-slate-200">
+                <button onclick="toggleMobileMenu()" aria-label="Abrir ou fechar menu" class="md:hidden p-2.5 rounded-xl bg-slate-800 text-slate-200">
                     <i class="fas fa-bars"></i>
                 </button>
             </div>
@@ -260,82 +278,11 @@
                     <div class="w-3 h-3 bg-slate-800 border-r border-b border-sky-400/40 rotate-45 absolute -bottom-1.5 left-1/2 -translate-x-1/2"></div>
                 </div>
 
-                <!-- Charismatic Immunoglobulin Mascot SVG -->
-                <div onclick="petMascot()" class="cursor-pointer animate-float group relative" title="Clique no Iggy!">
-                    <svg class="w-72 h-72 sm:w-88 sm:h-88 drop-shadow-[0_20px_35px_rgba(14,165,233,0.35)] transition-transform group-hover:scale-105" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="heavyChainGrad" x1="60" y1="40" x2="260" y2="280" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#38bdf8"/>
-                                <stop offset="50%" stop-color="#0284c7"/>
-                                <stop offset="100%" stop-color="#0369a1"/>
-                            </linearGradient>
-                            <linearGradient id="lightChainGrad" x1="40" y1="40" x2="140" y2="160" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#34d399"/>
-                                <stop offset="100%" stop-color="#059669"/>
-                            </linearGradient>
-                            <linearGradient id="fabTipGrad" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#fbbf24"/>
-                                <stop offset="100%" stop-color="#f59e0b"/>
-                            </linearGradient>
-                        </defs>
-
-                        <!-- Disulfide Bonds (Pontes Dissulfeto - Região de Dobradiça) -->
-                        <line x1="146" y1="168" x2="174" y2="168" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 4"/>
-                        <line x1="146" y1="180" x2="174" y2="180" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 4"/>
-                        <!-- Pontes Cadeia Leve-Pesada -->
-                        <line x1="88" y1="125" x2="104" y2="112" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
-                        <line x1="232" y1="125" x2="216" y2="112" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
-
-                        <!-- CADEIAS PESADAS (Heavy Chains - Formato em Y) -->
-                        <!-- Braço Esquerdo + Haste Fc Esquerda -->
-                        <path d="M72 62 C64 54, 78 40, 88 48 L145 118 C152 126, 152 136, 152 148 L152 268 C152 280, 130 280, 130 268 L130 156 C130 146, 126 138, 118 128 L72 62 Z" fill="url(#heavyChainGrad)" stroke="#7dd3fc" stroke-width="2"/>
-                        <!-- Braço Direito + Haste Fc Direita -->
-                        <path d="M248 62 C256 54, 242 40, 232 48 L175 118 C168 126, 168 136, 168 148 L168 268 C168 280, 190 280, 190 268 L190 156 C190 146, 194 138, 202 128 L248 62 Z" fill="url(#heavyChainGrad)" stroke="#7dd3fc" stroke-width="2"/>
-
-                        <!-- CADEIAS LEVES (Light Chains - Externas nos braços Fab) -->
-                        <!-- Cadeia Leve Esquerda -->
-                        <path d="M44 90 C36 82, 50 68, 60 76 L104 128 C112 136, 96 150, 88 142 L44 90 Z" fill="url(#lightChainGrad)" stroke="#6ee7b7" stroke-width="2"/>
-                        <!-- Cadeia Leve Direita -->
-                        <path d="M276 90 C284 82, 270 68, 260 76 L216 128 C208 136, 224 150, 232 142 L276 90 Z" fill="url(#lightChainGrad)" stroke="#6ee7b7" stroke-width="2"/>
-
-                        <!-- Regiões Hipervariáveis / Parátopos (Pontas Fab - "Mãozinhas" que agarram antígenos) -->
-                        <circle cx="76" cy="52" r="11" fill="url(#fabTipGrad)"/>
-                        <circle cx="48" cy="80" r="10" fill="url(#fabTipGrad)"/>
-                        <circle cx="244" cy="52" r="11" fill="url(#fabTipGrad)"/>
-                        <circle cx="272" cy="80" r="10" fill="url(#fabTipGrad)"/>
-
-                        <!-- Rosto Carismático na Região de Dobradiça / Fc Superior -->
-                        <g id="iggy-face">
-                            <!-- Olho Esquerdo -->
-                            <circle cx="143" cy="196" r="10" fill="#ffffff"/>
-                            <circle cx="145" cy="195" r="5.5" fill="#0f172a"/>
-                            <circle cx="147" cy="193" r="2" fill="#ffffff"/>
-                            
-                            <!-- Olho Direito -->
-                            <circle cx="177" cy="196" r="10" fill="#ffffff"/>
-                            <circle cx="175" cy="195" r="5.5" fill="#0f172a"/>
-                            <circle cx="177" cy="193" r="2" fill="#ffffff"/>
-
-                            <!-- Bochechas coradas -->
-                            <ellipse cx="132" cy="208" rx="6" ry="3.5" fill="#fb7185" opacity="0.7"/>
-                            <ellipse cx="188" cy="208" rx="6" ry="3.5" fill="#fb7185" opacity="0.7"/>
-
-                            <!-- Sorriso simpático -->
-                            <path d="M150 212 Q160 224 170 212" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-                        </g>
-
-                        <!-- Etiquetas anatômicas flutuantes sutis -->
-                        <g opacity="0.85">
-                            <rect x="18" y="34" width="54" height="20" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="1"/>
-                            <text x="45" y="47" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle" font-family="Inter">Fab (Ag)</text>
-
-                            <rect x="248" y="34" width="54" height="20" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="1"/>
-                            <text x="275" y="47" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle" font-family="Inter">Fab (Ag)</text>
-
-                            <rect x="128" y="286" width="64" height="20" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
-                            <text x="160" y="299" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle" font-family="Inter">Porção Fc</text>
-                        </g>
-                    </svg>
+                <!-- Iggy ilustrado (capa do projeto) — clique para interagir -->
+                <div onclick="petMascot()" class="cursor-pointer animate-float group relative w-full max-w-xl" title="Clique no Iggy!">
+                    <img src="assets/hero-iggy.webp" alt="Iggy, o anticorpo mascote em formato de Y com capa verde, cercado por células de defesa, vírus e bactérias na corrente sanguínea"
+                         class="w-full h-auto rounded-[2rem] border border-sky-400/40 shadow-[0_20px_45px_rgba(14,165,233,0.35)] transition-transform group-hover:scale-[1.02]" width="1200" height="675">
+                    <p class="mt-3 text-center text-xs text-slate-400">Iggy em ação: os braços <strong class="text-sky-300">Fab</strong> agarram o antígeno e a haste <strong class="text-sky-300">Fc</strong> conversa com as células de defesa. <span class="text-slate-500">Ilustração gerada por IA. Tamanhos fora de escala, recurso didático.</span></p>
                 </div>
             </div>
         </section>
@@ -355,6 +302,7 @@
                 <!-- Jogo 1: Invasão Antigênica -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-rose-500/30 hover:border-rose-400 transition-all flex flex-col justify-between space-y-5">
                     <div class="space-y-3">
+                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/sprite-bacteria.webp" alt="Bactéria capsulada ilustrada, com cápsula translúcida ao redor do corpo" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Bactéria capsulada</strong> — a cápsula dificulta a fagocitose. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl">
                                 <i class="fas fa-virus"></i>
@@ -374,6 +322,7 @@
                 <!-- Jogo 2: Jornada do Linfócito T -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-sky-500/30 hover:border-sky-400 transition-all flex flex-col justify-between space-y-5">
                     <div class="space-y-3">
+                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-08-ativacao-t.webp" alt="Linfócito T citotóxico liberando grânulos contra uma célula infectada" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Linfócito T citotóxico</strong> atacando uma célula infectada. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-2xl">
                                 <i class="fas fa-crosshairs"></i>
@@ -393,6 +342,7 @@
                 <!-- Jogo 3: Fábrica de Anticorpos (Linfócito B) -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-emerald-500/30 hover:border-emerald-400 transition-all flex flex-col justify-between space-y-5">
                     <div class="space-y-3">
+                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-10-plasmocito.webp" alt="Plasmócito secretando anticorpos em formato de Y" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Plasmócito</strong> secretando anticorpos em Y. <span class="fig-credit">Ilustração gerada por IA. Tamanhos fora de escala, recurso didático.</span></figcaption></figure>
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl">
                                 <i class="fas fa-shield-virus"></i>
@@ -412,6 +362,7 @@
                 <!-- Jogo 4: Esquadrão da Imunidade Inata -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-amber-500/30 hover:border-amber-400 transition-all flex flex-col justify-between space-y-5">
                     <div class="space-y-3">
+                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-02-inata-inflamacao.webp" alt="Neutrófilo atravessando a parede do vaso sanguíneo em direção ao tecido inflamado" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Diapedese</strong> — neutrófilo saindo do vaso para o tecido. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
                         <div class="flex items-center justify-between">
                             <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl">
                                 <i class="fas fa-fire-alt"></i>
@@ -481,6 +432,7 @@
 
                 <!-- Barra de Controles Externos do Jogo -->
                 <div id="game-controls-bar" class="hidden flex flex-wrap items-center justify-center gap-3 pt-2"></div>
+                <p class="text-center text-[11px] text-slate-500">Personagens dos jogos (bactéria, vírus, helminto, neutrófilo, macrófago, mastócito, linfócitos, plasmócito e anticorpo): ilustrações geradas por IA, identificadas pelo nome em cena.</p>
             </div>
         </section>
 
@@ -597,6 +549,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Explicação Jogo 1 -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-l-4 border-l-rose-500 space-y-4">
+                    <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/sprite-virus.webp" alt="Vírus envelopado ilustrado, com espículas na superfície" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Vírus envelopado</strong> — espículas de superfície são os epítopos que variam. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl">
                             <i class="fas fa-virus"></i>
@@ -624,6 +577,7 @@
 
                 <!-- Explicação Jogo 2 -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-l-4 border-l-sky-500 space-y-4">
+                    <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-06-mhc.webp" alt="Célula apresentadora de antígeno em contato com um linfócito T" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Apresentação via MHC</strong> — o TCR (duas hastes) lê o peptídeo no sulco do MHC. <span class="fig-credit">Ilustração gerada por IA. Tamanhos fora de escala, recurso didático.</span></figcaption></figure>
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl">
                             <i class="fas fa-crosshairs"></i>
@@ -651,6 +605,7 @@
 
                 <!-- Explicação Jogo 3 -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-l-4 border-l-emerald-500 space-y-4">
+                    <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-04-imunoglobulinas.webp" alt="Anticorpos em formato de Y, incluindo formas multiméricas" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Imunoglobulinas</strong> em Y e em complexos multiméricos (contagem exata no Módulo 4). <span class="fig-credit">Ilustração gerada por IA. Tamanhos fora de escala, recurso didático.</span></figcaption></figure>
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl">
                             <i class="fas fa-shield-virus"></i>
@@ -678,6 +633,7 @@
 
                 <!-- Explicação Jogo 4 -->
                 <div class="glass-card rounded-3xl p-6 sm:p-8 border-l-4 border-l-amber-500 space-y-4">
+                    <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/sprite-macrofago.webp" alt="Macrófago ilustrado, com pseudópodes e vacúolos" loading="lazy" class="w-full h-40 object-cover"><figcaption><strong>Macrófago</strong> — pseudópodes e vacúolos de fagocitose. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
                             <i class="fas fa-fire-alt"></i>
@@ -878,6 +834,148 @@
         let animationFrameId = null;
         let canvas = document.getElementById('gameCanvas');
         let ctx = canvas.getContext('2d');
+
+        /* ==========================================================================
+           FIGURAS ILUSTRADAS (módulos e casos) E SPRITES DOS JOGOS
+           Ilustrações geradas por IA; diagramas científicos do Wikimedia Commons
+           (créditos completos em assets/CREDITOS.md).
+           ========================================================================== */
+        const MODULE_FIGURES = {
+            1:  { src: 'assets/modulo-01-componentes.webp', alt: 'Macrófago, linfócito, neutrófilo, anticorpos e hemácias ilustrados',
+                  caption: 'Os protagonistas do sistema imune: macrófago (à esquerda), linfócito de núcleo grande, neutrófilo de núcleo multilobado e anticorpos em Y entre hemácias.' },
+            2:  { src: 'assets/modulo-02-inata-inflamacao.webp', alt: 'Neutrófilo atravessando a parede do vaso sanguíneo',
+                  caption: 'Diapedese: o neutrófilo atravessa a parede do vaso para chegar ao tecido inflamado, onde o macrófago já está em ação.' },
+            3:  { src: 'assets/modulo-03-linfonodo.webp', alt: 'Linfonodo em corte, com folículos linfoides no córtex',
+                  caption: 'Linfonodo em corte (ilustração estilizada): folículos com centro germinativo no córtex externo (zona B) e linfáticos aferentes entrando pela cápsula; a estrutura ramificada central é licença artística — a anatomia das zonas está no diagrama abaixo.',
+                  extra: { src: 'assets/diagrama-linfonodo.svg', alt: 'Diagrama do linfonodo com folículos no córtex, paracórtex, medula e hilo',
+                           caption: 'Zonas do linfonodo: <strong>folículos</strong> (zona B) no córtex, <strong>paracórtex</strong> (zona T) logo abaixo, <strong>medula</strong> com cordões e seios, e <strong>hilo</strong> por onde saem o linfático eferente e passam os vasos.',
+                           credit: 'Diagrama próprio do ImunoPlay, conferido no Abbas 9ª ed. (cap. 2).', light: true } },
+            4:  { src: 'assets/modulo-04-imunoglobulinas.webp', alt: 'Anticorpos em Y, incluindo formas multiméricas',
+                  caption: 'Imunoglobulinas em suas formas (ilustração estilizada, sem contagem garantida): monômero em Y e complexos multiméricos. A contagem exata — IgM pentâmero e IgA secretora dímero — está no diagrama de multiméricos abaixo.',
+                  extra: [{ src: 'assets/diagrama-anticorpo.svg', alt: 'Diagrama em português da estrutura de um anticorpo, com Fab, Fc, cadeias pesadas e leves, dobradiça e pontes dissulfeto',
+                           caption: 'Estrutura do anticorpo (unidade básica tipo IgG): os dois braços <strong>Fab</strong> ligam o antígeno pelo par VL+VH; a haste <strong>Fc</strong> (CH2+CH3) medeia as funções efetoras; a <strong>dobradiça</strong> entre CH1 e CH2 dá flexibilidade e as pontes dissulfeto (S–S) unem as cadeias.',
+                           credit: 'Diagrama redesenhado em português para o ImunoPlay, seguindo Abbas 9ª ed. (cap. 5) e o esquema de Y_tambe (Wikimedia Commons, CC BY-SA 3.0).', light: true },
+                          { src: 'assets/diagrama-multimericos.svg', alt: 'IgM pentâmero com cinco unidades numeradas e cadeia J; IgA secretora dímero com duas unidades, cadeia J e componente secretor',
+                            caption: 'Contagem exata: <strong>IgM secretada</strong> é um pentâmero (5 unidades, Fab para fora e Fc no centro, 1 cadeia J); <strong>IgA secretora</strong> é um dímero (2 unidades unidas Fc–Fc pela cadeia J, envolvidas pelo componente secretor, que a protege da proteólise na mucosa).',
+                            credit: 'Diagrama próprio do ImunoPlay, conferido no Abbas 9ª ed. (caps. 5 e 14).', light: true }] },
+            5:  { src: 'assets/modulo-05-pamps-prrs.webp', alt: 'Macrófago reconhecendo uma bactéria por receptores de superfície',
+                  caption: 'Reconhecimento de padrões: receptores na superfície do macrófago detectam estruturas da bactéria (PAMPs).' },
+            6:  { src: 'assets/modulo-06-mhc.webp', alt: 'Célula apresentadora de antígeno em contato com um linfócito T',
+                  caption: 'Apresentação de antígeno (ilustração estilizada): o peptídeo fica no sulco do MHC da célula apresentadora e é lido pelo TCR do linfócito T — um heterodímero de duas hastes paralelas (αβ), não um anticorpo em Y. O correceptor CD4/CD8 não aparece aqui; veja o diagrama.',
+                  extra: { src: 'assets/diagrama-sinapse-mhc-tcr.svg', alt: 'CD4 reconhece MHC de classe II e CD8 reconhece MHC de classe I, com TCR alfa-beta lendo o peptídeo',
+                           caption: 'Sinapse imunológica: o <strong>TCR αβ</strong> lê peptídeo + MHC juntos; <strong>CD4</strong> confirma MHC de classe II (APC) e <strong>CD8</strong> confirma MHC de classe I (célula-alvo).',
+                           credit: 'Diagrama próprio do ImunoPlay, conferido no Abbas 9ª ed. (caps. 6 e 7).', light: true } },
+            7:  { src: 'assets/modulo-07-linfocitos-t-b.webp', alt: 'Linfócitos T e B ilustrados lado a lado',
+                  caption: 'Linfócitos lado a lado: à <strong>esquerda o T</strong> (receptores em hastes) e à <strong>direita o B</strong>, com os BCR em Y bem visíveis. Quem tem o quê na superfície, no diagrama abaixo.',
+                  extra: { src: 'assets/diagrama-linfocitos-t-b.svg', alt: 'Linfócito T com TCR e CD4 ou CD8, sem anticorpo de superfície; linfócito B com BCR em Y',
+                           caption: 'O <strong>T</strong> tem TCR αβ (duas hastes) e CD4 <em>ou</em> CD8 — e <strong>não</strong> tem anticorpo de superfície. O <strong>B</strong> tem BCR em Y (IgM/IgD de membrana, com Igα/Igβ) e liga antígeno nativo sem MHC.',
+                           credit: 'Diagrama próprio do ImunoPlay, conferido no Abbas 9ª ed. (caps. 2, 5 e 7).', light: true } },
+            8:  { src: 'assets/modulo-08-ativacao-t.webp', alt: 'Linfócito T citotóxico liberando grânulos contra uma célula infectada',
+                  caption: 'Linfócito T citotóxico em ação: sinapse com a célula-alvo e liberação de grânulos (perforinas e granzimas).' },
+            9:  { src: 'assets/modulo-09-vacinacao.webp', alt: 'Seringa e frasco de vacina com um escudo de anticorpos ao fundo',
+                  caption: 'Imunização ativa: a vacina treina o sistema imune para produzir anticorpos e memória antes do encontro com o patógeno.' },
+            10: { src: 'assets/modulo-10-plasmocito.webp', alt: 'Plasmócito secretando anticorpos em formato de Y',
+                  caption: 'Plasmócito, a fábrica de anticorpos: núcleo excêntrico com cromatina condensada na periferia, retículo endoplasmático rugoso denso ocupando o citoplasma e secreção intensa de imunoglobulinas em Y. (A zona clara perinuclear do Golgi não está evidente nesta ilustração.)' },
+            11: { src: 'assets/modulo-11-complemento-mac.webp', alt: 'Complexo de ataque à membrana formando um poro em uma bactéria',
+                  caption: 'Complexo de ataque à membrana (MAC, ilustração estilizada): o barril de poli-C9 atravessa a bicamada da membrana-alvo e abre um poro, por onde a célula perde o controle osmótico e lisa — o desenho do poro aberto está no diagrama do MAC abaixo.',
+                  extra: [{ src: 'assets/diagrama-complemento.svg', alt: 'Diagrama em português das vias clássica, das lectinas e alternativa do complemento, das convertases de C3 e C5 e da via terminal até o MAC',
+                           caption: 'As três vias do complemento convergem para as convertases de C3 (C4b2a ou C3bBb) e de C5 (C4b2a3b ou C3bBb3b) e para a via terminal, que monta o MAC. Na via clássica, além do complexo antígeno–anticorpo, a <strong>proteína C reativa</strong> também liga o C1q; na das lectinas, quem cliva C4/C2 é a <strong>MASP-2</strong> (a MASP-3 atua ativando o pró-fator D, na via alternativa). Note a nomenclatura do C2: o fragmento maior que fica ligado é o C2a.',
+                           credit: 'Diagrama redesenhado em português para o ImunoPlay, seguindo Abbas 9ª ed. (caps. 4 e 13) e o esquema de Hegasy/Guido4 (Wikimedia Commons, CC BY-SA 4.0).', light: true },
+                          { src: 'assets/diagrama-mac.svg', alt: 'Poro do MAC atravessando a bicamada lipídica, com C5b-C8 iniciando e poli-C9 formando o barril',
+                            caption: 'O poro do MAC em corte: <strong>C5b–C8</strong> inicia a inserção e o <strong>poli-C9</strong> forma o barril aberto na bicamada; água e íons entram e a célula lisa. Nas células próprias, o CD59 bloqueia a polimerização do C9.',
+                            credit: 'Diagrama próprio do ImunoPlay, conferido no Abbas 9ª ed. (cap. 13).', light: true }] },
+            12: { src: 'assets/modulo-12-imunodifusao.webp', alt: 'Placa de Petri com ágar, poços e arcos de precipitação',
+                  caption: 'Placa de imunodifusão em ágar (ilustração estilizada): os arcos de precipitação se formam onde antígeno e anticorpo se encontram na zona de equivalência. Como ler os padrões, no diagrama abaixo.',
+                  extra: { src: 'assets/diagrama-ouchterlony.svg', alt: 'Padrões de identidade total, não identidade e identidade parcial na imunodifusão dupla de Ouchterlony',
+                           caption: 'Ouchterlony (anticorpo no poço central): arcos que se <strong>fundem</strong> = identidade total; arcos que se <strong>cruzam</strong> = não identidade; <strong>fusão com esporão</strong> = identidade parcial (epítopos em comum e próprios).',
+                           credit: 'Diagrama próprio do ImunoPlay.', light: true } },
+            13: { src: 'assets/modulo-13-hipersensibilidade.webp', alt: 'Mastócito degranulando ao lado de um vaso sanguíneo',
+                  caption: 'Degranulação do mastócito ao lado do vaso: histamina e outros mediadores por trás das reações de hipersensibilidade imediata.' }
+        };
+
+        function figureHTML(fig, imgClass) {
+            if (!fig) return '';
+            const credit = fig.credit || 'Ilustração gerada por IA.';
+            return `
+            <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-900/70 mb-5">
+                <img src="${fig.src}" alt="${fig.alt}" loading="lazy" class="${imgClass || ''}">
+                <figcaption>${fig.caption} <span class="fig-credit">${credit} Tamanhos fora de escala, recurso didático.</span></figcaption>
+            </figure>`;
+        }
+
+        function moduleFigureHTML(mod) {
+            const fig = MODULE_FIGURES[mod.id];
+            if (!fig) return '';
+            const extras = fig.extra ? (Array.isArray(fig.extra) ? fig.extra : [fig.extra]) : [];
+            return figureHTML(fig, 'h-72 sm:h-80 object-cover') + extras.map(e => figureHTML(e)).join('');
+        }
+
+        const CASE_FIGURES = {
+            mc: [
+                { src: 'assets/caso-abelha.webp', alt: 'Abelha perto da pele, com o ponto avermelhado da picada', caption: 'A picada de abelha: o gatilho clássico da anafilaxia mediada por IgE.' },
+                { src: 'assets/caso-hemacias-rh.webp', alt: 'Anticorpos aglutinando hemácias', caption: 'Anticorpos ligando hemácias: a base da doença hemolítica do recém-nascido.' },
+                { src: 'assets/modulo-10-plasmocito.webp', alt: 'Plasmócito secretando anticorpos', caption: 'Sem linfócitos B maduros, não há plasmócitos nem anticorpos.' },
+                { src: 'assets/caso-glomerulo.webp', alt: 'Glomérulo renal com depósitos de imunocomplexos', caption: 'Glomérulo renal com depósitos de imunocomplexos na nefrite lúpica.' },
+                { src: 'assets/caso-enxerto-rim.webp', alt: 'Rim transplantado cercado por células de defesa', caption: 'O enxerto renal sob o olhar do sistema imune do receptor.' },
+                { src: 'assets/sprite-bacteria.webp', alt: 'Bactéria capsulada ilustrada', caption: 'Bactéria capsulada: difícil de fagocitar sem opsonização e explosão respiratória.' }
+            ],
+            open: [
+                { src: 'assets/modulo-13-hipersensibilidade.webp', alt: 'Mastócito degranulando ao lado de um vaso', caption: 'Mediadores inflamatórios em ação nas reações de hipersensibilidade.' },
+                { src: 'assets/sprite-bacteria.webp', alt: 'Bactéria capsulada ilustrada', caption: 'Meningococo: bactéria capsulada cuja eliminação depende muito do complemento.' },
+                { src: 'assets/sprite-macrofago.webp', alt: 'Macrófago ilustrado', caption: 'O macrófago ativado por TNF-α é quem segura o bacilo da tuberculose no granuloma.' },
+                { src: 'assets/modulo-04-imunoglobulinas.webp', alt: 'Anticorpos em formato de Y', caption: 'Autoanticorpos em Y: na miastenia gravis, o alvo é o receptor de acetilcolina.' },
+                { src: 'assets/modulo-10-plasmocito.webp', alt: 'Plasmócito secretando anticorpos', caption: 'Plasmócito secretando anticorpos: na hiper-IgM, a troca de isotipo falha.' },
+                { src: 'assets/caso-tumor-t.webp', alt: 'Linfócitos T atacando uma massa tumoral', caption: 'Linfócitos T contra o tumor: o bloqueio de PD-1 solta esse freio.' }
+            ],
+            fib: [
+                { src: 'assets/modulo-13-hipersensibilidade.webp', alt: 'Mastócito degranulando ao lado de um vaso', caption: 'Degranulação do mastócito na reação alérgica imediata.' },
+                { src: 'assets/modulo-07-linfocitos-t-b.webp', alt: 'Linfócitos T e B ilustrados', caption: 'Linfócitos T e B: sem timo, os T não amadurecem.' },
+                { src: 'assets/caso-glomerulo.webp', alt: 'Glomérulo renal com depósitos de imunocomplexos', caption: 'Imunocomplexos depositados no glomérulo na nefrite lúpica.' },
+                { src: 'assets/caso-hemacias-rh.webp', alt: 'Anticorpos aglutinando hemácias', caption: 'Aglutinação de hemácias por anticorpos na incompatibilidade ABO.' },
+                { src: 'assets/modulo-04-imunoglobulinas.webp', alt: 'Anticorpos em formato de Y', caption: 'Excesso de anticorpos também atrapalha: o efeito prozona.' },
+                { src: 'assets/sprite-neutrofilo.webp', alt: 'Neutrófilo ilustrado, com núcleo multilobado', caption: 'Neutrófilo: sem integrinas funcionais, ele não sai do vaso para o tecido.' }
+            ]
+        };
+
+        function caseFigureHTML(tab, idx) {
+            const fig = (CASE_FIGURES[tab] || [])[idx];
+            return fig ? figureHTML(fig, 'h-44 object-cover') : '';
+        }
+
+        /* Sprites ilustrados dos jogos (com fallback para as formas originais) */
+        const GAME_SPRITES = {};
+        ['bacteria', 'virus', 'helminto', 'neutrofilo', 'macrofago', 'mastocito',
+         'linfocito-t', 'linfocito-b', 'anticorpo', 'plasmocito', 'complemento-mac'].forEach(name => {
+            const img = new Image();
+            img.src = `assets/sprite-${name}.webp`;
+            GAME_SPRITES[name] = img;
+        });
+        // Eosinófilo e basófilo têm retrato próprio em SVG (não reusam o mastócito)
+        ['eosinofilo', 'basofilo'].forEach(name => {
+            const img = new Image();
+            img.src = `assets/sprite-${name}.svg`;
+            GAME_SPRITES[name] = img;
+        });
+
+        function drawSprite(name, x, y, r, ringColor) {
+            const img = GAME_SPRITES[name];
+            if (!img || !img.complete || !img.naturalWidth) return false;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
+            ctx.restore();
+            if (ringColor) {
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.strokeStyle = ringColor;
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+            }
+            return true;
+        }
+
         let toastTimeout = null;
 
         function resizeCanvas() {
@@ -973,21 +1071,21 @@
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <button onclick="startAntigenGame('bacteria')" class="game-btn p-5 rounded-2xl bg-slate-900/90 border border-rose-500/40 hover:border-rose-400 text-left space-y-2">
-                        <div class="text-3xl">🦠</div>
+                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/sprite-bacteria.webp" alt="Bactéria capsulada ilustrada" class="w-full h-28 object-cover"><figcaption><strong>Bactéria capsulada</strong> — cápsula translúcida ao redor do corpo. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
                         <div class="font-display font-bold text-lg text-white">Bactéria Capsulada</div>
                         <div class="text-xs text-rose-300 font-semibold">Ex: Streptococcus pneumoniae</div>
                         <p class="text-xs text-slate-400">Habilidade: <strong>Cápsula Polissacarídica</strong> — Escudo temporário contra fagocitose direta por macrófagos e neutrófilos.</p>
                     </button>
 
                     <button onclick="startAntigenGame('virus')" class="game-btn p-5 rounded-2xl bg-slate-900/90 border border-purple-500/40 hover:border-purple-400 text-left space-y-2">
-                        <div class="text-3xl">🧬</div>
+                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/sprite-virus.webp" alt="Vírus envelopado ilustrado" class="w-full h-28 object-cover"><figcaption><strong>Vírus envelopado</strong> — envelope com espículas. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
                         <div class="font-display font-bold text-lg text-white">Vírus Mutante</div>
                         <div class="text-xs text-purple-300 font-semibold">Ex: Vírus Influenza / HIV</div>
                         <p class="text-xs text-slate-400">Habilidade: <strong>Variação Antigênica</strong> — Altera epítopos de superfície para evadir anticorpos neutralizantes IgG/IgA.</p>
                     </button>
 
                     <button onclick="startAntigenGame('helminth')" class="game-btn p-5 rounded-2xl bg-slate-900/90 border border-amber-500/40 hover:border-amber-400 text-left space-y-2">
-                        <div class="text-3xl">🪱</div>
+                        <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/sprite-helminto.webp" alt="Larva de helminto ilustrada" class="w-full h-28 object-cover"><figcaption><strong>Helminto larval</strong> — grande demais para fagocitose. <span class="fig-credit">Ilustração gerada por IA.</span></figcaption></figure>
                         <div class="font-display font-bold text-lg text-white">Parasita Helminto</div>
                         <div class="text-xs text-amber-300 font-semibold">Ex: Schistosoma mansoni</div>
                         <p class="text-xs text-slate-400">Habilidade: <strong>Mascaramento Antigênico</strong> — Imune à fagocitose por tamanho, mas vulnerável à IgE + Eosinófilos.</p>
@@ -1206,7 +1304,15 @@
             });
 
             // Draw Immune Defenders
+            const enemySprites = { 'Neutrófilo': 'neutrofilo', 'Macrófago': 'macrofago', 'IgA Secretora': 'anticorpo', 'Complemento (MAC)': 'complemento-mac' };
             agState.enemies.forEach(en => {
+                if (drawSprite(enemySprites[en.name], en.x, en.y, en.r + 4, en.color)) {
+                    ctx.fillStyle = "#e2e8f0";
+                    ctx.font = "10px Inter";
+                    ctx.textAlign = "center";
+                    ctx.fillText(en.name, en.x, en.y + en.r + 16);
+                    return;
+                }
                 ctx.save();
                 ctx.translate(en.x, en.y);
                 if (en.shape === "Y") {
@@ -1247,7 +1353,12 @@
                 ctx.setLineDash([]);
             }
 
-            // Pathogen Body
+            // Pathogen Body (sprite ilustrado, com fallback para a forma original)
+            const playerSprites = { bacteria: 'bacteria', virus: 'virus', helminth: 'helminto' };
+            if (drawSprite(playerSprites[agState.species], 0, 0, agState.cfg.size + 8, '#ffffff')) {
+                ctx.restore();
+                return;
+            }
             ctx.beginPath();
             ctx.arc(0, 0, agState.cfg.size, 0, Math.PI * 2);
             ctx.fillStyle = agState.cfg.color;
@@ -1295,6 +1406,7 @@
                     <div class="inline-block px-4 py-1.5 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold">
                         ÓRGÃO LINFOIDE PRIMÁRIO: TIMO (CÓRTEX → MEDULA)
                     </div>
+                    <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-07-linfocitos-t-b.webp" alt="Linfócitos T e B ilustrados lado a lado" class="w-full h-44 object-cover"><figcaption><strong>Linfócitos T (esquerda) e B (direita, BCR em Y)</strong> — núcleos grandes e receptores de superfície. <span class="fig-credit">Ilustração gerada por IA. Tamanhos fora de escala, recurso didático.</span></figcaption></figure>
                     <h4 class="font-display text-2xl font-bold text-white">Você é um Timócito Duplo-Positivo (CD4⁺ CD8⁺)</h4>
                     <p class="text-sm text-slate-300 leading-relaxed">
                         Após passar pela <strong>Seleção Positiva</strong> (reconhecer o MHC próprio) e sobreviver à <strong>Seleção Negativa</strong> (não reagir fortemente contra autoantígenos), com qual molécula de MHC sua célula interage para definir seu destino?
@@ -1468,6 +1580,13 @@
 
             // Draw cells
             tcState.cells.forEach(c => {
+                if (c.isInfected && drawSprite('virus', c.x, c.y, c.r, '#f43f5e')) {
+                    ctx.fillStyle = "#fda4af";
+                    ctx.font = "bold 10px Inter";
+                    ctx.textAlign = "center";
+                    ctx.fillText(`${tcState.isCD8 ? "MHC-I" : "MHC-II"} + Ag`, c.x, c.y + c.r + 14);
+                    return;
+                }
                 ctx.beginPath();
                 ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
                 ctx.fillStyle = c.isInfected ? "rgba(244, 63, 94, 0.25)" : "rgba(52, 211, 153, 0.2)";
@@ -1493,6 +1612,13 @@
             });
 
             // Draw Player T-Cell
+            if (drawSprite('linfocito-t', tcState.x, tcState.y, 30, tcState.isCD8 ? '#38bdf8' : '#818cf8')) {
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 12px Fredoka";
+                ctx.textAlign = "center";
+                ctx.fillText(tcState.lineage + "+", tcState.x, tcState.y + 46);
+                return;
+            }
             ctx.save();
             ctx.translate(tcState.x, tcState.y);
             ctx.beginPath();
@@ -1533,6 +1659,7 @@
                     <div class="inline-block px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
                         ÓRGÃO LINFOIDE SECUNDÁRIO: FOLÍCULO / CENTRO GERMINATIVO
                     </div>
+                    <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60"><img src="assets/modulo-10-plasmocito.webp" alt="Plasmócito secretando anticorpos em formato de Y" class="w-full h-44 object-cover"><figcaption><strong>Plasmócito</strong> — núcleo excêntrico e retículo abundante secretando anticorpos. <span class="fig-credit">Ilustração gerada por IA. Tamanhos fora de escala, recurso didático.</span></figcaption></figure>
                     <h4 class="font-display text-2xl font-bold text-white">Ativação e Diferenciação do Linfócito B</h4>
                     <p class="text-sm text-slate-300 leading-relaxed">
                         Seu receptor <strong>BCR (IgM/IgD)</strong> capturou um antígeno proteico! Após receber o segundo sinal <strong>CD40-CD40L</strong> do Linfócito T auxiliar folicular (Tfh), você se diferenciou em <strong>Plasmócito</strong>. Qual classe (isotipo) de anticorpo deseja secretar em massa?
@@ -1709,6 +1836,13 @@
 
             // Draw Antigens
             bcState.antigens.forEach(ag => {
+                if (drawSprite('virus', ag.x, ag.y, ag.r + 4, '#fb7185')) {
+                    ctx.fillStyle = "#fff";
+                    ctx.font = "bold 10px Inter";
+                    ctx.textAlign = "center";
+                    ctx.fillText("Toxina/Ag", ag.x, ag.y + ag.r + 16);
+                    return;
+                }
                 ctx.beginPath();
                 ctx.arc(ag.x, ag.y, ag.r, 0, Math.PI * 2);
                 ctx.fillStyle = "rgba(244, 63, 94, 0.3)";
@@ -1725,6 +1859,7 @@
 
             // Draw Secreted Antibodies (Y shape)
             bcState.antibodies.forEach(ab => {
+                if (drawSprite('anticorpo', ab.x, ab.y, 16, bcState.color)) return;
                 ctx.save();
                 ctx.translate(ab.x, ab.y);
                 ctx.strokeStyle = bcState.color;
@@ -1739,6 +1874,13 @@
             });
 
             // Draw Plasma Cell (Plasmócito)
+            if (drawSprite('plasmocito', bcState.x, bcState.y, 36, '#6ee7b7')) {
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 11px Fredoka";
+                ctx.textAlign = "center";
+                ctx.fillText("Plasmócito", bcState.x, bcState.y + 52);
+                return;
+            }
             ctx.save();
             ctx.translate(bcState.x, bcState.y);
             ctx.beginPath();
@@ -1783,25 +1925,31 @@
                     </p>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
                         <div class="p-3.5 rounded-2xl bg-slate-900 border border-purple-500/40">
+                            <img src="assets/sprite-mastocito.webp" alt="Mastócito ilustrado, cheio de grânulos roxos" class="w-full h-24 object-cover rounded-xl mb-2">
                             <div class="font-display font-bold text-purple-400">Mastócito</div>
                             <p class="text-xs text-slate-400 mt-1">Libera <strong>Histamina</strong>: causa vasodilatação e retarda invasores na área.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-slate-900 border border-amber-500/40">
+                            <img src="assets/sprite-neutrofilo.webp" alt="Neutrófilo ilustrado, com núcleo multilobado" class="w-full h-24 object-cover rounded-xl mb-2">
                             <div class="font-display font-bold text-amber-400">Neutrófilo</div>
                             <p class="text-xs text-slate-400 mt-1">Recrutado via <strong>Diapedese</strong>: ataque rápido e intenso por fagocitose.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-slate-900 border border-emerald-500/40">
+                            <img src="assets/sprite-macrofago.webp" alt="Macrófago ilustrado, com pseudópodes" class="w-full h-24 object-cover rounded-xl mb-2">
                             <div class="font-display font-bold text-emerald-400">Macrófago</div>
                             <p class="text-xs text-slate-400 mt-1">Fagocitose de longa duração + secreção de citocinas <strong>IL-1 e TNF-α</strong>.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-slate-900 border border-rose-500/40">
+                            <img src="assets/sprite-eosinofilo.svg" alt="Eosinófilo esquemático, com grânulos rosados grandes e núcleo bilobado" class="w-full h-24 object-cover rounded-xl mb-2">
                             <div class="font-display font-bold text-rose-400">Basófilo / Eosinófilo</div>
-                            <p class="text-xs text-slate-400 mt-1">Granulócitos especializados que amplificam a inflamação e combatem parasitas.</p>
+                            <p class="text-xs text-slate-400 mt-1">Na foto, o <strong>eosinófilo</strong> (grânulos rosados, núcleo bilobado): amplifica a inflamação e combate helmintos. O basófilo tem grânulos escuros sobre o núcleo — compare abaixo.</p>
                         </div>
                     </div>
                     <button onclick="startInnateGame()" class="game-btn px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-display font-bold text-lg shadow-lg">
                         <i class="fas fa-shield-alt mr-2"></i> Iniciar Defesa Tecidual
                     </button>
+                    <figure class="bioplay-figure rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-900/60 text-left"><img src="assets/diagrama-granulocitos.svg" alt="Eosinófilo, basófilo e mastócito comparados pelos grânulos e pelo núcleo" loading="lazy" class="w-full h-auto"><figcaption><strong>Não confunda:</strong> eosinófilo (grânulos rosados, núcleo bilobado visível), basófilo (grânulos escuros escondendo o núcleo) e mastócito (célula do tecido, núcleo central redondo). <span class="fig-credit">Diagrama próprio do ImunoPlay. Tamanhos fora de escala, recurso didático.</span></figcaption></figure>
+                    <p class="text-[11px] text-slate-500">Retratos das células acima: ilustrações geradas por IA (mastócito, neutrófilo e macrófago) e esquema próprio (eosinófilo). Tamanhos fora de escala, recurso didático.</p>
                 </div>
             `;
         }
@@ -1982,26 +2130,31 @@
                 ctx.lineWidth = 1.5;
                 ctx.stroke();
 
-                ctx.beginPath();
-                ctx.arc(d.x, d.y, 18, 0, Math.PI * 2);
-                ctx.fillStyle = d.color;
-                ctx.fill();
+                const defenderSprites = { 'Mastócito': 'mastocito', 'Neutrófilo': 'neutrofilo', 'Macrófago': 'macrofago', 'Basófilo/Eosinófilo': 'eosinofilo' };
+                if (!drawSprite(defenderSprites[d.name], d.x, d.y, 20, d.color)) {
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, 18, 0, Math.PI * 2);
+                    ctx.fillStyle = d.color;
+                    ctx.fill();
+                }
 
                 ctx.fillStyle = "#fff";
                 ctx.font = "bold 10px Inter";
                 ctx.textAlign = "center";
-                ctx.fillText(d.name, d.x, d.y + 30);
+                ctx.fillText(d.name, d.x, d.y + 34);
             });
 
             // Draw Invaders
             inState.invaders.forEach(inv => {
-                ctx.beginPath();
-                ctx.arc(inv.x, inv.y, 16, 0, Math.PI * 2);
-                ctx.fillStyle = "#e11d48";
-                ctx.fill();
-                ctx.strokeStyle = "#fff";
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
+                if (!drawSprite(inv.label === 'Helminto' ? 'helminto' : 'bacteria', inv.x, inv.y, 19, '#ffffff')) {
+                    ctx.beginPath();
+                    ctx.arc(inv.x, inv.y, 16, 0, Math.PI * 2);
+                    ctx.fillStyle = "#e11d48";
+                    ctx.fill();
+                    ctx.strokeStyle = "#fff";
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
 
                 // HP bar
                 ctx.fillStyle = "#000";
@@ -3743,7 +3896,9 @@
                         ? 'bg-gradient-to-r from-sky-500/20 to-indigo-500/20 border-sky-400 text-white shadow-lg'
                         : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:bg-slate-800/80 hover:border-slate-700'
                 }`;
+                const fig = MODULE_FIGURES[mod.id];
                 btn.innerHTML = `
+                    ${fig ? `<img src="${fig.src}" alt="" loading="lazy" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-700/70">` : ''}
                     <span class="px-2 py-0.5 rounded-lg text-xs font-display font-bold ${isActive ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">
                         ${String(mod.id).padStart(2, '0')}
                     </span>
@@ -3787,7 +3942,7 @@
             const container = document.getElementById('topic-subtab-content');
 
             if (subtab === 'explanation') {
-                container.innerHTML = (mod.diagram || '') + mod.explanation;
+                container.innerHTML = moduleFigureHTML(mod) + (mod.diagram || '') + mod.explanation;
             } else if (subtab === 'flashcards') {
                 renderTopicFlashcards(mod, container);
             } else if (subtab === 'objective') {
@@ -4292,6 +4447,7 @@
                             <span class="text-xs text-slate-400">Múltipla Escolha #${dispIdx + 1}</span>
                         </div>
                         <h3 class="font-display text-xl sm:text-2xl font-bold text-white">${c.title}</h3>
+                        ${caseFigureHTML('mc', idx)}
                         <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 text-sm text-slate-300 leading-relaxed">
                             <strong class="text-sky-400 block mb-1"><i class="fas fa-notes-medical mr-1.5"></i>Quadro Clínico:</strong>
                             ${c.vignette}
@@ -4324,6 +4480,7 @@
                             <span class="text-xs text-slate-400">Discursiva Direta #${dispIdx + 1}</span>
                         </div>
                         <h3 class="font-display text-xl sm:text-2xl font-bold text-white">${c.title}</h3>
+                        ${caseFigureHTML('open', idx)}
                         <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 text-sm text-slate-300 leading-relaxed">
                             <strong class="text-indigo-400 block mb-1"><i class="fas fa-user-md mr-1.5"></i>Caso Clínico:</strong>
                             ${c.vignette}
@@ -4363,6 +4520,7 @@
                             <span class="text-xs text-slate-400">Completar a Frase #${dispIdx + 1}</span>
                         </div>
                         <h3 class="font-display text-lg sm:text-xl font-bold text-white">${c.title}</h3>
+                        ${caseFigureHTML('fib', idx)}
                         <p class="text-sm sm:text-base text-slate-200 leading-loose bg-slate-950/70 p-4 rounded-2xl border border-slate-800">${renderedSentence}</p>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs text-slate-400"><i class="fas fa-lightbulb text-amber-400 mr-1"></i> Dica: ${c.hint}</span>
@@ -4432,5 +4590,46 @@
 
 <!-- BioPlay: voltar ao hub -->
 <a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+
+<!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<audio id="bioplay-musica" src="../assets/musica/imunoplay.mp3" loop preload="none"></audio>
+<script>
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
+b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
+a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
+</script>
+<script src="../assets/bioplay-sync.js"></script>
+<script>BioPlaySync.register('imunoplay', ['imunoplay_progress_v1']);</script>
+<script>
+(function () {
+  var KEY = 'imunoplay_progress_v1';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  
+  var saved = load();
+  var best = saved.best || {};
+  function persist() {
+    [['antigeno', agState], ['tcell', tcState], ['bcell', bcState], ['inato', inState]].forEach(function (pair) {
+      var sc = pair[1] && typeof pair[1].score === 'number' ? Math.floor(pair[1].score) : 0;
+      if (sc > (best[pair[0]] || 0)) best[pair[0]] = sc;
+    });
+    save({ best: best, currentTopicIndex: currentTopicIndex, currentTopicSubtab: currentTopicSubtab,
+           currentTopicLevelFilter: currentTopicLevelFilter, currentClinicalTab: currentClinicalTab,
+           currentClinicalLevelFilter: currentClinicalLevelFilter });
+  }
+  if (typeof saved.currentTopicIndex === 'number') currentTopicIndex = saved.currentTopicIndex;
+  if (typeof saved.currentTopicSubtab === 'string') currentTopicSubtab = saved.currentTopicSubtab;
+  if (typeof saved.currentTopicLevelFilter === 'string') currentTopicLevelFilter = saved.currentTopicLevelFilter;
+  if (typeof saved.currentClinicalTab === 'string') currentClinicalTab = saved.currentClinicalTab;
+  if (typeof saved.currentClinicalLevelFilter === 'string') currentClinicalLevelFilter = saved.currentClinicalLevelFilter;
+  try { renderTopicsSidebar(); renderClinicalCases(); } catch (e) {}
+
+  setInterval(persist, 2000);
+  document.addEventListener('click', function () { setTimeout(persist, 300); }, true);
+  window.addEventListener('beforeunload', persist);
+})();
+</script>
 </body>
 </html>

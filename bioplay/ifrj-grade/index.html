@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Montador de Grade — Ciências Biológicas | IFRJ Rio de Janeiro</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -52,6 +53,15 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    /* BioPlay: hero + ícones por área (melhoria visual leve) */
+    .hero-grade img { object-position: center 62%; }
+    .area-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .area-icon svg { width: 24px; height: 24px; }
+    .area-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 10px; font-weight: 700; }
+    .area-chip svg { width: 12px; height: 12px; }
+    .course-card { border-left-width: 4px; }
+    .course-card:hover { box-shadow: 0 4px 14px rgba(15, 23, 42, .07); }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -105,6 +115,19 @@
   </header>
 
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- Hero (capa do BioPlay) -->
+    <section class="hero-grade relative rounded-3xl overflow-hidden shadow-sm no-print" aria-label="Apresentação do Montador de Grade">
+      <img src="../assets/capas/ifrj-grade.webp" alt="Pilha de livros de estudo" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(5,46,22,.92) 0%, rgba(20,83,45,.78) 46%, rgba(20,83,45,.18) 78%, rgba(20,83,45,0) 100%);"></div>
+      <div class="relative px-5 py-7 sm:px-8 sm:py-9 max-w-2xl text-white">
+        <p class="text-[11px] font-extrabold uppercase tracking-[.18em] text-green-200">BioPlay • Ferramenta</p>
+        <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold leading-tight">Monte sua grade do semestre</h2>
+        <p class="mt-2 text-sm sm:text-[15px] text-green-50/95 leading-relaxed">
+          Catálogo por períodos, pré-requisitos, equivalências entre a grade nova e a antiga e detecção de choque de horário — tudo em um só lugar, salvo no seu navegador.
+        </p>
+      </div>
+    </section>
 
     <!-- 1. Seletor de Fluxograma + Toggle de Bloqueio de Conflitos + Barra de Progresso -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 no-print space-y-4">
@@ -226,6 +249,7 @@
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-800">Catálogo por Períodos (SIGAA)</h2>
             <p class="text-xs text-slate-500">Agrupado do 1º ao 8º período + Optativas, com verificação de pré-requisitos</p>
+            <div id="area-legend" class="mt-2.5 flex flex-wrap gap-1.5" aria-label="Legenda de áreas do conhecimento"></div>
           </div>
           <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
             <input type="checkbox" id="filter-hide-completed" onchange="renderCatalog()" class="rounded text-ifrj-main focus:ring-ifrj-main" />
@@ -622,12 +646,51 @@
       collapsedPeriods: []         // períodos recolhidos
     };
 
+    // Segurança: escapar texto do usuário antes de entrar em innerHTML
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    // Valida o estado vindo de backup/localStorage campo a campo
+    function sanitizeGradeState(parsed) {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      const out = {};
+      ['curriculum', 'viewMode', 'periodFilter', 'searchTerm'].forEach(k => {
+        if (typeof parsed[k] === 'string') out[k] = parsed[k].slice(0, 200);
+      });
+      ['showEquivalences', 'strictMode', 'showOldInNew'].forEach(k => {
+        if (typeof parsed[k] === 'boolean') out[k] = parsed[k];
+      });
+      ['completedCodes', 'selectedClasses', 'collapsedPeriods'].forEach(k => {
+        if (Array.isArray(parsed[k])) {
+          out[k] = parsed[k].filter(v => typeof v === 'string' || typeof v === 'number')
+                            .map(v => String(v).slice(0, 64)).slice(0, 500);
+        }
+      });
+      if (Array.isArray(parsed.extras)) {
+        out.extras = parsed.extras.slice(0, 100).map((ex, i) => {
+          if (!ex || typeof ex !== 'object') return null;
+          const slots = Array.isArray(ex.slots) ? ex.slots.slice(0, 50)
+            .filter(sl => sl && typeof sl === 'object' && typeof sl.day === 'string')
+            .map(sl => ({ day: sl.day.slice(0, 16),
+                          shift: typeof sl.shift === 'string' ? sl.shift.slice(0, 16) : '',
+                          block: (typeof sl.block === 'number' || typeof sl.block === 'string') ? sl.block : '' })) : [];
+          return {
+            id: typeof ex.id === 'string' ? ex.id.slice(0, 64) : 'extra-' + i,
+            name: typeof ex.name === 'string' ? ex.name.slice(0, 120) : 'Atividade',
+            category: typeof ex.category === 'string' ? ex.category.slice(0, 80) : '',
+            slots
+          };
+        }).filter(Boolean);
+      }
+      return out;
+    }
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ifrj_bio_grade_v1');
         if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
+          state = { ...state, ...sanitizeGradeState(JSON.parse(raw)) };
         }
       } catch (e) {
         console.warn('Erro ao carregar localStorage:', e);
@@ -665,7 +728,7 @@
       reader.onload = e => {
         try {
           const imported = JSON.parse(e.target.result);
-          state = { ...state, ...imported };
+          state = { ...state, ...sanitizeGradeState(imported) };
           saveState();
           updateCurriculumUI();
           updateStrictModeUI();
@@ -694,7 +757,7 @@
         success: 'bg-ifrj-main text-white border-ifrj-dark'
       };
       toast.className = `pointer-events-auto p-3.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.warning}`;
-      toast.innerHTML = message;
+      toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
@@ -978,8 +1041,8 @@
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
             <div class="min-w-0">
-              <p class="text-xs font-bold text-amber-900 truncate">${ex.name}</p>
-              <p class="text-[11px] text-amber-700">${ex.category} • ${daysSet} (${ex.slots.length} bloco(s))</p>
+              <p class="text-xs font-bold text-amber-900 truncate">${escapeHtml(ex.name)}</p>
+              <p class="text-[11px] text-amber-700">${escapeHtml(ex.category)} • ${escapeHtml(daysSet)} (${ex.slots.length} bloco(s))</p>
             </div>
             <button onclick="removeExtra('${ex.id}')" class="text-xs text-red-600 hover:bg-red-100 px-2 py-1 rounded-lg font-semibold shrink-0">
               Remover
@@ -992,6 +1055,54 @@
     /* =========================================================================
        9. RENDERIZAÇÃO DO CATÁLOGO AGRUPADO POR PERÍODOS
        ========================================================================= */
+
+    /* =========================================================================
+       ÁREAS DO CONHECIMENTO (visual: ícone + cor por área, derivado do nome)
+       ========================================================================= */
+    const AREAS = {
+      zoologia: { label: 'Zoologia', bg: '#fef3c7', fg: '#92400e', accent: '#f59e0b',
+        svg: '<ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.2" cy="10.5" r="1.9"/><circle cx="9" cy="7" r="2"/><circle cx="14.6" cy="7" r="2"/><circle cx="18.6" cy="10.5" r="1.9"/>' },
+      botanica: { label: 'Botânica', bg: '#dcfce7', fg: '#166534', accent: '#22c55e',
+        svg: '<path d="M5 19C5 10.5 11.5 4.5 20 4c.5 8.5-5.5 15-14 15"/><path d="M5 19c2.5-5.5 6.5-9.5 11-12"/>' },
+      quimica: { label: 'Química e Bioquímica', bg: '#ede9fe', fg: '#5b21b6', accent: '#8b5cf6',
+        svg: '<path d="M9.5 3h5"/><path d="M10.5 3v5.5L5.8 17a2.2 2.2 0 0 0 2 3.2h8.4a2.2 2.2 0 0 0 2-3.2L13.5 8.5V3"/><path d="M8 15h8"/>' },
+      ecologia: { label: 'Ecologia e Ambiente', bg: '#ccfbf1', fg: '#115e59', accent: '#14b8a6',
+        svg: '<circle cx="17" cy="6.5" r="2.4"/><path d="M3 20l6-10 4 6 3-4 5 8z"/>' },
+      celular: { label: 'Célula, Genética e Evolução', bg: '#e0f2fe', fg: '#075985', accent: '#0ea5e9',
+        svg: '<path d="M8 3c0 6 8 6 8 12"/><path d="M16 3c0 6-8 6-8 12"/><path d="M8 21c0-2 .8-3.4 2-4.5M16 21c0-2-.8-3.4-2-4.5"/><path d="M8.6 6.5h6.8M8.6 17.5h6.8M10 12h4"/>' },
+      saude: { label: 'Corpo e Saúde', bg: '#ffe4e6', fg: '#9f1239', accent: '#f43f5e',
+        svg: '<path d="M12 20.5C6 16.5 3.5 13.2 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 3.6-2.5 6.9-8.5 10.9z"/><path d="M6.5 12h3l1.5-3 2 5 1.5-2h3"/>' },
+      exatas: { label: 'Exatas e Dados', bg: '#dbeafe', fg: '#1e40af', accent: '#3b82f6',
+        svg: '<path d="M17.5 4H8l6.5 8L8 20h9.5"/>' },
+      geral: { label: 'Geral e Formação', bg: '#e7e5e4', fg: '#44403c', accent: '#78716c',
+        svg: '<path d="M12 6.5C10 5 7 4.5 4 4.5v14c3 0 6 .5 8 2 2-1.5 5-2 8-2v-14c-3 0-6 .5-8 2z"/><path d="M12 6.5v14"/>' }
+    };
+
+    function areaOfCourse(name) {
+      const n = (name || '').toUpperCase();
+      if (/ZOOLOGIA|ENTOMOLOGIA|MASTOZOOLOGIA/.test(n)) return AREAS.zoologia;
+      if (/VEGETA|BOTÂNICA|BOTANICA/.test(n)) return AREAS.botanica;
+      if (/ANÁLISES CLÍNICAS|ANALISES CLINICAS/.test(n)) return AREAS.saude;
+      if (/QUÍMICA|QUIMICA|BIOQUÍMICA|BIOQUIMICA|BIOANALÍTICA/.test(n)) return AREAS.quimica;
+      if (/ECOLOGIA|RESÍDUOS|RESIDUOS|AMBIENTAL|CARTOGRAFIA|LIMNOLOGIA/.test(n)) return AREAS.ecologia;
+      if (/CELULAR|MOLECULAR|GENÉTICA|GENETICA|EVOLUÇÃO|EVOLUCAO|CULTURA DE CÉLULAS/.test(n)) return AREAS.celular;
+      if (/ANATOMIA|ANATOFISIOLOGIA|HISTOLOGIA|EMBRIOLOGIA|IMUNOLOGIA|MICROBIOLOGIA|VIROLOGIA|PARASITOLOGIA|PATOLOGIA|NEUROBIOLOGIA|CLÍNICA|CLINICA|BIOSSEGURANÇA|BIOSSEGURANCA/.test(n)) return AREAS.saude;
+      if (/CÁLCULO|CALCULO|FÍSICA|FISICA|ESTATÍSTICA|ESTATISTICA|BIOINFORMÁTICA|BIOINFORMATICA|RADIAÇÃO|RADIACAO/.test(n)) return AREAS.exatas;
+      return AREAS.geral;
+    }
+
+    function areaSvg(area) {
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${area.svg}</svg>`;
+    }
+
+    function renderAreaLegend() {
+      const el = document.getElementById('area-legend');
+      if (!el) return;
+      el.innerHTML = Object.values(AREAS).map(a =>
+        `<span class="area-chip" style="background:${a.bg};color:${a.fg}">${areaSvg(a)}${a.label}</span>`
+      ).join('');
+    }
+
     function renderCatalog() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
       const typeFilter = document.getElementById('filter-type').value;
@@ -1113,17 +1224,21 @@
             `;
           }).join('');
 
+          const area = areaOfCourse(c.name);
           return `
-            <article class="rounded-xl border p-3.5 transition ${
+            <article class="course-card rounded-xl border p-3.5 transition ${
               isDone ? 'bg-slate-50 border-slate-200 opacity-80' :
               hasPendingPrereq ? 'bg-amber-50/30 border-amber-200' : 'bg-white border-slate-200 hover:border-green-300'
-            }">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            }" style="border-left-color:${area.accent}">
+              <div class="flex items-start gap-3">
+                <div class="area-icon" style="background:${area.bg};color:${area.fg}" title="Área: ${area.label}">${areaSvg(area)}</div>
+                <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                 <div class="space-y-1">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-xs font-mono font-bold text-slate-500">${c.code}</span>
                     ${badgeType}
                     ${badgeOld}
+                    <span class="area-chip" style="background:${area.bg};color:${area.fg}">${areaSvg(area)}${area.label}</span>
                   </div>
                   <h3 class="text-sm font-bold text-slate-800 ${isDone ? 'line-through text-slate-500' : ''}">${c.name}${equivHtml}</h3>
                 </div>
@@ -1133,6 +1248,7 @@
                   <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCompleted('${c.code}')" class="rounded text-ifrj-main focus:ring-ifrj-main" />
                   Já realizada
                 </label>
+                </div>
               </div>
               ${prereqHtml}
               ${classesHtml}
@@ -1179,6 +1295,7 @@
         parseSIGAA(cl.sigaa).slots.forEach(slot => {
           addEntry(slot, {
             kind: course.type === 'optativa' ? 'optativa' : 'obrigatoria',
+            areaAccent: areaOfCourse(course.name).accent,
             title: course.name,
             subtitle: `${course.code} • T${cl.id}`
           });
@@ -1204,7 +1321,7 @@
       const conflictList = document.getElementById('conflict-list');
       if (conflicts.length > 0) {
         banner.classList.remove('hidden');
-        conflictList.innerHTML = conflicts.map(c => `<li>${c}</li>`).join('');
+        conflictList.innerHTML = conflicts.map(c => `<li>${escapeHtml(c)}</li>`).join('');
       } else {
         banner.classList.add('hidden');
         conflictList.innerHTML = '';
@@ -1234,9 +1351,9 @@
               if (hasConflict) cardClass = 'bg-red-100 border-red-500 text-red-900';
 
               return `
-                <div class="p-1.5 rounded-lg border text-[10px] leading-tight mb-1 last:mb-0 ${cardClass}">
-                  <p class="font-bold">${hasConflict ? '⚠️ ' : ''}${item.title}</p>
-                  <p class="opacity-80 text-[9px] mt-0.5">${item.subtitle}</p>
+                <div class="p-1.5 rounded-lg border text-[10px] leading-tight mb-1 last:mb-0 ${cardClass}"${item.areaAccent ? ` style="border-left:4px solid ${item.areaAccent}"` : ''}>
+                  <p class="font-bold">${hasConflict ? '⚠️ ' : ''}${escapeHtml(item.title)}</p>
+                  <p class="opacity-80 text-[9px] mt-0.5">${escapeHtml(item.subtitle)}</p>
                 </div>
               `;
             }).join('');
@@ -1284,6 +1401,7 @@
       updateExtraBlocksUI();
       updateProgress();
       renderExtrasList();
+      renderAreaLegend();
       renderCatalog();
       renderSchedule();
     });
@@ -1291,5 +1409,17 @@
 
 <!-- BioPlay: voltar ao hub -->
 <a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+
+<!-- bioplay-musica: tema calmo de concentracao, comeca desligado -->
+<button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
+<audio id="bioplay-musica" src="../assets/musica/ifrj-grade.mp3" loop preload="none"></audio>
+<script>
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
+b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
+a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
+</script>
+<script src="../assets/bioplay-sync.js"></script>
+<script>BioPlaySync.register('ifrj-grade', ['ifrj_bio_grade_v2']);</script>
 </body>
 </html>
