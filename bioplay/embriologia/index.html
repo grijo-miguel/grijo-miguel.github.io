@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Embriologia em Missão — Avaliação Teórica 3 (BIO 241)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Animações suaves para elementos didáticos */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .animate-float {
+      animation: floatSoft 3.5s ease-in-out infinite;
+    }
+    .animate-glow {
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+    .svg-hotspot {
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .svg-hotspot:hover {
+      filter: brightness(1.08);
+      transform-origin: center;
+    }
+    .blank-pill {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Custom scrollbar clean */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- BARRA SUPERIOR FIXA -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identidade -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 flex items-center justify-center text-white shadow-md shadow-teal-600/20">
+          <!-- Ícone Vetorial de Embrião/Célula -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.4" />
+            <path d="M12 7c-2.8 0-5 2.2-5 5 0 2.2 1.4 4.1 3.4 4.7 1.3.4 2.6-.4 2.8-1.7.2-1.1-.6-2.1-1.7-2.2-.8-.1-1.5-.8-1.5-1.6 0-.9.7-1.7 1.7-1.7 1.4 0 2.5 1.1 2.5 2.5 0 2.5-2 4.5-4.5 4.5" stroke-linecap="round" />
+            <circle cx="13.5" cy="9.5" r="1" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">IFRJ • BIO 241</span>
+            <span class="hidden sm:inline-block text-xs font-medium text-slate-500">Avaliação Teórica 3</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Embriologia em Missão</h1>
+        </div>
+      </div>
+
+      <!-- Barra de Progresso & XP -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="hidden md:flex flex-col items-end">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 mb-1">
+            <span>Progresso da Prova:</span>
+            <span id="header-progress-text" class="text-teal-700 font-bold">0 / 10 Questões</span>
+          </div>
+          <div class="w-44 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+          <span class="text-amber-500 text-base">★</span>
+          <div class="leading-none">
+            <span class="block text-[10px] font-bold uppercase text-amber-700">Pontos XP</span>
+            <span id="xp-display" class="text-sm font-extrabold text-amber-900">0 XP</span>
+          </div>
+        </div>
+
+        <button onclick="openDidacticModal()" class="p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1.5 transition" title="Ver Estratégia Didática Aplicada">
+          <span>🧠</span>
+          <span class="hidden sm:inline">Método de Estudo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVEGAÇÃO PRINCIPAL POR MODOS -->
+    <div class="bg-slate-50 border-t border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-2 overflow-x-auto py-2 no-scrollbar">
+        <button id="nav-mission" onclick="switchMode('mission')" class="mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap bg-teal-600 text-white shadow-sm transition">
+          <span>🗺️</span> Trilha das 10 Questões
+        </button>
+        <button id="nav-lab" onclick="switchMode('lab')" class="mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+          <span>🔬</span> Laboratório Visual (Diagramas)
+        </button>
+        <button id="nav-exam" onclick="switchMode('exam')" class="mode-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+          <span>📝</span> Espelho da Prova & Gabarito Comentado
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ========================================================= -->
+    <!-- MODO 1: TRILHA INTERATIVA DAS 10 QUESTÕES DA PROVA        -->
+    <!-- ========================================================= -->
+    <section id="view-mission" class="space-y-6">
+
+      <!-- Banner Introdutório & Mapa de Questões -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg mb-1.5">
+              <span>🎯</span> Estudo Guiado Passo a Passo
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Domine cada questão da Avaliação Teórica 3</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Explore o <strong>diagrama interativo</strong> (Codificação Dupla) e complete as <strong>lacunas-chave</strong> (Recuperação Ativa) para fixar a resposta perfeita.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 self-start lg:self-center">
+            <button onclick="prevQuestion()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">← Anterior</button>
+            <button onclick="nextQuestion()" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">Próxima Questão →</button>
+          </div>
+        </div>
+
+        <!-- Seletor Visual das 10 Questões -->
+        <div id="question-pills" class="grid grid-cols-5 sm:grid-cols-10 gap-2 pt-4">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- ÁREA DE ESTUDO DA QUESTÃO ATUAL (2 COLUNAS NO DESKTOP) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUNA ESQUERDA (5 cols): ENUNCIADO DA PROVA + DIAGRAMA INTERATIVO -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Card do Enunciado Original -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div id="q-block-banner" class="px-5 py-3 bg-gradient-to-r from-rose-600 to-pink-600 text-white flex items-center justify-between">
+              <span id="q-block-title" class="text-xs font-extrabold uppercase tracking-wider">Bloco I • Placenta e Anexos</span>
+              <span id="q-badge-status" class="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">Em andamento</span>
+            </div>
+
+            <div class="p-5 space-y-3">
+              <!-- Contexto Clínico da Prova (quando aplicável) -->
+              <div id="q-context-box" class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-950 leading-relaxed">
+                <!-- Preenchido via JS -->
+              </div>
+
+              <!-- Pergunta Exata da Prova -->
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Enunciado da Questão</span>
+                <h3 id="q-statement" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">
+                  <!-- Preenchido via JS -->
+                </h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card do Diagrama Visual Interativo (Dual Coding) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                  <span>🎨</span> Esquema Visual Interativo
+                </h4>
+                <p class="text-xs text-slate-500">Clique nas estruturas do desenho para revisar a morfologia</p>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">Toque / Clique</span>
+            </div>
+
+            <!-- Canvas SVG dinâmico -->
+            <div id="q-visual-container" class="w-full rounded-xl bg-slate-50 border border-slate-200/90 p-3 flex items-center justify-center overflow-hidden min-h-[240px]">
+              <!-- SVG renderizado via JS -->
+            </div>
+
+            <!-- Legenda explicativa do ponto clicado -->
+            <div id="q-hotspot-info" class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950 leading-relaxed">
+              <strong class="font-bold text-sky-800">💡 Dica Visual:</strong> Clique em qualquer parte colorida do esquema acima para inspecionar seus detalhes anatômicos e histológicos.
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA (7 cols): PASSO A PASSO DIDÁTICO + PREENCHIMENTO DE LACUNAS + DESAFIO -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- Passo 1: Compreensão Guiada em Etapas -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-extrabold">1</span>
+                Passo a Passo Didático (Como Raciocinar)
+              </h4>
+              <span class="text-xs font-semibold text-slate-400">Leia antes de preencher</span>
+            </div>
+            <div id="q-steps-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Etapas via JS -->
+            </div>
+          </div>
+
+          <!-- Passo 2: Preenchimento Interativo da Resposta Modelo (Cloze Deletion) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-extrabold">2</span>
+                Monte a Resposta Completa da Prova
+              </h4>
+              <button onclick="resetCurrentBlanks()" class="text-xs font-bold text-slate-500 hover:text-rose-600 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition">
+                ↺ Limpar Lacunas
+              </button>
+            </div>
+
+            <p class="text-xs text-slate-600">
+              Toque em uma <span class="font-bold text-indigo-700">lacuna numerada</span> no texto abaixo e escolha o termo embriológico correto no banco de palavras:
+            </p>
+
+            <!-- Texto com lacunas interativas -->
+            <div id="q-cloze-text" class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-[15px] leading-8 text-slate-800 font-medium">
+              <!-- Renderizado via JS -->
+            </div>
+
+            <!-- Banco de Palavras -->
+            <div class="space-y-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Banco de Conceitos (Clique para preencher a lacuna selecionada):</span>
+              <div id="q-word-bank" class="flex flex-wrap gap-2">
+                <!-- Botões via JS -->
+              </div>
+            </div>
+
+            <!-- Feedback do Preenchimento -->
+            <div id="q-cloze-feedback" class="hidden p-4 rounded-xl text-xs sm:text-sm font-medium"></div>
+          </div>
+
+          <!-- Passo 3: Cheque de Retenção Rápido (Questão-Chave) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-extrabold">3</span>
+                Teste de Fixação Rápida
+              </h4>
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">+50 XP</span>
+            </div>
+
+            <p id="q-quiz-prompt" class="text-sm font-bold text-slate-800"></p>
+            <div id="q-quiz-options" class="space-y-2.5"></div>
+            <div id="q-quiz-feedback" class="hidden p-3.5 rounded-xl text-xs leading-relaxed"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODO 2: LABORATÓRIO VISUAL DE ANATOMIA E EMBRIOLOGIA      -->
+    <!-- ========================================================= -->
+    <section id="view-lab" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg mb-2">
+            <span>🔬</span> Atlas Interativo de Revisão
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Laboratório Visual: Estruturas da Prova 3</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Alterne entre os modelos anatômicos e embriológicos abaixo para comparar estruturas lado a lado — essencial para questões discursivas de morfologia e histologia.
+          </p>
+        </div>
+
+        <!-- Abas dos Modelos do Laboratório -->
+        <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100">
+          <button onclick="renderLabModel('placenta_previa')" id="lab-btn-placenta_previa" class="lab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">1. Placenta Prévia & Acretismo</button>
+          <button onclick="renderLabModel('vilosidades')" id="lab-btn-vilosidades" class="lab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">2. Vilosidade Terciária vs Quaternária</button>
+          <button onclick="renderLabModel('teratogenese')" id="lab-btn-teratogenese" class="lab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">3. Linha do Tempo da Teratogênese</button>
+          <button onclick="renderLabModel('folhetos')" id="lab-btn-folhetos" class="lab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">4. Derivados das Camadas Germinativas</button>
+          <button onclick="renderLabModel('faringeo')" id="lab-btn-faringeo" class="lab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">5. Intestino Primitivo & Arcos Faríngeos</button>
+        </div>
+      </div>
+
+      <!-- Palco do Laboratório -->
+      <div id="lab-stage" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <!-- Conteúdo dinâmico via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODO 3: ESPELHO DA PROVA 3 & GABARITO DISCURSIVO          -->
+    <!-- ========================================================= -->
+    <section id="view-exam" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg mb-2">
+            <span>📋</span> Transcrição Completa & Respostas Esperadas
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Espelho Oficial — Avaliação Teórica 3 (BIO 241)</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Todas as 10 questões da sua prova organizadas com os critérios de correção esperados pela banca de Embriologia Humana.
+          </p>
+        </div>
+        <button onclick="toggleAllAnswers()" id="btn-toggle-all" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap self-start sm:self-center transition">
+          👁️ Mostrar Todas as Respostas
+        </button>
+      </div>
+
+      <div id="exam-list" class="space-y-4">
+        <!-- Lista completa das 10 questões via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: ESTRATÉGIA DIDÁTICA BASEADA EM CIÊNCIA COGNITIVA -->
+  <div id="didactic-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Ciência da Aprendizagem Aplicada</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Como este jogo faz você aprender mais rápido?</h3>
+        </div>
+        <button onclick="closeDidacticModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Pesquisas em neurociência educacional e ensino de Morfologia/Embriologia mostram que apenas reler slides gera ilusão de fluência. Este aplicativo combina <strong>4 técnicas de alta retenção</strong>:
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200 space-y-1">
+          <div class="font-extrabold text-teal-900 text-sm">1. Codificação Dupla (Dual Coding)</div>
+          <p class="text-teal-800 leading-relaxed">Combina texto técnico com esquemas visuais interativos. O cérebro cria duas rotas de memória (verbal + espacial) para cada estrutura embrionária.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
+          <div class="font-extrabold text-indigo-900 text-sm">2. Prática de Recuperação (Cloze)</div>
+          <p class="text-indigo-800 leading-relaxed">Em vez de ler a resposta pronta, você reconstrói as definições preenchendo palavras-chave obrigatórias na correção da prova.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+          <div class="font-extrabold text-amber-900 text-sm">3. Interrogação Elaborativa</div>
+          <p class="text-amber-800 leading-relaxed">Cada questão é dividida em <em>"O que é?"</em>, <em>"Onde ocorre?"</em> e <em>"Qual a importância fisiológica?"</em>, conectando causa e consequência.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
+          <div class="font-extrabold text-rose-900 text-sm">4. Exemplos Concretos Clínicos</div>
+          <p class="text-rose-800 leading-relaxed">Ancora conceitos abstratos nos casos reais da prova (parto na 25ª semana, surto de Zika/microcefalia em 2016, morfologia facial).</p>
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end">
+        <button onclick="closeDidacticModal()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">Entendi, vamos praticar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE FEEDBACK FLUTUANTE -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div id="toast-content" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BANCO DE DADOS COMPLETO DAS 10 QUESTÕES DA AVALIAÇÃO TEÓRICA 3 (IFRJ)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 1,
+        block: "Bloco I • Placenta e Patologias Placentárias",
+        blockColor: "from-rose-600 to-pink-600",
+        context: "Contexto da Prova: \"Em uma maternidade do Rio de Janeiro, uma mulher, na 25ª semana de gestação teve um parto prematuro e o bebê passou 60 dias internado antes de ter alta. A placenta era prévia parcial e apresentava acretismo.\"",
+        statement: "1. Defina placenta prévia parcial e acretismo placentário.",
+        steps: [
+          {
+            title: "1º Conceito: Implantação Anômala",
+            text: "Normalmente, o blastocisto implanta-se na parede superior/posterior do corpo uterino. Na placenta prévia, a implantação ocorre no segmento inferior do útero."
+          },
+          {
+            title: "2º Detalhe: Por que 'Parcial'?",
+            text: "Na placenta prévia parcial, o tecido placentário recobre parcialmente o orifício interno do colo do útero (canal de parto), causando risco de hemorragia."
+          },
+          {
+            title: "3º Conceito: Acretismo Placentário",
+            text: "É a aderência anormal e excessivamente profunda das vilosidades coriônicas diretamente no miométrio, devido à ausência ou deficiência da decídua basal."
+          },
+          {
+            title: "4º Consequência Clínica",
+            text: "Como não há camada decidual separando a placenta do músculo uterino, ela não se descola espontaneamente após o parto, gerando hemorragia grave."
+          }
+        ],
+        clozeTemplate: "A <strong>placenta prévia parcial</strong> ocorre quando a placenta se implanta no {{0}} do útero, recobrindo {{1}} o orifício interno do colo uterino. Já o <strong>acretismo placentário</strong> é a aderência anormal e profunda das {{2}} diretamente no {{3}}, decorrente da ausência ou deficiência da {{4}}, impedindo o descolamento normal após o parto.",
+        blanks: ["segmento inferior", "parcialmente", "vilosidades coriônicas", "miométrio", "decídua basal"],
+        distractors: ["fundo uterino", "perimétrio", "córion liso"],
+        fullModelAnswer: "Placenta prévia parcial: implantação anômala da placenta no segmento inferior do útero, recobrindo parcialmente o orifício interno do colo uterino. Acretismo placentário: aderência anormal e profunda das vilosidades coriônicas diretamente no miométrio, devido à deficiência ou ausência da decídua basal (camada de Nitabuch), dificultando a separação placentária no parto.",
+        quiz: {
+          prompt: "Qual estrutura materna normalmente impede que as vilosidades coriônicas invadam profundamente o miométrio, estando ausente ou deficiente no acretismo placentário?",
+          options: [
+            "Decídua basal",
+            "Âmnio",
+            "Córion liso",
+            "Saco vitelínico"
+          ],
+          correctIndex: 0,
+          explanation: "Exato! A decídua basal (e a camada fibrinoide de Nitabuch) controla a invasão trofoblástica. Sem ela, as vilosidades aderem diretamente ao miométrio (placenta acreta)."
+        },
+        visualType: "q1_placenta_previa"
+      },
+      {
+        id: 2,
+        block: "Bloco I • Placenta e Anexos Embrionários",
+        blockColor: "from-rose-600 to-pink-600",
+        context: "Referência: Anatomia macroscópica e constituição da placenta humana a termo (Aula 12 - Parte I).",
+        statement: "2. Explique a anatomia da placenta normal.",
+        steps: [
+          {
+            title: "Forma e Dimensões",
+            text: "Órgão transitório materno-fetal em formato discoide, achatado e arredondado (15–20 cm de diâmetro, 2–3 cm de espessura central e ~500–600 g a termo)."
+          },
+          {
+            title: "Face Fetal (Lisa)",
+            text: "Voltada para a cavidade amniótica; é lisa, brilhante, recoberta pelo âmnio, apresentando a inserção do cordão umbilical e vasos coriônicos irradiando."
+          },
+          {
+            title: "Face Materna (Cotilédones)",
+            text: "Voltada para a parede uterina; apresenta aspecto rugoso e avermelhado, dividida por sulcos em 15 a 20 lobos chamados cotilédones."
+          },
+          {
+            title: "Origem Dupla (Componentes)",
+            text: "Formada pelo componente fetal (córion frondoso / viloso) e pelo componente materno (decídua basal)."
+          }
+        ],
+        clozeTemplate: "A placenta normal a termo é um órgão {{0}} (15 a 20 cm de diâmetro e cerca de 500 g) com dupla origem: o componente fetal, derivado do {{1}}, e o componente materno, derivado da {{2}}. Apresenta uma <strong>face fetal</strong> lisa e brilhante, recoberta pelo {{3}} e onde se insere o {{4}}, e uma <strong>face materna</strong> irregular dividida em 15 a 20 lobos denominados {{5}}.",
+        blanks: ["discoide", "córion frondoso", "decídua basal", "âmnio", "cordão umbilical", "cotilédones"],
+        distractors: ["córion liso", "alantoide", "decídua capsular"],
+        fullModelAnswer: "A placenta normal é um órgão materno-fetal discoide (15–20 cm de diâmetro, 2–3 cm de espessura, ~500 g). Possui dois componentes: fetal (córion frondoso/viloso) e materno (decídua basal). A face fetal é lisa, brilhante, revestida pelo âmnio, contendo a inserção do cordão umbilical e ramificações dos vasos coriônicos. A face materna é irregular e dividida por septos placentários em 15 a 20 unidades lobulares chamadas cotilédones.",
+        quiz: {
+          prompt: "Como se chamam os 15 a 20 lobos visíveis na face materna da placenta, delimitados pelos septos placentários?",
+          options: [
+            "Somitos",
+            "Cotilédones",
+            "Placódios",
+            "Lacunas trofoblásticas"
+          ],
+          correctIndex: 1,
+          explanation: "Perfeito! Os cotilédones são os lobos da face materna formados pelos septos deciduais que projetam-se em direção à placa coriônica."
+        },
+        visualType: "q2_placenta_anatomia"
+      },
+      {
+        id: 3,
+        block: "Bloco I • Histologia e Fisiologia Placentária",
+        blockColor: "from-rose-600 to-pink-600",
+        context: "Referência: Estrutura histológica da placenta e evolução da membrana placentária na segunda metade da gestação (Aula 12 - Parte II).",
+        statement: "3. Explique a alteração observada nas vilosidades coriônicas terciárias quando se diferenciam em quaternárias e explique a importância fisiológica da alteração.",
+        steps: [
+          {
+            title: "O que tinha na Terciária?",
+            text: "A membrana placentária inicial possuía 4 camadas: sinciciotrofoblasto, citotrofoblasto contínuo, tecido conjuntivo (mesoderma) e endotélio do capilar fetal."
+          },
+          {
+            title: "O que muda na Quaternária?",
+            text: "Na segunda metade da gestação, o citotrofoblasto degenera/desaparece na maior parte dos vilos e o tecido conjuntivo diminui drasticamente."
+          },
+          {
+            title: "Resultado Estrutural",
+            text: "Os capilares fetais aproximam-se da superfície, ficando separados do sangue materno apenas por uma fina camada de sinciciotrofoblasto e endotélio (membrana vasculo-sincicial)."
+          },
+          {
+            title: "Importância Fisiológica",
+            text: "A redução da espessura da membrana placentária aumenta muito a eficiência e a velocidade das trocas gasosas (O₂/CO₂), nutricionais e de excretas para atender ao rápido crescimento fetal."
+          }
+        ],
+        clozeTemplate: "Quando as vilosidades coriônicas terciárias se diferenciam em quaternárias (na segunda metade da gestação), observa-se o desaparecimento quase completo da camada de {{0}} e a redução do {{1}}, fazendo com que a {{2}} fique muito mais {{3}} (aproximando o capilar fetal do sinciciotrofoblasto). Fisiologicamente, isso aumenta drasticamente a eficiência das {{4}} (oxigênio, nutrientes e excretas) necessárias para suprir o acelerado crescimento do feto.",
+        blanks: ["citotrofoblasto", "tecido conjuntivo", "membrana placentária", "delgada", "trocas materno-fetais"],
+        distractors: ["sinciciotrofoblasto", "espessa", "hematopoese"],
+        fullModelAnswer: "Alteração: Durante a diferenciação das vilosidades terciárias em quaternárias (segunda metade da gestação), ocorre a degeneração/desaparecimento da camada de citotrofoblasto e a diminuição do mesênquima (tecido conjuntivo), tornando a membrana placentária bem mais delgada (composta basicamente por sinciciotrofoblasto e endotélio capilar fetal). Importância fisiológica: Essa redução da espessura diminui a distância de difusão e maximiza a eficiência das trocas metabólicas e gasosas entre mãe e feto, essenciais para o rápido crescimento fetal no final da gestação.",
+        quiz: {
+          prompt: "Qual camada da membrana placentária praticamente desaparece na maioria das vilosidades quaternárias para tornar a barreira mais fina?",
+          options: [
+            "Endotélio dos capilares fetais",
+            "Sinciciotrofoblasto",
+            "Citotrofoblasto",
+            "Epitélio amniótico"
+          ],
+          correctIndex: 2,
+          explanation: "Correto! O citotrofoblasto regride na maioria dos vilos na segunda metade da gestação, aproximando os capilares fetais do sinciciotrofoblasto."
+        },
+        visualType: "q3_vilosidades"
+      },
+      {
+        id: 4,
+        block: "Bloco II • Defeitos Congênitos e Teratologia",
+        blockColor: "from-amber-600 to-orange-600",
+        context: "Contexto da Prova: \"Defeitos congênitos representam uma importante categoria de condições médicas, caracterizando anomalias presentes no nascimento, e parte deles é causada por agentes teratogênicos. Em 2016, ocorreram nascimentos de várias crianças portadoras de microcefalia no Brasil, associados a um tipo de agente teratogênico, em meio a um estado de pandemia nacional.\"",
+        statement: "4. Defina teratógenos e indique a qual deles o enunciado se refere.",
+        steps: [
+          {
+            title: "Definição de Teratógeno",
+            text: "É qualquer agente ambiental (físico, químico, biológico ou fator materno/mecânico) capaz de causar um defeito congênito ou aumentar sua incidência na população após exposição materna."
+          },
+          {
+            title: "Classificação dos Agentes",
+            text: "Incluem fármacos/drogas (ex: talidomida, álcool), radiação ionizante, substâncias químicas e agentes infecciosos (vírus, bactérias, protozoários)."
+          },
+          {
+            title: "Análise do Caso (Brasil, 2016)",
+            text: "O surto de microcefalia e síndrome congênita no Brasil em 2015–2016 foi provocado por um agente infeccioso viral transmitido pelo Aedes aegypti."
+          },
+          {
+            title: "Identificação Exata",
+            text: "Agente infeccioso: Vírus Zika (ZIKV), que atravessa a barreira placentária e afeta progenitores neurais do encéfalo em desenvolvimento."
+          }
+        ],
+        clozeTemplate: "<strong>Teratógenos</strong> são quaisquer {{0}} (químicos, físicos, biológicos ou maternos) capazes de perturbar o desenvolvimento embrionário ou fetal e produzir {{1}} ou aumentar sua incidência na população. O enunciado refere-se a um agente teratogênico biológico/infeccioso: o {{2}}, responsável pelo surto de {{3}} congênita no Brasil em 2016.",
+        blanks: ["agentes ambientais", "defeitos congênitos", "Vírus Zika", "microcefalia"],
+        distractors: ["genes homeobox", "talidomida", "não disjunção meiótica"],
+        fullModelAnswer: "Definição: Teratógenos são quaisquer agentes ambientais (físicos, químicos, biológicos/infecciosos ou fatores maternos) que, após exposição materna durante a gestação, podem causar um defeito congênito (anomalia estrutural, funcional ou morte intrauterina) ou elevar sua incidência na população. Identificação: O enunciado refere-se a um agente infeccioso viral, especificamente o Vírus Zika (ZIKV), associado à epidemia de microcefalia no Brasil em 2016.",
+        quiz: {
+          prompt: "Qual categoria de teratógeno está diretamente associada ao surto de microcefalia no Brasil em 2016 citado no enunciado?",
+          options: [
+            "Agente químico farmacológico (Talidomida)",
+            "Agente biológico infeccioso (Vírus Zika)",
+            "Agente físico (Radiação ionizante)",
+            "Agente mecânico (Brida amniótica)"
+          ],
+          correctIndex: 1,
+          explanation: "Isso mesmo! O Vírus Zika (agente biológico infeccioso) atravessa a membrana placentária e destrói células progenitoras neurais, causando microcefalia grave."
+        },
+        visualType: "q4_teratogenos"
+      },
+      {
+        id: 5,
+        block: "Bloco II • Princípios da Teratogênese",
+        blockColor: "from-amber-600 to-orange-600",
+        context: "Referência: Os três princípios fundamentais da teratogênese (Aula 9 - Defeitos Congênitos Humanos, Moore).",
+        statement: "5. Explique os princípios básicos da teratogênese.",
+        steps: [
+          {
+            title: "Princípio 1: Períodos Críticos",
+            text: "A suscetibilidade varia com o estágio do desenvolvimento. O período embrionário (3ª à 8ª semana — organogênese) é o de máxima sensibilidade para malformações graves."
+          },
+          {
+            title: "Fases 1–2 sem vs. 9–38 sem",
+            text: "Nas 2 primeiras semanas ocorre 'tudo ou nada' (morte/aborto ou regeneração). No período fetal (9ª–38ª sem) ocorrem defeitos funcionais e anomalias menores."
+          },
+          {
+            title: "Princípio 2: Dose e Tempo",
+            text: "Existe relação dose-resposta: quanto maior a concentração/dose do teratógeno e o tempo de exposição materna, mais severo será o defeito."
+          },
+          {
+            title: "Princípio 3: Genótipo",
+            text: "A constituição genética do embrião e da mãe (enzimas metabolizadoras, resistência celular) determina se o agente causará ou não a anomalia."
+          }
+        ],
+        clozeTemplate: "Os três princípios básicos da teratogênese são: <strong>1) Períodos críticos do desenvolvimento:</strong> a suscetibilidade depende da fase gestacional, sendo o período de {{0}} (3ª à 8ª semana) o de sensibilidade máxima para grandes malformações; <strong>2) Relação {{1}}:</strong> quanto maior a intensidade e a duração da exposição ao agente, mais grave é o dano; e <strong>3) {{2}} do embrião (e materno):</strong> diferenças genéticas individuais determinam a suscetibilidade ou resistência ao teratógeno.",
+        blanks: ["organogênese", "dose-resposta", "Genótipo"],
+        distractors: ["clivagem inicial", "cariótipo parental", "calcificação"],
+        fullModelAnswer: "Os três princípios da teratogênese são: 1) Períodos críticos do desenvolvimento: a vulnerabilidade aos teratógenos varia conforme o estágio embrionário/fetal, sendo a organogênese (3ª à 8ª semana) o período mais crítico para malformações morfológicas maiores. 2) Dose e duração da exposição (relação dose-resposta): quanto maior a dose e o tempo de contato com o agente, maior a gravidade do fenótipo. 3) Genótipo do embrião (e da mãe): a constituição genética influencia o metabolismo e a resposta celular frente ao teratógeno.",
+        quiz: {
+          prompt: "Em qual intervalo gestacional ocorre a maior sensibilidade para o surgimento de malformações morfológicas maiores por teratógenos?",
+          options: [
+            "1ª à 2ª semana (clivagem e implantação)",
+            "3ª à 8ª semana (período embrionário / organogênese)",
+            "26ª à 30ª semana (terceiro trimestre)",
+            "36ª à 38ª semana (feto a termo)"
+          ],
+          correctIndex: 1,
+          explanation: "Exato! Entre a 3ª e a 8ª semana ocorre a organogênese (formação dos primórdios de todos os órgãos), tornando o embrião extremamente vulnerável."
+        },
+        visualType: "q5_periodos_criticos"
+      },
+      {
+        id: 6,
+        block: "Bloco II • Diagnóstico Pré-Natal",
+        blockColor: "from-amber-600 to-orange-600",
+        context: "Contexto da Prova: \"Em muitos casos, defeitos congênitos morfológicos ou cromossômicos podem ser diagnosticados durante a gravidez por meio de técnicas de imagem avançadas.\"",
+        statement: "6. Cite e explique uma dessas técnicas, destacando como ela pode auxiliar na detecção precoce de anomalias no feto.",
+        steps: [
+          {
+            title: "Escolha da Técnica Principal",
+            text: "A Ultrassonografia (USG) obstétrica/morfológica é o método de imagem não invasivo de primeira escolha na perinatologia."
+          },
+          {
+            title: "Como Funciona",
+            text: "Emite ondas sonoras de alta frequência (ultrassom) que refletem nos tecidos fetais e placentários, gerando imagens em tempo real sem radiação ionizante."
+          },
+          {
+            title: "Detecção Morfológica",
+            text: "Permite avaliar o crescimento (CCN), detectar malformações estruturais (cardiopatias, defeitos do tubo neural, fendas orais, microcefalia) e anomalias placentárias."
+          },
+          {
+            title: "Rastreamento Cromossômico",
+            text: "Na USG do 1º trimestre (11–14 sem), a medida da translucência nucal e do osso nasal rastreia aneuploidias (como Trissomia do 21) e guia exames invasivos (amniocentese/BVC)."
+          }
+        ],
+        clozeTemplate: "Uma técnica fundamental é a <strong>{{0}}</strong> (especialmente a morfológica), um exame {{1}} baseado na emissão de ondas sonoras de alta frequência para gerar imagens em tempo real do feto e da placenta. Ela auxilia na detecção precoce ao permitir a visualização direta de {{2}} (como defeitos do tubo neural, cardiopatias e microcefalia) e a avaliação de marcadores como a {{3}}, que indica risco de anomalias {{4}} e orienta procedimentos diagnósticos.",
+        blanks: ["Ultrassonografia", "não invasivo", "malformações estruturais", "translucência nucal", "cromossômicas"],
+        distractors: ["Amniocentese", "radiológico", "alfafetoproteína"],
+        fullModelAnswer: "Técnica: Ultrassonografia (USG) obstétrica/morfológica (ou Ressonância Magnética fetal como complemento). Explicação: A ultrassonografia é uma técnica não invasiva que utiliza ondas sonoras de alta frequência para formar imagens em tempo real do feto, do líquido amniótico e da placenta, sem uso de radiação ionizante. Auxílio na detecção precoce: Permite identificar precocemente defeitos morfológicos (como anencefalia, espinha bífida, microcefalia, fendas faciais e cardiopatias), avaliar o crescimento fetal e medir marcadores como a translucência nucal (entre 11 e 14 semanas), rastreando aneuploidias como a Síndrome de Down e guiando procedimentos como a amniocentese.",
+        quiz: {
+          prompt: "Além de identificar defeitos estruturais diretos, qual marcador ultrassonográfico do 1º trimestre auxilia no rastreamento precoce de anomalias cromossômicas como a Síndrome de Down?",
+          options: [
+            "Calcificação grau III da placenta",
+            "Medida da translucência nucal",
+            "Dosagem sérica de hCG",
+            "Biópsia de vilosidade coriônica"
+          ],
+          correctIndex: 1,
+          explanation: "Perfeito! O aumento da espessura da translucência nucal na USG morfológica do 1º trimestre é um importante marcador para trissomias (21, 18, 13) e cardiopatias."
+        },
+        visualType: "q6_diagnostico"
+      },
+      {
+        id: 7,
+        block: "Bloco III • Organogênese e Camadas Germinativas",
+        blockColor: "from-teal-600 to-emerald-600",
+        context: "Contexto da Prova: \"O período entre a quarta e a oitava semana do desenvolvimento embrionário é marcado por uma série de eventos cruciais que estabelecem as bases para a formação do padrão do corpo humano.\"",
+        statement: "7. Cite dois exemplos de derivados de cada uma das camadas germinativas.",
+        steps: [
+          {
+            title: "Ectoderma (Revestimento & Neural)",
+            text: "Origina estruturas em contato com o meio externo e o sistema nervoso: epiderme (pele, unhas, pelos), sistema nervoso central e periférico, retina e esmalte dentário."
+          },
+          {
+            title: "Mesoderma (Sustentação & Vascular)",
+            text: "Origina tecidos de preenchimento, movimento e transporte: músculos (esquelético, cardíaco, liso), ossos e cartilagens, sistema cardiovascular (coração/vasos) e sistema urogenital (rins/gônadas)."
+          },
+          {
+            title: "Endoderma (Revestimento Interno)",
+            text: "Origina o epitélio de revestimento e glândulas dos tratos internos: epitélio do trato gastrointestinal e respiratório, fígado, pâncreas, tireoide e paratireoides."
+          },
+          {
+            title: "Dica de Ouro na Prova",
+            text: "Sempre cite 2 exemplos bem claros e inequívocos para cada um dos 3 folhetos (Ectoderma, Mesoderma e Endoderma) para garantir pontuação máxima!"
+          }
+        ],
+        clozeTemplate: "As três camadas germinativas dão origem a tecidos específicos:<br>• <strong>Ectoderma:</strong> origina a {{0}} (e anexos cutâneos) e o {{1}} (encéfalo e medula espinal).<br>• <strong>Mesoderma:</strong> origina os {{2}} (esqueléticos, cardíaco e lisos) e o {{3}} (além de ossos e rins).<br>• <strong>Endoderma:</strong> origina o epitélio de revestimento do {{4}} e glândulas anexas como o {{5}} e o pâncreas.",
+        blanks: ["epiderme", "sistema nervoso central", "músculos", "sistema cardiovascular", "trato respiratório e digestório", "fígado"],
+        distractors: ["notocorda apenas", "sinciciotrofoblasto", "decídua"],
+        fullModelAnswer: "• Ectoderma: Sistema nervoso central/periférico (encéfalo e medula espinal) e epiderme (com pelos, unhas e esmalte dentário).\n• Mesoderma: Sistema musculoesquelético (músculos, ossos e cartilagens) e sistema cardiovascular (coração, vasos sanguíneos e células sanguíneas), além dos rins.\n• Endoderma: Epitélio de revestimento do trato gastrointestinal e do trato respiratório, além do parênquima do fígado e do pâncreas.",
+        quiz: {
+          prompt: "Qual das alternativas apresenta APENAS derivados corretos do ENDODERMA?",
+          options: [
+            "Epiderme e encéfalo",
+            "Músculo esquelético e rins",
+            "Epitélio do trato respiratório e parênquima hepático (fígado)",
+            "Cartilagens da laringe e derme"
+          ],
+          correctIndex: 2,
+          explanation: "Muito bem! O endoderma reveste internamente os tubos digestório e respiratório e forma o parênquima de glândulas como fígado e pâncreas."
+        },
+        visualType: "q7_camadas"
+      },
+      {
+        id: 8,
+        block: "Bloco IV • Morfogênese Interna e Aparelho Faríngeo",
+        blockColor: "from-indigo-600 to-blue-600",
+        context: "Contexto da Prova: \"O período embrionário é o período marcado pela morfogênese interna e externa do embrião. Nesse período de morfogênese, o embrião adquire padrão corporal humano.\"",
+        statement: "8. Explique a formação do intestino primitivo, suas regiões, a delimitação do intestino faríngeo e sua importância como parte do aparelho faríngeo.",
+        steps: [
+          {
+            title: "1. Formação pelo Dobramento",
+            text: "Na 4ª semana, o dobramento cefalocaudal e lateral do embrião incorpora a porção dorsal do saco vitelínico (revestida por endoderma) para dentro do corpo embrionário, formando o tubo do intestino primitivo."
+          },
+          {
+            title: "2. As Três Regiões Principais",
+            text: "Divide-se em: Intestino Anterior (suprido pelo tronco celíaco), Intestino Médio (suprido pela artéria mesentérica superior, ligado ao saco vitelínico pelo ducto onfalomesentérico) e Intestino Posterior (artéria mesentérica inferior)."
+          },
+          {
+            title: "3. Delimitação do Intestino Faríngeo",
+            text: "É a porção mais cranial do intestino anterior. Estende-se da membrana orofaríngea (bucofaríngea) cranialmente até o divertículo respiratório (traqueoesofágico) caudalmente."
+          },
+          {
+            title: "4. Importância no Aparelho Faríngeo",
+            text: "Suas paredes laterais evaginam formando as bolsas faríngeas (revestidas por endoderma) e revestem internamente os arcos faríngeos, originando estruturas vitais da cabeça e pescoço (tuba auditiva, tonsilas, timo, paratireoides)."
+          }
+        ],
+        clozeTemplate: "O <strong>intestino primitivo</strong> forma-se na 4ª semana a partir do {{0}} do embrião (cefalocaudal e lateral), que incorpora a parte dorsal do {{1}} revestida por endoderma. Ele divide-se em três regiões: intestino {{2}}, médio e posterior. O <strong>intestino faríngeo</strong> corresponde à porção cranial do intestino anterior, delimitada entre a {{3}} (cranialmente) e o {{4}} (caudalmente). Sua importância no aparelho faríngeo deve-se ao fato de revestir internamente os arcos e originar as {{5}}, das quais derivam estruturas como a tuba auditiva, tonsilas palatinas, paratireoides e timo.",
+        blanks: ["dobramento", "saco vitelínico", "anterior", "membrana orofaríngea", "divertículo respiratório", "bolsas faríngeas"],
+        distractors: ["alantoide", "membrana cloacal", "sulcos faríngeos"],
+        fullModelAnswer: "Formação: Na 4ª semana, os dobramentos cefalocaudal e lateral do embrião incorporam a porção dorsal do saco vitelínico (endoderma) para o interior do embrião, originando o intestino primitivo. Regiões: Intestino anterior, intestino médio e intestino posterior. Delimitação do intestino faríngeo: É a parte mais cranial do intestino anterior, estendendo-se da membrana orofaríngea até o divertículo respiratório (traqueoesofágico). Importância: Constitui o revestimento endodérmico interno do aparelho faríngeo e forma as bolsas faríngeas (evaginações laterais), que originam órgãos essenciais de cabeça e pescoço (cavidade timpânica/tuba auditiva, tonsilas palatinas, glândulas paratireoides e timo).",
+        quiz: {
+          prompt: "Quais são os limites anatômicos que delimitam o intestino faríngeo (porção cranial do intestino anterior)?",
+          options: [
+            "Da membrana orofaríngea até o divertículo respiratório",
+            "Do divertículo respiratório até a cloaca",
+            "Do estomodeu até o ducto vitelino",
+            "Da membrana cloacal até o alantoide"
+          ],
+          correctIndex: 0,
+          explanation: "Exato! O intestino faríngeo vai da membrana orofaríngea (cranialmente) até a origem do divertículo respiratório/traqueoesofágico (caudalmente)."
+        },
+        visualType: "q8_intestino"
+      },
+      {
+        id: 9,
+        block: "Bloco IV • Morfogênese da Face (1º Arco Faríngeo)",
+        blockColor: "from-indigo-600 to-blue-600",
+        context: "Contexto da Prova: \"O aparelho faríngeo é constituído em parte pelos arcos faríngeos, dentre os quais se destacam o primeiro e o segundo arco. O primeiro arco dá origem a quatro dos cinco primórdios formadores da face.\"",
+        statement: "9. Quais são todos os primórdios formadores da face, quais se originam do primeiro arco e quais seus derivados?",
+        steps: [
+          {
+            title: "Os 5 Primórdios da Face (4ª semana)",
+            text: "Ao redor do estomodeu (boca primitiva) surgem 5 proeminências: 1 proeminência frontonasal (ímpar), 2 proeminências maxilares (par) e 2 proeminências mandibulares (par)."
+          },
+          {
+            title: "Quais vêm do 1º Arco Faríngeo?",
+            text: "Quatro dos cinco primórdios derivam do 1º arco faríngeo (arco mandibular): o par de proeminências maxilares e o par de proeminências mandibulares (a frontonasal vem do mesênquima ventral ao prosencéfalo)."
+          },
+          {
+            title: "Derivados das Proem. Maxilares",
+            text: "Formam a maxila, osso zigomático, parte superior das bochechas e porções laterais do lábio superior (além do palato secundário)."
+          },
+          {
+            title: "Derivados das Proem. Mandibulares (+ Frontonasal)",
+            text: "As mandibulares formam a mandíbula, lábio inferior, queixo (mento) e parte inferior das bochechas. (Nota: a frontonasal forma fronte, nariz, filtro do lábio superior e palato primário)."
+          }
+        ],
+        clozeTemplate: "Os <strong>cinco primórdios da face</strong> (localizados ao redor do estomodeu) são: uma {{0}} (ímpar), um par de {{1}} e um par de {{2}}. Destes, quatro originam-se do <strong>1º arco faríngeo</strong>: o par de proeminências {{3}} (que originam a maxila, osso zigomático, região superior das bochechas e porções laterais do lábio superior) e o par de proeminências {{4}} (que originam a mandíbula, o {{5}}, o mento/queixo e a região inferior das bochechas).",
+        blanks: ["proeminência frontonasal", "proeminências maxilares", "proeminências mandibulares", "maxilares", "mandibulares", "lábio inferior"],
+        distractors: ["segundo arco faríngeo", "osso hioide", "membrana timpânica"],
+        fullModelAnswer: "1) Todos os 5 primórdios da face: Uma proeminência frontonasal (ímpar), um par de proeminências maxilares e um par de proeminências mandibulares (dispostos ao redor do estomodeu).\n2) Originados do 1º arco faríngeo (4 primórdios): O par de proeminências maxilares e o par de proeminências mandibulares.\n3) Derivados:\n• Proeminências maxilares: maxila, osso zigomático, parte superior das bochechas e regiões laterais do lábio superior (e palato secundário).\n• Proeminências mandibulares: mandíbula, lábio inferior, queixo (mento) e parte inferior das bochechas.\n(Complemento: a proeminência frontonasal origina a fronte/testa, o nariz e o filtro do lábio superior).",
+        quiz: {
+          prompt: "Qual dos cinco primórdios formadores da face NÃO se origina do primeiro arco faríngeo?",
+          options: [
+            "Proeminência maxilar direita",
+            "Proeminência maxilar esquerda",
+            "Proeminência mandibular",
+            "Proeminência frontonasal"
+          ],
+          correctIndex: 3,
+          explanation: "Isso mesmo! A proeminência frontonasal é ímpar e deriva do mesênquima ventral ao encéfalo anterior (prosencéfalo), enquanto as duas maxilares e duas mandibulares vêm do 1º arco."
+        },
+        visualType: "q9_face"
+      },
+      {
+        id: 10,
+        block: "Bloco IV • Anatomia e Histologia do Arco Faríngeo",
+        blockColor: "from-indigo-600 to-blue-600",
+        context: "Referência: Surgimento, morfologia e constituição tecidual dos arcos faríngeos na 4ª semana (Aula 11 - Parte I).",
+        statement: "10. Defina anatomicamente e histologically o que é um arco faríngeo.",
+        steps: [
+          {
+            title: "Definição Anatômica",
+            text: "São elevações/barras mesenquimais bilaterais em forma de arco que surgem na 4ª semana nas paredes laterais da faringe primitiva, separados externamente pelos sulcos faríngeos e internamente pelas bolsas faríngeas."
+          },
+          {
+            title: "Revestimentos Histológicos",
+            text: "Externamente é revestido por ectoderma (superfície); internamente é revestido por endoderma (parede do intestino faríngeo)."
+          },
+          {
+            title: "Eixo Central (Mesênquima)",
+            text: "Seu núcleo central é formado por mesênquima derivado do mesoderma (paraxial e placa lateral) invadido por células da crista neural (ectomesênquima)."
+          },
+          {
+            title: "4 Componentes Internos Típicos",
+            text: "Cada arco contém internamente: 1) uma artéria (arco aórtico), 2) uma barra cartilaginosa, 3) um componente muscular e 4) um nervo craniano associado."
+          }
+        ],
+        clozeTemplate: "<strong>Anatomicamente</strong>, um arco faríngeo é uma elevação bilateral em forma de arco nas paredes laterais da {{0}} que surge na 4ª semana, delimitada externamente pelos {{1}} e internamente pelas {{2}}. <strong>Histologicamente</strong>, é revestido externamente por {{3}}, internamente por {{4}}, e possui um eixo central de {{5}} (mesoderma + células da {{6}}), no qual se diferenciam uma artéria (arco aórtico), uma cartilagem, um componente muscular e um nervo craniano.",
+        blanks: ["faringe primitiva", "sulcos faríngeos", "bolsas faríngeas", "ectoderma", "endoderma", "mesênquima", "crista neural"],
+        distractors: ["notocorda", "sinciciotrofoblasto", "alantoide"],
+        fullModelAnswer: "Definição anatômica: Os arcos faríngeos são elevações/espessamentos bilaterais em forma de arco que se desenvolvem na 4ª semana sustentando as paredes laterais da faringe primitiva, separados externamente pelos sulcos (fendas) faríngeos e internamente pelas bolsas faríngeas.\nDefinição histológica: Cada arco é revestido externamente por ectoderma, internamente por endoderma e preenchido por um núcleo de mesênquima (originado do mesoderma e de células migratórias da crista neural), contendo tipicamente quatro estruturas: um arco aórtico (artéria), uma barra cartilaginosa, um componente muscular e um nervo craniano.",
+        quiz: {
+          prompt: "Qual é a constituição histológica correta das camadas de revestimento e do núcleo de um arco faríngeo típico?",
+          options: [
+            "Revestimento externo de endoderma, interno de ectoderma e núcleo de notocorda",
+            "Revestimento externo de ectoderma, interno de endoderma e núcleo de mesênquima (mesoderma + crista neural)",
+            "Revestimento duplo de mesoderma e núcleo de sinciciotrofoblasto",
+            "Apenas células da crista neural sem revestimento epitelial"
+          ],
+          correctIndex: 1,
+          explanation: "Perfeito! Ectoderma por fora, endoderma por dentro e um eixo mesenquimal (mesoderma + crista neural) contendo artéria, cartilagem, músculo e nervo."
+        },
+        visualType: "q10_arco_histologia"
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO DO APLICATIVO
+    // =========================================================================
+    let currentQIndex = 0;
+    let xp = 0;
+    let completedQuestions = new Set();
+    let userBlanks = {}; // { qId: [val0, val1, ...] }
+    let activeBlankIndex = 0;
+    let quizAnswered = {}; // { qId: selectedIndex }
+    let allAnswersVisible = false;
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      QUESTIONS.forEach(q => {
+        userBlanks[q.id] = new Array(q.blanks.length).fill(null);
+      });
+      renderQuestionPills();
+      loadQuestion(0);
+      renderLabModel("placenta_previa");
+      renderExamList();
+    });
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE MODOS
+    // =========================================================================
+    function switchMode(mode) {
+      ["mission", "lab", "exam"].forEach(m => {
+        document.getElementById(`view-${m}`).classList.add("hidden");
+        const btn = document.getElementById(`nav-${m}`);
+        btn.classList.remove("bg-teal-600", "text-white", "shadow-sm");
+        btn.classList.add("bg-white", "text-slate-600", "border", "border-slate-200");
+      });
+
+      document.getElementById(`view-${mode}`).classList.remove("hidden");
+      const activeBtn = document.getElementById(`nav-${mode}`);
+      activeBtn.classList.remove("bg-white", "text-slate-600", "border", "border-slate-200");
+      activeBtn.classList.add("bg-teal-600", "text-white", "shadow-sm");
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DAS PÍLULAS DE NAVEGAÇÃO (Q1 a Q10)
+    // =========================================================================
+    function renderQuestionPills() {
+      const container = document.getElementById("question-pills");
+      container.innerHTML = QUESTIONS.map((q, idx) => {
+        const isCurrent = idx === currentQIndex;
+        const isDone = completedQuestions.has(q.id);
+        let style = "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200";
+        if (isDone) style = "bg-emerald-50 text-emerald-700 border-emerald-300 font-extrabold";
+        if (isCurrent) style = "bg-teal-600 text-white border-teal-600 ring-2 ring-teal-600/30 font-extrabold";
+
+        return `
+          <button onclick="loadQuestion(${idx})" class="py-2 px-1 rounded-xl border text-xs transition flex flex-col items-center justify-center gap-0.5 ${style}">
+            <span>Q${q.id}</span>
+            <span class="text-[10px] leading-none">${isDone ? "✓" : "•"}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function prevQuestion() {
+      if (currentQIndex > 0) loadQuestion(currentQIndex - 1);
+    }
+
+    function nextQuestion() {
+      if (currentQIndex < QUESTIONS.length - 1) {
+        loadQuestion(currentQIndex + 1);
+      } else {
+        showToast("🎉 Você chegou à última questão! Confira o Espelho da Prova.");
+      }
+    }
+
+    // =========================================================================
+    // CARREGAMENTO DA QUESTÃO ATIVA
+    // =========================================================================
+    function loadQuestion(idx) {
+      currentQIndex = idx;
+      activeBlankIndex = 0;
+      const q = QUESTIONS[idx];
+
+      // Banner e Enunciado
+      const banner = document.getElementById("q-block-banner");
+      banner.className = `px-5 py-3 bg-gradient-to-r ${q.blockColor} text-white flex items-center justify-between`;
+      document.getElementById("q-block-title").textContent = q.block;
+
+      const statusBadge = document.getElementById("q-badge-status");
+      if (completedQuestions.has(q.id)) {
+        statusBadge.textContent = "✓ Dominada";
+        statusBadge.className = "text-[11px] font-bold bg-emerald-500/90 text-white px-2.5 py-0.5 rounded-full";
+      } else {
+        statusBadge.textContent = `Questão ${q.id} de 10`;
+        statusBadge.className = "text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full";
+      }
+
+      document.getElementById("q-context-box").textContent = q.context;
+      document.getElementById("q-statement").textContent = q.statement;
+
+      // Diagrama SVG Interativo
+      document.getElementById("q-visual-container").innerHTML = getInteractiveSVG(q.visualType);
+      document.getElementById("q-hotspot-info").innerHTML = `<strong class="font-bold text-sky-800">💡 Dica Visual:</strong> Clique em qualquer parte destacada do esquema acima para ler a explicação anatômica.`;
+
+      // Passo 1: Etapas de Raciocínio
+      document.getElementById("q-steps-list").innerHTML = q.steps.map(st => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-teal-300 transition">
+          <div class="text-xs font-extrabold text-teal-800 mb-1">${st.title}</div>
+          <p class="text-xs text-slate-600 leading-relaxed">${st.text}</p>
+        </div>
+      `).join("");
+
+      // Passo 2: Cloze Deletion (Lacunas)
+      renderClozeArea(q);
+
+      // Passo 3: Quiz Rápido
+      renderQuickQuiz(q);
+
+      // Atualiza pílulas
+      renderQuestionPills();
+    }
+
+    // =========================================================================
+    // LÓGICA DE PREENCHIMENTO DE LACUNAS (ACTIVE RETRIEVAL)
+    // =========================================================================
+    function renderClozeArea(q) {
+      const filled = userBlanks[q.id];
+
+      // Seleciona automaticamente a primeira lacuna vazia se a atual já estiver certa
+      if (filled[activeBlankIndex] === q.blanks[activeBlankIndex]) {
+        const nextEmpty = filled.findIndex((val, i) => val !== q.blanks[i]);
+        if (nextEmpty !== -1) activeBlankIndex = nextEmpty;
+      }
+
+      // Substitui {{0}}, {{1}}... por botões interativos
+      const htmlText = q.clozeTemplate.replace(/\{\{(\d+)\}\}/g, (_, numStr) => {
+        const bIdx = parseInt(numStr, 10);
+        const val = filled[bIdx];
+        const isCorrect = val === q.blanks[bIdx];
+        const isSelected = bIdx === activeBlankIndex;
+
+        let pillClass = "bg-white border-2 border-dashed border-indigo-300 text-indigo-700 hover:border-indigo-500";
+        if (isSelected) pillClass = "bg-indigo-50 border-2 border-indigo-600 text-indigo-900 ring-2 ring-indigo-600/20";
+        if (val && isCorrect) pillClass = "bg-emerald-100 border-2 border-emerald-500 text-emerald-900 font-bold";
+        if (val && !isCorrect) pillClass = "bg-rose-100 border-2 border-rose-500 text-rose-900 font-bold";
+
+        return `<button onclick="selectBlank(${bIdx})" class="blank-pill inline-flex items-center px-2.5 py-0.5 mx-0.5 rounded-lg text-xs sm:text-sm align-baseline ${pillClass}">
+          ${val ? val : `[${bIdx + 1} • clique]`}
+        </button>`;
+      });
+
+      document.getElementById("q-cloze-text").innerHTML = htmlText;
+
+      // Monta banco de palavras embaralhado de forma determinística por questão
+      const allWords = [...q.blanks, ...q.distractors].sort((a, b) => {
+        return ((a.length * 7 + q.id * 3) % 11) - ((b.length * 7 + q.id * 3) % 11);
+      });
+
+      document.getElementById("q-word-bank").innerHTML = allWords.map(word => {
+        const alreadyCorrectlyUsed = filled.some((v, idx) => v === word && q.blanks[idx] === word);
+        return `
+          <button onclick="fillBlank('${word.replace(/'/g, "\\'")}')"
+            ${alreadyCorrectlyUsed ? "disabled" : ""}
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              alreadyCorrectlyUsed
+                ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed line-through"
+                : "bg-indigo-50 hover:bg-indigo-600 text-indigo-800 hover:text-white border-indigo-200 shadow-xs"
+            }">
+            ${word}
+          </button>
+        `;
+      }).join("");
+
+      // Checa se todas as lacunas estão corretas
+      const feedbackEl = document.getElementById("q-cloze-feedback");
+      const allDone = filled.every((v, idx) => v === q.blanks[idx]);
+      if (allDone) {
+        feedbackEl.className = "p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm";
+        feedbackEl.innerHTML = `<strong>🎉 Resposta Perfeita!</strong> Você reconstruiu todos os conceitos-chave exigidos na Questão ${q.id}.`;
+        feedbackEl.classList.remove("hidden");
+        markQuestionCompleted(q.id);
+      } else {
+        feedbackEl.classList.add("hidden");
+      }
+    }
+
+    function selectBlank(bIdx) {
+      activeBlankIndex = bIdx;
+      renderClozeArea(QUESTIONS[currentQIndex]);
+    }
+
+    function fillBlank(word) {
+      const q = QUESTIONS[currentQIndex];
+      userBlanks[q.id][activeBlankIndex] = word;
+
+      if (word === q.blanks[activeBlankIndex]) {
+        addXP(15);
+        showToast("✓ Conceito correto! +15 XP");
+        // Avança para próxima lacuna ainda não preenchida corretamente
+        const nextIdx = userBlanks[q.id].findIndex((v, i) => v !== q.blanks[i]);
+        if (nextIdx !== -1) activeBlankIndex = nextIdx;
+      } else {
+        showToast("⚠️ Quase! Leia a dica do passo a passo e tente outro termo.");
+      }
+
+      renderClozeArea(q);
+    }
+
+    function resetCurrentBlanks() {
+      const q = QUESTIONS[currentQIndex];
+      userBlanks[q.id] = new Array(q.blanks.length).fill(null);
+      activeBlankIndex = 0;
+      renderClozeArea(q);
+    }
+
+    // =========================================================================
+    // QUIZ RÁPIDO DE FIXAÇÃO (PASSO 3)
+    // =========================================================================
+    function renderQuickQuiz(q) {
+      document.getElementById("q-quiz-prompt").textContent = q.quiz.prompt;
+      const chosen = quizAnswered[q.id];
+
+      document.getElementById("q-quiz-options").innerHTML = q.quiz.options.map((opt, idx) => {
+        let btnStyle = "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800";
+        if (chosen !== undefined) {
+          if (idx === q.quiz.correctIndex) {
+            btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold";
+          } else if (idx === chosen) {
+            btnStyle = "bg-rose-50 border-rose-400 text-rose-900";
+          } else {
+            btnStyle = "bg-slate-50 border-slate-200 text-slate-400";
+          }
+        }
+
+        return `
+          <button onclick="answerQuickQuiz(${idx})" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition flex items-center gap-3 ${btnStyle}">
+            <span class="w-6 h-6 rounded-lg bg-white border border-slate-300 flex items-center justify-center text-xs font-extrabold shrink-0">
+              ${String.fromCharCode(65 + idx)}
+            </span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join("");
+
+      const fb = document.getElementById("q-quiz-feedback");
+      if (chosen !== undefined) {
+        const isRight = chosen === q.quiz.correctIndex;
+        fb.className = `p-3.5 rounded-xl text-xs leading-relaxed border ${
+          isRight ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-amber-50 border-amber-200 text-amber-900"
+        }`;
+        fb.innerHTML = `<strong>${isRight ? "✅ Excelente!" : "💡 Atenção:"}</strong> ${q.quiz.explanation}`;
+        fb.classList.remove("hidden");
+      } else {
+        fb.classList.add("hidden");
+      }
+    }
+
+    function answerQuickQuiz(optIdx) {
+      const q = QUESTIONS[currentQIndex];
+      const alreadyAnswered = quizAnswered[q.id] !== undefined;
+      quizAnswered[q.id] = optIdx;
+
+      if (!alreadyAnswered && optIdx === q.quiz.correctIndex) {
+        addXP(50);
+        showToast("🌟 Acertou o desafio! +50 XP");
+      }
+      renderQuickQuiz(q);
+    }
+
+    // =========================================================================
+    // PROGRESSO & XP
+    // =========================================================================
+    function addXP(amount) {
+      xp += amount;
+      document.getElementById("xp-display").textContent = `${xp} XP`;
+    }
+
+    function markQuestionCompleted(qId) {
+      if (!completedQuestions.has(qId)) {
+        completedQuestions.add(qId);
+        addXP(30);
+        const total = QUESTIONS.length;
+        const count = completedQuestions.size;
+        document.getElementById("header-progress-text").textContent = `${count} / ${total} Questões`;
+        document.getElementById("header-progress-bar").style.width = `${(count / total) * 100}%`;
+        renderQuestionPills();
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-content").textContent = msg;
+      box.classList.remove("opacity-0", "translate-y-3");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add("opacity-0", "translate-y-3");
+      }, 2600);
+    }
+
+    // =========================================================================
+    // DIAGRAMAS VETORIAIS (SVG) INTERATIVOS PARA CODIFICAÇÃO DUPLA
+    // =========================================================================
+    function inspectHotspot(title, desc) {
+      const box = document.getElementById("q-hotspot-info");
+      box.innerHTML = `<strong class="font-extrabold text-sky-900">🔍 ${title}:</strong> ${desc}`;
+    }
+
+    function getInteractiveSVG(type) {
+      switch (type) {
+        case "q1_placenta_previa":
+          return `
+            <svg viewBox="0 0 360 230" class="w-full max-w-md h-auto">
+              <!-- Cavidade Uterina -->
+              <path d="M90,25 C90,10 270,10 270,25 L255,155 C245,180 205,190 205,215 L155,215 C155,190 115,180 105,155 Z" fill="#ffe4e6" stroke="#e11d48" stroke-width="3"/>
+              <!-- Miométrio (parede muscular espessa) -->
+              <path d="M75,20 C75,0 285,0 285,20 L268,162 C258,188 215,198 215,222 L145,222 C145,198 102,188 92,162 Z" fill="none" stroke="#be123c" stroke-width="8" stroke-opacity="0.35"
+                class="svg-hotspot" onclick="inspectHotspot('Miométrio (Parede Muscular)', 'Camada muscular espessa do útero. No acretismo placentário, por falta da decídua basal, as vilosidades invadem e aderem diretamente ao miométrio.')"/>
+              <!-- Sítio Normal (Fundo Uterino - tracejado) -->
+              <path d="M135,24 Q180,45 225,24" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="5,4"
+                class="svg-hotspot" onclick="inspectHotspot('Local Normal de Implantação', 'Normalmente a placenta implanta-se no corpo ou fundo uterino, longe do orifício interno do colo.')"/>
+              <text x="180" y="18" text-anchor="middle" font-size="9" font-weight="bold" fill="#047857">Implantação Normal (Fundo)</text>
+
+              <!-- Placenta Prévia Parcial (Segmento Inferior) -->
+              <path d="M112,135 C120,175 168,185 190,183 C182,165 150,150 112,135 Z" fill="#e11d48" stroke="#881337" stroke-width="2"
+                class="svg-hotspot" onclick="inspectHotspot('Placenta Prévia Parcial', 'Implantada no segmento inferior do útero, recobrindo PARCIALMENTE o orifício interno do colo uterino.')"/>
+              <!-- Vilosidades invadindo o miométrio (Acretismo) -->
+              <path d="M114,145 L98,150 M122,160 L105,168 M136,173 L122,184" stroke="#881337" stroke-width="3" stroke-linecap="round"
+                class="svg-hotspot" onclick="inspectHotspot('Acretismo Placentário (Invasão)', 'Vilosidades coriônicas ancoradas diretamente no miométrio sem decídua basal interposta.')"/>
+
+              <!-- Orifício Interno do Colo -->
+              <line x1="160" y1="186" x2="200" y2="186" stroke="#1e293b" stroke-width="3" stroke-dasharray="3,2"
+                class="svg-hotspot" onclick="inspectHotspot('Orifício Interno do Colo Uterino', 'Abertura superior do canal cervical. Na placenta prévia parcial, a borda placentária cobre parte dessa abertura.')"/>
+              <text x="268" y="188" font-size="9" font-weight="bold" fill="#1e293b">Orifício Interno</text>
+              <line x1="203" y1="186" x2="264" y2="186" stroke="#64748b" stroke-width="1"/>
+
+              <text x="52" y="138" font-size="9" font-weight="bold" fill="#9f1239">Placenta Prévia</text>
+              <text x="52" y="149" font-size="9" font-weight="bold" fill="#9f1239">+ Acretismo</text>
+            </svg>
+          `;
+
+        case "q2_placenta_anatomia":
+          return `
+            <svg viewBox="0 0 360 220" class="w-full max-w-md h-auto">
+              <!-- FACE FETAL (Esquerda) -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Face Fetal (Lisa e Brilhante)', 'Revestida pelo âmnio. Apresenta a inserção do cordão umbilical e os vasos coriônicos irradiando sob a placa coriônica.')">
+                <circle cx="95" cy="110" r="68" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+                <circle cx="95" cy="110" r="62" fill="#fbcfe8" fill-opacity="0.5"/>
+                <!-- Vasos coriônicos -->
+                <path d="M95,110 Q70,85 50,70 M95,110 Q125,80 140,65 M95,110 Q65,135 48,150 M95,110 Q120,140 138,152" stroke="#2563eb" stroke-width="2.5" fill="none"/>
+                <path d="M95,110 Q80,75 72,52 M95,110 Q115,95 148,105 M95,110 Q85,145 78,165" stroke="#dc2626" stroke-width="2" fill="none"/>
+                <!-- Cordão umbilical -->
+                <path d="M95,110 C105,85 125,55 115,25" stroke="#0284c7" stroke-width="8" stroke-linecap="round" fill="none"/>
+                <circle cx="95" cy="110" r="7" fill="#0369a1"/>
+              </g>
+              <text x="95" y="198" text-anchor="middle" font-size="11" font-weight="bold" fill="#9d174d">Face Fetal (Córion Frondoso)</text>
+
+              <!-- FACE MATERNA (Direita) -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Face Materna (Cotilédones)', 'Formada pela decídua basal. Apresenta 15 a 20 lobos irregulares (cotilédones) separados por septos placentários.')">
+                <circle cx="265" cy="110" r="68" fill="#be123c" stroke="#881337" stroke-width="3"/>
+                <!-- Cotilédones -->
+                <ellipse cx="242" cy="82" rx="18" ry="14" fill="#e11d48" stroke="#881337" stroke-width="1.5"/>
+                <ellipse cx="278" cy="78" rx="19" ry="15" fill="#e11d48" stroke="#881337" stroke-width="1.5"/>
+                <ellipse cx="232" cy="112" rx="17" ry="16" fill="#e11d48" stroke="#881337" stroke-width="1.5"/>
+                <ellipse cx="266" cy="110" rx="20" ry="16" fill="#f43f5e" stroke="#881337" stroke-width="1.5"/>
+                <ellipse cx="298" cy="108" rx="16" ry="15" fill="#e11d48" stroke="#881337" stroke-width="1.5"/>
+                <ellipse cx="246" cy="142" rx="18" ry="14" fill="#e11d48" stroke="#881337" stroke-width="1.5"/>
+                <ellipse cx="282" cy="140" rx="18" ry="14" fill="#e11d48" stroke="#881337" stroke-width="1.5"/>
+              </g>
+              <text x="265" y="198" text-anchor="middle" font-size="11" font-weight="bold" fill="#881337">Face Materna (15–20 Cotilédones)</text>
+            </svg>
+          `;
+
+        case "q3_vilosidades":
+          return `
+            <svg viewBox="0 0 360 220" class="w-full max-w-md h-auto">
+              <!-- TERCIÁRIA (Esquerda - Espessa) -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Vilosidade Terciária (1ª Metade da Gestação)', 'Membrana placentária ESPESSA com 4 camadas: Sinciciotrofoblasto + Citotrofoblasto contínuo + Tecido conjuntivo + Endotélio capilar.')">
+                <circle cx="95" cy="105" r="65" fill="#fbcfe8" stroke="#be185d" stroke-width="5"/>
+                <!-- Citotrofoblasto contínuo -->
+                <circle cx="95" cy="105" r="56" fill="#fef3c7" stroke="#d97706" stroke-width="4" stroke-dasharray="8,2"/>
+                <!-- Mesênquima abundante -->
+                <circle cx="95" cy="105" r="46" fill="#e0f2fe"/>
+                <!-- Capilar fetal central (longe da borda) -->
+                <circle cx="95" cy="105" r="16" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+                <text x="95" y="108" text-anchor="middle" font-size="8" font-weight="bold" fill="#fff">Capilar</text>
+              </g>
+              <text x="95" y="190" text-anchor="middle" font-size="10" font-weight="bold" fill="#9d174d">Vilosidade Terciária</text>
+              <text x="95" y="203" text-anchor="middle" font-size="9" fill="#64748b">(Barreira Espessa: 4 camadas)</text>
+
+              <!-- Seta -->
+              <path d="M168,105 L192,105" stroke="#0d9488" stroke-width="3" marker-end="url(#arrow)"/>
+
+              <!-- QUATERNÁRIA (Direita - Delgada) -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Vilosidade Quaternária (2ª Metade / A Termo)', 'O citotrofoblasto desaparece na maioria dos vilos e o conjuntivo reduz. Capilares fetais encostam no sinciciotrofoblasto -> barreira DELGADA e trocas ultraeficientes!')">
+                <circle cx="265" cy="105" r="65" fill="#fbcfe8" stroke="#be185d" stroke-width="3"/>
+                <circle cx="265" cy="105" r="60" fill="#f0f9ff"/>
+                <!-- Capilares periféricos encostados na borda -->
+                <circle cx="265" cy="62" r="14" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                <circle cx="225" cy="115" r="14" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                <circle cx="303" cy="118" r="14" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                <circle cx="265" cy="147" r="14" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+              </g>
+              <text x="265" y="190" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f766e">Vilosidade Quaternária</text>
+              <text x="265" y="203" text-anchor="middle" font-size="9" fill="#0f766e">(Barreira Delgada = + Trocas)</text>
+            </svg>
+          `;
+
+        case "q4_teratogenos":
+          return `
+            <svg viewBox="0 0 360 220" class="w-full max-w-md h-auto">
+              <!-- Agente Biológico: Vírus Zika -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Agente Teratogênico Infeccioso: Vírus Zika (ZIKV)', 'Arbovírus que atravessa a barreira placentária durante a gestação e infecta células progenitoras neurais, causando morte celular e microcefalia.')">
+                <circle cx="80" cy="105" r="36" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                <circle cx="80" cy="105" r="22" fill="#f59e0b"/>
+                <circle cx="73" cy="99" r="3" fill="#fff"/>
+                <circle cx="88" cy="110" r="3" fill="#fff"/>
+                <text x="80" y="158" text-anchor="middle" font-size="10" font-weight="bold" fill="#b45309">Vírus Zika (2016)</text>
+                <text x="80" y="170" text-anchor="middle" font-size="8.5" fill="#78350f">Agente Biológico</text>
+              </g>
+
+              <!-- Barreira Placentária -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Passagem Transplacentária', 'Ao contrário do que se pensava até 1940, a placenta não bloqueia todos os agentes ambientais; vírus como Zika e Rubéola atravessam a membrana.')">
+                <rect x="165" y="45" width="26" height="120" rx="8" fill="#fecdd3" stroke="#e11d48" stroke-width="2"/>
+                <text x="178" y="108" text-anchor="middle" font-size="9" font-weight="bold" fill="#9f1239" transform="rotate(-90 178 108)">PLACENTA</text>
+                <path d="M122,105 L228,105" stroke="#dc2626" stroke-width="3" stroke-dasharray="5,3"/>
+              </g>
+
+              <!-- Encéfalo Fetal / Microcefalia -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Consequência: Microcefalia Congênita', 'Redução acentuada do perímetro cefálico e do desenvolvimento do encéfalo fetal devido à destruição de neuroblastos.')">
+                <circle cx="280" cy="105" r="38" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/>
+                <path d="M262,105 C262,88 298,88 298,105 C298,118 286,122 280,122 C274,122 262,118 262,105 Z" fill="#818cf8"/>
+                <text x="280" y="158" text-anchor="middle" font-size="10" font-weight="bold" fill="#3730a3">SNC / Microcefalia</text>
+                <text x="280" y="170" text-anchor="middle" font-size="8.5" fill="#312e81">Defeito Congênito</text>
+              </g>
+            </svg>
+          `;
+
+        case "q5_periodos_criticos":
+          return `
+            <svg viewBox="0 0 360 220" class="w-full max-w-md h-auto">
+              <!-- Eixo do tempo -->
+              <line x1="25" y1="150" x2="335" y2="150" stroke="#64748b" stroke-width="2.5"/>
+
+              <!-- Bloco 1: 1-2 semanas -->
+              <g class="svg-hotspot" onclick="inspectHotspot('1ª à 2ª Semana (Pré-Embrionário)', 'Clivagem, blastocisto e implantação. Geralmente não suscetível a malformações específicas: ocorre morte/aborto espontâneo ou recuperação total.')">
+                <rect x="28" y="85" width="68" height="60" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                <text x="62" y="110" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155">1–2 Sem</text>
+                <text x="62" y="124" text-anchor="middle" font-size="8" fill="#475569">Tudo ou Nada</text>
+              </g>
+
+              <!-- Bloco 2: 3-8 semanas (CRÍTICO) -->
+              <g class="svg-hotspot" onclick="inspectHotspot('3ª à 8ª Semana (Organogênese — MÁXIMA SENSIBILIDADE)', 'Período embrionário em que todos os principais sistemas orgânicos se formam. Teratógenos aqui causam malformações morfológicas maiores!')">
+                <rect x="104" y="32" width="122" height="113" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+                <text x="165" y="55" text-anchor="middle" font-size="11" font-weight="extrabold" fill="#991b1b">3ª à 8ª Semana</text>
+                <text x="165" y="70" text-anchor="middle" font-size="9" font-weight="bold" fill="#b91c1c">ORGANOGÊNESE</text>
+                <text x="165" y="90" text-anchor="middle" font-size="8.5" fill="#7f1d1d">SNC • Coração • Olhos</text>
+                <text x="165" y="104" text-anchor="middle" font-size="8.5" fill="#7f1d1d">Membros • Palato</text>
+                <rect x="116" y="114" width="98" height="20" rx="5" fill="#dc2626"/>
+                <text x="165" y="127" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#fff">RISCO MÁXIMO</text>
+              </g>
+
+              <!-- Bloco 3: 9-38 semanas -->
+              <g class="svg-hotspot" onclick="inspectHotspot('9ª à 38ª Semana (Período Fetal)', 'Crescimento e maturação funcional. Teratógenos causam perturbações funcionais (ex: déficit intelectual) e anomalias menores.')">
+                <rect x="234" y="72" width="98" height="73" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                <text x="283" y="95" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">9ª–38ª Sem</text>
+                <text x="283" y="110" text-anchor="middle" font-size="8.5" fill="#78350f">Período Fetal</text>
+                <text x="283" y="124" text-anchor="middle" font-size="8" fill="#92400e">Defeitos Funcionais</text>
+              </g>
+
+              <text x="180" y="182" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155">+ Dose/Tempo de Exposição + Genótipo do Embrião = 3 Princípios</text>
+            </svg>
+          `;
+
+        case "q6_diagnostico":
+          return `
+            <svg viewBox="0 0 360 220" class="w-full max-w-md h-auto">
+              <!-- Monitor de Ultrassom -->
+              <rect x="45" y="20" width="270" height="165" rx="14" fill="#0f172a" stroke="#334155" stroke-width="4"/>
+              <!-- Feixe cônico de ultrassom -->
+              <path d="M180,32 L85,165 L275,165 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+              <!-- Feto esquemático na tela -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Imagem Ultrassonográfica em Tempo Real', 'Ondas sonoras de alta frequência avaliam anatomia fetal (encéfalo, coração, coluna, membros), crescimento (CCN) e placenta sem radiação.')">
+                <ellipse cx="185" cy="118" rx="36" ry="22" fill="#94a3b8" fill-opacity="0.7"/>
+                <circle cx="145" cy="105" r="18" fill="#cbd5e1" fill-opacity="0.85"/>
+                <!-- Translucência Nucal -->
+                <path d="M142,123 Q155,128 164,120" stroke="#38bdf8" stroke-width="3" fill="none"/>
+              </g>
+
+              <!-- Marcador TN -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Translucência Nucal (11–14 semanas)', 'Acúmulo de líquido na nuca fetal medido na USG morfológica do 1º trimestre. Valores aumentados rastreiam Trissomia do 21 e cardiopatias.')">
+                <rect x="65" y="42" width="92" height="24" rx="6" fill="#0284c7"/>
+                <text x="111" y="57" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#fff">Translucência Nucal</text>
+              </g>
+
+              <text x="180" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">Ultrassonografia Obstétrica / Morfológica (Não Invasiva)</text>
+            </svg>
+          `;
+
+        case "q7_camadas":
+          return `
+            <svg viewBox="0 0 360 220" class="w-full max-w-md h-auto">
+              <!-- Ectoderma -->
+              <g class="svg-hotspot" onclick="inspectHotspot('ECTODERMA (Camada Externa)', 'Origina: Epiderme (pele, pelos, unhas), Sistema Nervoso Central (encéfalo e medula) e Periférico, retina e esmalte dentário.')">
+                <rect x="40" y="24" width="280" height="46" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="180" y="44" text-anchor="middle" font-size="11" font-weight="extrabold" fill="#1e40af">ECTODERMA</text>
+                <text x="180" y="59" text-anchor="middle" font-size="9" fill="#1d4ed8">Epiderme • Sistema Nervoso Central/Periférico • Retina</text>
+              </g>
+
+              <!-- Mesoderma -->
+              <g class="svg-hotspot" onclick="inspectHotspot('MESODERMA (Camada Intermediária)', 'Origina: Músculos (esquelético, cardíaco, liso), Ossos e Cartilagens, Sistema Cardiovascular (coração/vasos) e Sistema Urogenital (rins).')">
+                <rect x="40" y="84" width="280" height="46" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+                <text x="180" y="104" text-anchor="middle" font-size="11" font-weight="extrabold" fill="#991b1b">MESODERMA</text>
+                <text x="180" y="119" text-anchor="middle" font-size="9" fill="#b91c1c">Músculos • Ossos • Coração/Vasos • Rins</text>
+              </g>
+
+              <!-- Endoderma -->
+              <g class="svg-hotspot" onclick="inspectHotspot('ENDODERMA (Camada Interna)', 'Origina: Epitélio de revestimento do trato digestório e respiratório, Fígado, Pâncreas, Tireoide e Paratireoides.')">
+                <rect x="40" y="144" width="280" height="46" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+                <text x="180" y="164" text-anchor="middle" font-size="11" font-weight="extrabold" fill="#92400e">ENDODERMA</text>
+                <text x="180" y="179" text-anchor="middle" font-size="9" fill="#b45309">Epitélio Gastrointestinal e Respiratório • Fígado • Pâncreas</text>
+              </g>
+            </svg>
+          `;
+
+        case "q8_intestino":
+          return `
+            <svg viewBox="0 0 360 220" class="w-full max-w-md h-auto">
+              <!-- Contorno do Embrião Dobrado -->
+              <path d="M120,35 C75,35 65,95 85,135 C105,175 155,185 185,165 C205,150 190,120 165,120" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5"/>
+
+              <!-- Intestino Faríngeo (Destaque) -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Intestino Faríngeo (Porção Cranial do Int. Anterior)', 'Delimita-se da membrana orofaríngea até o divertículo respiratório. Forma as bolsas faríngeas e reveste internamente os arcos faríngeos.')">
+                <path d="M105,58 L125,88" stroke="#4f46e5" stroke-width="10" stroke-linecap="round"/>
+                <text x="210" y="55" font-size="9.5" font-weight="bold" fill="#3730a3">Intestino Faríngeo</text>
+                <text x="210" y="67" font-size="8" fill="#4338ca">(Memb. Orofaríngea → Div. Respiratório)</text>
+                <line x1="122" y1="68" x2="206" y2="60" stroke="#4f46e5" stroke-width="1.5"/>
+              </g>
+
+              <!-- Restante Intestino Anterior -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Intestino Anterior (Porção Caudal)', 'Origina esôfago, estômago, parte proximal do duodeno, fígado, vesícula biliar e pâncreas.')">
+                <path d="M125,88 L135,112" stroke="#0d9488" stroke-width="8" stroke-linecap="round"/>
+              </g>
+
+              <!-- Intestino Médio -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Intestino Médio', 'Comunica-se com o saco vitelínico pelo ducto onfalomesentérico; origina intestino delgado, ceco, apêndice, cólon ascendente e 2/3 do transverso.')">
+                <path d="M135,112 Q155,125 142,142" stroke="#d97706" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <text x="210" y="115" font-size="9.5" font-weight="bold" fill="#b45309">Intestino Médio</text>
+                <line x1="148" y1="124" x2="206" y2="113" stroke="#d97706" stroke-width="1.5"/>
+              </g>
+
+              <!-- Intestino Posterior -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Intestino Posterior', 'Estende-se até a membrana cloacal; origina terço distal do cólon transverso, cólon descendente, sigmoide, reto e parte superior do canal anal.')">
+                <path d="M142,142 L162,158" stroke="#e11d48" stroke-width="8" stroke-linecap="round"/>
+                <text x="210" y="158" font-size="9.5" font-weight="bold" fill="#9f1239">Intestino Posterior</text>
+                <line x1="165" y1="156" x2="206" y2="156" stroke="#e11d48" stroke-width="1.5"/>
+              </g>
+            </svg>
+          `;
+
+        case "q9_face":
+          return `
+            <svg viewBox="0 0 360 220" class="w-full max-w-md h-auto">
+              <!-- 1. Proeminência Frontonasal (Ímpar - NÃO é do 1º arco) -->
+              <g class="svg-hotspot" onclick="inspectHotspot('1. Proeminência Frontonasal (Ímpar)', 'NÃO vem do 1º arco (deriva do mesênquima ventral ao prosencéfalo). Origina a fronte/testa, o nariz e o filtro do lábio superior.')">
+                <path d="M125,35 C125,15 235,15 235,35 L220,95 L195,95 L180,108 L165,95 L140,95 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+                <text x="180" y="55" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#92400e">Proem. Frontonasal</text>
+                <text x="180" y="68" text-anchor="middle" font-size="8" fill="#b45309">(Testa e Nariz)</text>
+              </g>
+
+              <!-- Estomodeu (Boca Primitiva) -->
+              <ellipse cx="180" cy="118" rx="28" ry="12" fill="#1e293b"/>
+              <text x="180" y="121" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#fff">Estomodeu</text>
+
+              <!-- 2 e 3. Par de Proeminências Maxilares (1º Arco) -->
+              <g class="svg-hotspot" onclick="inspectHotspot('2 e 3. Par de Proeminências Maxilares (1º Arco Faríngeo)', 'Derivadas do 1º arco faríngeo. Originam a maxila, osso zigomático, parte superior das bochechas e regiões laterais do lábio superior.')">
+                <ellipse cx="132" cy="110" rx="24" ry="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+                <ellipse cx="228" cy="110" rx="24" ry="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+                <text x="64" y="112" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e40af">Proem. Maxilar</text>
+                <text x="296" y="112" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e40af">Proem. Maxilar</text>
+              </g>
+
+              <!-- 4 e 5. Par de Proeminências Mandibulares (1º Arco) -->
+              <g class="svg-hotspot" onclick="inspectHotspot('4 e 5. Par de Proeminências Mandibulares (1º Arco Faríngeo)', 'Derivadas do 1º arco faríngeo. Fundem-se na linha média formando a mandíbula, lábio inferior, queixo (mento) e parte inferior das bochechas.')">
+                <path d="M135,134 Q180,142 225,134 L212,168 Q180,178 148,168 Z" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+                <text x="180" y="156" text-anchor="middle" font-size="9" font-weight="bold" fill="#065f46">Par de Proem. Mandibulares</text>
+                <text x="180" y="167" text-anchor="middle" font-size="8" fill="#047857">(Mandíbula, Lábio Inf. e Queixo)</text>
+              </g>
+
+              <text x="180" y="202" text-anchor="middle" font-size="9" font-weight="bold" fill="#334155">Azul + Verde = 4 Primórdios vindos do 1º Arco Faríngeo</text>
+            </svg>
+          `;
+
+        case "q10_arco_histologia":
+          return `
+            <svg viewBox="0 0 360 220" class="w-full max-w-md h-auto">
+              <!-- Corte Transversal Esquemático de um Arco Faríngeo -->
+              <!-- Revestimento Externo: Ectoderma -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Revestimento Externo: ECTODERMA', 'Cobre a face externa dos arcos e forma os sulcos (fendas) faríngeos entre arcos adjacentes.')">
+                <path d="M70,40 C160,20 220,55 220,110 C220,165 160,200 70,180" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
+                <text x="278" y="65" font-size="9.5" font-weight="bold" fill="#1d4ed8">Ectoderma (Externo)</text>
+                <line x1="212" y1="78" x2="274" y2="63" stroke="#2563eb" stroke-width="1.5"/>
+              </g>
+
+              <!-- Revestimento Interno: Endoderma -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Revestimento Interno: ENDODERMA', 'Reveste a parede interna da faringe primitiva e evagina formando as bolsas faríngeas.')">
+                <path d="M70,54 C145,38 198,66 198,110 C198,154 145,182 70,166" fill="#fef3c7" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+                <text x="278" y="160" font-size="9.5" font-weight="bold" fill="#b45309">Endoderma (Interno)</text>
+                <line x1="192" y1="142" x2="274" y2="158" stroke="#d97706" stroke-width="1.5"/>
+              </g>
+
+              <!-- Núcleo Mesenquimal + 4 Componentes -->
+              <g class="svg-hotspot" onclick="inspectHotspot('Eixo Mesenquimal + 4 Componentes Internos', 'Núcleo de mesênquima (mesoderma + células da crista neural) contendo: 1) Artéria (arco aórtico), 2) Barra cartilaginosa, 3) Músculo e 4) Nervo craniano.')">
+                <!-- Artéria -->
+                <circle cx="135" cy="85" r="10" fill="#ef4444"/>
+                <text x="135" y="88" text-anchor="middle" font-size="7" font-weight="bold" fill="#fff">Art.</text>
+                <!-- Cartilagem -->
+                <circle cx="165" cy="110" r="12" fill="#38bdf8"/>
+                <text x="165" y="113" text-anchor="middle" font-size="7" font-weight="bold" fill="#0c4a6e">Cart.</text>
+                <!-- Músculo -->
+                <circle cx="132" cy="132" r="11" fill="#f43f5e"/>
+                <text x="132" y="135" text-anchor="middle" font-size="7" font-weight="bold" fill="#fff">Músc.</text>
+                <!-- Nervo -->
+                <circle cx="105" cy="108" r="9" fill="#eab308"/>
+                <text x="105" y="111" text-anchor="middle" font-size="7" font-weight="bold" fill="#422006">Nerv.</text>
+              </g>
+
+              <text x="278" y="113" font-size="9" font-weight="bold" fill="#334155">Núcleo: Mesênquima</text>
+              <text x="278" y="125" font-size="8" fill="#64748b">(Mesoderma + Crista Neural)</text>
+            </svg>
+          `;
+      }
+    }
+
+    // =========================================================================
+    // MODO 2: LABORATÓRIO VISUAL DE COMPARAÇÃO
+    // =========================================================================
+    const LAB_MODELS = {
+      placenta_previa: {
+        title: "Comparativo Clínico: Placenta Prévia & Graus de Acretismo (Q1 e Q2)",
+        desc: "Na Questão 1 da prova, a paciente apresentou placenta prévia parcial + acretismo na 25ª semana. Veja como diferenciar os graus de localização e invasão:",
+        svg: getInteractiveSVG("q1_placenta_previa"),
+        cards: [
+          { label: "Placenta Prévia Total", detail: "Recobre completamente o orifício interno do colo uterino (impede parto vaginal)." },
+          { label: "Placenta Prévia Parcial (Prova)", detail: "Recobre parcialmente o orifício interno do colo uterino." },
+          { label: "Placenta Acreta (Prova)", detail: "Vilosidades aderem diretamente ao miométrio (sem invadi-lo profundamente) por falta da decídua basal." },
+          { label: "Increta vs. Percreta", detail: "Increta: invade a espessura do miométrio. Percreta: atravessa todo o miométrio até a serosa/perimétrio." }
+        ]
+      },
+      vilosidades: {
+        title: "Evolução das Vilosidades Coriônicas: Primária → Quaternária (Q3)",
+        desc: "Entenda a sequência completa da etapa vilosa até o final da gestação:",
+        svg: getInteractiveSVG("q3_vilosidades"),
+        cards: [
+          { label: "Vilosidade Primária (11–13 dias)", detail: "Eixo central de citotrofoblasto revestido externamente por sinciciotrofoblasto." },
+          { label: "Vilosidade Secundária (16 dias)", detail: "Invasão do eixo citotrofoblástico por mesênquima (mesoderma extraembrionário)." },
+          { label: "Vilosidade Terciária (21 dias)", detail: "Diferenciação de vasos sanguíneos fetais (capilares) no interior do eixo mesenquimal." },
+          { label: "Vilosidade Quaternária (Prova Q3)", detail: "Degeneração do citotrofoblasto e redução do conjuntivo -> membrana placentária fina e máxima troca materno-fetal." }
+        ]
+      },
+      teratogenese: {
+        title: "Teratologia, Agentes Infecciosos & Períodos Críticos (Q4, Q5 e Q6)",
+        desc: "Resumo visual para acertar qualquer pergunta sobre malformações, períodos críticos e diagnóstico pré-natal:",
+        svg: getInteractiveSVG("q5_periodos_criticos"),
+        cards: [
+          { label: "Agentes Infecciosos (TORCH + Zika)", detail: "Vírus Zika (microcefalia em 2016), Rubéola (catarata, surdez, cardiopatia), Citomegalovírus, Toxoplasma gondii." },
+          { label: "Período Embrionário (3ª–8ª sem)", detail: "Organogênese: pico máximo de suscetibilidade para malformações morfológicas graves." },
+          { label: "Diagnóstico Não Invasivo", detail: "Ultrassonografia morfológica (translucência nucal, anatomia fetal), Ressonância Magnética e NIPT (DNA fetal no sangue materno)." },
+          { label: "Diagnóstico Invasivo", detail: "Amniocentese (15–18 sem: cariótipo + alfafetoproteína) e Amostra de Vilosidade Coriônica (10–12 sem)." }
+        ]
+      },
+      folhetos: {
+        title: "Mapa Rápido das Camadas Germinativas (Gastrulação → Organogênese) (Q7)",
+        desc: "Memorize pelo menos 3 derivados de cada folheto embrionário:",
+        svg: getInteractiveSVG("q7_camadas"),
+        cards: [
+          { label: "Ectoderma Superficial", detail: "Epiderme, cabelos, unhas, glândulas sudoríparas/mamárias, cristalino e esmalte dos dentes." },
+          { label: "Neuroectoderma & Crista Neural", detail: "SNC (encéfalo/medula), retina, gânglios nervosos, melanócitos e cartilagens dos arcos faríngeos." },
+          { label: "Mesoderma (Paraxial, Interm., Lateral)", detail: "Músculos, ossos, derme, rins e gônadas, coração, vasos sanguíneos e células do sangue." },
+          { label: "Endoderma", detail: "Epitélio dos sistemas digestório e respiratório, fígado, pâncreas, tireoide, paratireoides e timo." }
+        ]
+      },
+      faringeo: {
+        title: "Aparelho Faríngeo: Arcos, Bolsas, Sulcos e Face (Q8, Q9 e Q10)",
+        desc: "Não confunda os componentes externos, internos e mesenquimais do aparelho faríngeo:",
+        svg: getInteractiveSVG("q9_face"),
+        cards: [
+          { label: "1º Arco (Mandibular) • NC V", detail: "Origina proeminências maxilares e mandibulares, martelo, bigorna e músculos da mastigação." },
+          { label: "2º Arco (Hioideo) • NC VII", detail: "Origina estribo, processo estiloide, parte superior do hioide e músculos da expressão facial." },
+          { label: "Bolsas Faríngeas (Endoderma)", detail: "1ª: tuba auditiva/cav. timpânica; 2ª: tonsilas palatinas; 3ª: paratireoides inf. + timo; 4ª: paratireoides sup." },
+          { label: "Sulcos Faríngeos (Ectoderma)", detail: "1º sulco forma o meato acústico externo; 2º ao 4º formam o seio cervical (obliterado)." }
+        ]
+      }
+    };
+
+    function renderLabModel(key) {
+      document.querySelectorAll(".lab-btn").forEach(b => {
+        b.classList.remove("bg-indigo-600", "text-white");
+        b.classList.add("bg-slate-100", "text-slate-700");
+      });
+      const active = document.getElementById(`lab-btn-${key}`);
+      if (active) {
+        active.classList.remove("bg-slate-100", "text-slate-700");
+        active.classList.add("bg-indigo-600", "text-white");
+      }
+
+      const data = LAB_MODELS[key];
+      document.getElementById("lab-stage").innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-3">
+            <h3 class="text-lg font-extrabold text-slate-900">${data.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${data.desc}</p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-center">
+              ${data.svg}
+            </div>
+          </div>
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${data.cards.map(c => `
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90 hover:border-indigo-300 transition space-y-1.5">
+                <div class="text-xs sm:text-sm font-extrabold text-indigo-900">${c.label}</div>
+                <p class="text-xs text-slate-600 leading-relaxed">${c.detail}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODO 3: ESPELHO DA PROVA & GABARITO COMENTADO
+    // =========================================================================
+    function renderExamList() {
+      const container = document.getElementById("exam-list");
+      container.innerHTML = QUESTIONS.map(q => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${q.block}</span>
+            <button onclick="jumpToStudy(${q.id - 1})" class="text-xs font-bold text-teal-700 hover:underline">
+              🎯 Praticar esta questão na Trilha →
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 italic">${q.context}</p>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${q.statement}</h3>
+
+          <div>
+            <button onclick="toggleSingleAnswer(${q.id})" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
+              Ver / Ocultar Resposta Modelo
+            </button>
+            <div id="exam-ans-${q.id}" class="exam-answer hidden mt-3 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+              <strong class="text-emerald-900 block mb-1">✓ Padrão de Resposta Esperado:</strong>${q.fullModelAnswer}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleSingleAnswer(id) {
+      const el = document.getElementById(`exam-ans-${id}`);
+      el.classList.toggle("hidden");
+    }
+
+    function toggleAllAnswers() {
+      allAnswersVisible = !allAnswersVisible;
+      document.querySelectorAll(".exam-answer").forEach(el => {
+        if (allAnswersVisible) el.classList.remove("hidden");
+        else el.classList.add("hidden");
+      });
+      document.getElementById("btn-toggle-all").textContent = allAnswersVisible
+        ? "🙈 Ocultar Todas as Respostas"
+        : "👁️ Mostrar Todas as Respostas";
+    }
+
+    function jumpToStudy(idx) {
+      switchMode("mission");
+      loadQuestion(idx);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // MODAL DE MÉTODO DIDÁTICO
+    // =========================================================================
+    function openDidacticModal() {
+      document.getElementById("didactic-modal").classList.remove("hidden");
+    }
+    function closeDidacticModal() {
+      document.getElementById("didactic-modal").classList.add("hidden");
+    }
+  </script>
+
+<!-- BioPlay: voltar ao hub -->
+<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+</body>
+</html>
