@@ -671,12 +671,25 @@
       ['showEquivalences', 'strictMode', 'showOldInNew'].forEach(k => {
         if (typeof parsed[k] === 'boolean') out[k] = parsed[k];
       });
-      ['completedCodes', 'selectedClasses', 'collapsedPeriods'].forEach(k => {
+      ['completedCodes', 'collapsedPeriods'].forEach(k => {
         if (Array.isArray(parsed[k])) {
           out[k] = parsed[k].filter(v => typeof v === 'string' || typeof v === 'number')
                             .map(v => String(v).slice(0, 64)).slice(0, 500);
         }
       });
+      // selectedClasses guarda OBJETOS {code, classId} (turmas montadas na
+      // grade) — validar campo a campo sem descartar os objetos, senão a
+      // grade montada some ao recarregar/sincronizar.
+      if (Array.isArray(parsed.selectedClasses)) {
+        out.selectedClasses = parsed.selectedClasses.slice(0, 500).map(sel => {
+          if (!sel || typeof sel !== 'object' || Array.isArray(sel)) return null;
+          var code = (typeof sel.code === 'string' || typeof sel.code === 'number')
+            ? String(sel.code).slice(0, 64) : '';
+          var classId = (typeof sel.classId === 'string' || typeof sel.classId === 'number')
+            ? String(sel.classId).slice(0, 64) : '';
+          return code ? { code: code, classId: classId } : null;
+        }).filter(Boolean);
+      }
       if (Array.isArray(parsed.extras)) {
         out.extras = parsed.extras.slice(0, 100).map((ex, i) => {
           if (!ex || typeof ex !== 'object') return null;
@@ -1443,7 +1456,7 @@ function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
-<script src="../assets/bioplay-sync.js?v=4"></script>
+<script src="../assets/bioplay-sync.js?v=5"></script>
 <script src="../assets/bioplay-desempenho.js?v=1"></script>
 <script>BioPlaySync.register('ifrj-grade', ['ifrj_bio_grade_v2'], {
   // Grade "vazia" = nenhuma matéria feita, nenhuma turma montada, nenhum

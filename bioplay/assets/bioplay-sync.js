@@ -64,6 +64,19 @@
   var applying = false;    // aplicando dados da nuvem (não é mudança do usuário)
   var pullInFlight = null;
   var lastPullAt = 0;
+  // Status visível da sincronização: nunca falhar em silêncio. A pílula de
+  // status (projetos) e a caixa de login (hub) leem daqui.
+  var syncStatus = { state: 'idle', at: 0, error: '' }; // idle|syncing|ok|error|offline-login
+  var statusListeners = [];
+  function setSyncStatus(state, error) {
+    syncStatus = { state: state, at: Date.now(), error: error || '' };
+    statusListeners.forEach(function (fn) { try { fn(syncStatus); } catch (e) {} });
+  }
+  function horaStatus(ts) {
+    try {
+      return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
 
   /* ---------- utilidades ---------- */
   function nowIso() { return new Date().toISOString(); }
@@ -229,7 +242,8 @@
         var data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
         if (!res.ok) {
           var msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('Erro ' + res.status);
-          throw new Error(msg);
+          var err = new Error(msg); err.status = res.status;
+          throw err;
         }
         return data;
       });
@@ -244,13 +258,9 @@
       return s.user;
     }).catch(function () { return null; });
   }
-  function ensureFreshSession() {
+  function refreshSession() {
     var s = session();
-    if (!s) return Promise.resolve(null);
-    if (Date.now() < s.expires_at - 60000) {
-      return s.user ? Promise.resolve(s) : fetchUser().then(function () { return session(); });
-    }
-    if (!s.refresh_token) { saveSession(null); return Promise.resolve(null); }
+    if (!s || !s.refresh_token) { saveSession(null); return Promise.resolve(null); }
     return authFetch('/auth/v1/token?grant_type=refresh_token', {
       method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token })
     }).then(function (data) {
@@ -259,6 +269,39 @@
       saveSession(ns);
       return ns;
     }).catch(function () { saveSession(null); return null; });
+  }
+  function ensureFreshSession() {
+    var s = session();
+    if (!s) return Promise.resolve(null);
+    if (s.expires_at && Date.now() < s.expires_at - 60000) {
+      return s.user ? Promise.resolve(s) : fetchUser().then(function () { return session(); });
+    }
+    return refreshSession();
+  }
+  // Chamada autenticada com uma segunda chance: se o servidor responder 401
+  // (token expirado/revogado antes da hora), renova a sessão e tenta de
+  // novo. Se nem assim, o erro sobe para aparecer no status — nunca some.
+  function authedFetch(path, options) {
+    return ensureFreshSession().then(function (s) {
+      if (!s || !s.user) {
+        var e = new Error('sem login'); e.status = 401; e.noLogin = true; throw e;
+      }
+      return authFetch(path, options).catch(function (err) {
+        if (!err || err.status !== 401) throw err;
+        return refreshSession().then(function (ns) {
+          if (!ns || !ns.user) {
+            var e2 = new Error('sessão expirada'); e2.status = 401; throw e2;
+          }
+          return authFetch(path, options);
+        });
+      });
+    });
+  }
+  function erroSyncTexto(err) {
+    if (err && err.noLogin) return 'entre na conta para sincronizar';
+    if (err && err.status === 401) return 'sessão expirada — entre de novo no BioPlay';
+    if (err && /failed to fetch|network/i.test(String(err.message || ''))) return 'sem conexão agora';
+    return 'erro ao sincronizar';
   }
 
   /* ---------- progresso local <-> nuvem ---------- */
@@ -273,6 +316,15 @@
     var dados = { v: 1, keys: keys };
     if (entry.strip) dados = entry.strip(dados) || dados;
     return dados;
+  }
+  // Hash comparável entre aparelho e nuvem: mesma ordem de chaves do
+  // snapshot local, independente da ordem que o JSON voltou do servidor.
+  function canonicalHash(projeto, dados) {
+    var entry = registry[projeto];
+    if (!entry || !dados || !dados.keys) return '';
+    var keys = {};
+    entry.keys.forEach(function (k) { keys[k] = (k in dados.keys) ? dados.keys[k] : null; });
+    return hashStr(JSON.stringify({ v: 1, keys: keys }));
   }
   function snapshotHasData(projeto) {
     var dados = snapshot(projeto);
@@ -349,7 +401,8 @@
     try { if (JSON.stringify(dados).length > MAX_DADOS_BYTES) return Promise.resolve(false); }
     catch (e) { return Promise.resolve(false); }
     var pushedHash = hashStr(JSON.stringify(dados));
-    return authFetch('/rest/v1/progresso', {
+    setSyncStatus('syncing');
+    return authedFetch('/rest/v1/progresso', {
       method: 'POST',
       keepalive: !!(opts && opts.keepalive),
       headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
@@ -366,8 +419,10 @@
       nextRetryAt[projeto] = 0;
       if (hashStr(JSON.stringify(snapshot(projeto))) === pushedHash) dirty[projeto] = false;
       else schedulePush(projeto); // mudou durante o envio: manda de novo
+      if (!dirty[projeto]) setSyncStatus('ok');
       return true;
-    }).catch(function () {
+    }).catch(function (err) {
+      setSyncStatus('error', erroSyncTexto(err));
       // Falhou (offline etc.): continua dirty e tenta de novo com backoff,
       // no próximo ciclo de observação ou quando a conexão voltar.
       pushFailures[projeto] = (pushFailures[projeto] || 0) + 1;
@@ -381,8 +436,11 @@
     // não envia snapshot vazio por cima do progresso da nuvem.
     if (!dirty[projeto]) return Promise.resolve(false);
     return ensureFreshSession().then(function (s) {
-      if (!s || !s.user) return false;
-      if (metaOwner() && metaOwner() !== s.user.id) return false; // nunca sobe p/ conta errada
+      if (!s || !s.user) { setSyncStatus('error', 'entre na conta para sincronizar'); return false; }
+      if (metaOwner() && metaOwner() !== s.user.id) {
+        setSyncStatus('error', 'conta diferente neste aparelho — saia e entre de novo');
+        return false; // nunca sobe p/ conta errada
+      }
       if (!pulled[projeto]) {
         // Antes do primeiro envio desta sessão, baixa e mescla: se a nuvem
         // tiver progresso mais novo, ele vence e nada é sobrescrito.
@@ -439,16 +497,23 @@
       }
       return;
     }
-    if (!localChanged) {
-      if (remote.updated_at !== entry.ts) {
-        var changedSync = applyRemote(projeto, remote.dados);
-        setMetaEntry(projeto, remote.updated_at, hashes[projeto]);
-        if (changedSync) reloadForRemote(projeto, remote);
-      }
+    var remoteHash = canonicalHash(projeto, remote.dados);
+    if (remoteHash && remoteHash === localHash) {
+      // Conteúdo idêntico dos dois lados: só atualiza o carimbo.
+      setMetaEntry(projeto, remote.updated_at, localHash);
       dirty[projeto] = false;
       return;
     }
-    if (remote.updated_at === entry.ts) {
+    if (!localChanged) {
+      // Nuvem com conteúdo diferente do aparelho: baixa mesmo se o
+      // updated_at parecer igual (carimbo antigo não pode esconder mudança).
+      var changedSync = applyRemote(projeto, remote.dados);
+      setMetaEntry(projeto, remote.updated_at, hashes[projeto]);
+      if (changedSync) reloadForRemote(projeto, remote);
+      dirty[projeto] = false;
+      return;
+    }
+    if (remote.updated_at === entry.ts && (!entry.hash || remoteHash === entry.hash)) {
       // Só este aparelho mudou desde a última sincronização.
       dirty[projeto] = true; schedulePush(projeto); return;
     }
@@ -464,11 +529,16 @@
   }
   function pullAll(force) {
     if (pullInFlight) return pullInFlight;
-    if (!force && Date.now() - lastPullAt < 10000) return Promise.resolve();
-    pullInFlight = ensureFreshSession().then(function (s) {
-      if (!s || !s.user) return;
-      if (!prepareForUser(s.user)) return;
-      return authFetch('/rest/v1/progresso?select=projeto,dados,updated_at').then(function (rows) {
+    if (!force && Date.now() - lastPullAt < 10000) return Promise.resolve(true);
+    if (!session()) { if (syncStatus.state !== 'error') setSyncStatus('idle'); return Promise.resolve(false); }
+    setSyncStatus('syncing');
+    pullInFlight = authedFetch('/rest/v1/progresso?select=projeto,dados,updated_at')
+      .then(function (rows) {
+        var s = session();
+        if (s && s.user && !prepareForUser(s.user)) {
+          setSyncStatus('error', 'conta diferente neste aparelho — saia e entre de novo');
+          return false;
+        }
         lastPullAt = Date.now();
         var byProjeto = {};
         (rows || []).forEach(function (r) { byProjeto[r.projeto] = r; });
@@ -476,10 +546,36 @@
           pulled[projeto] = true;
           mergeRemote(projeto, byProjeto[projeto]);
         });
-      }).catch(function () { /* offline: segue local, tenta de novo depois */ });
-    }).then(function () { pullInFlight = null; },
-            function () { pullInFlight = null; });
+        var pendente = Object.keys(dirty).some(function (p) { return dirty[p]; });
+        if (!pendente) setSyncStatus('ok');
+        return true;
+      }).catch(function (err) {
+        // Nunca em silêncio: o status mostra o erro e o botão tenta de novo.
+        setSyncStatus('error', erroSyncTexto(err));
+        return false;
+      }).then(function (ok) { pullInFlight = null; return ok; },
+              function () { pullInFlight = null; return false; });
     return pullInFlight;
+  }
+  // Força o ciclo completo: baixa/mescla, sobe o que estiver pendente e
+  // baixa de novo (a mescla recarrega a página se vier progresso novo).
+  function syncNowAll() {
+    if (!session()) { setSyncStatus('error', 'entre na conta para sincronizar'); return Promise.resolve(false); }
+    setSyncStatus('syncing');
+    return pullAll(true).then(function () {
+      var pendentes = Object.keys(registry).filter(function (p) { return dirty[p]; });
+      return pendentes.reduce(function (chain, p) {
+        return chain.then(function () {
+          clearTimeout(pushTimers[p]);
+          return push(p);
+        });
+      }, Promise.resolve());
+    }).then(function () { return pullAll(true); })
+      .then(function (ok) {
+        var pendente = Object.keys(dirty).some(function (p) { return dirty[p]; });
+        if (ok && !pendente) setSyncStatus('ok');
+        return ok && !pendente;
+      });
   }
   function noteLocalWrite(key) {
     if (applying) return;
@@ -607,6 +703,20 @@
             if (r && !r.remoteOk) busy('Você saiu neste aparelho, mas o servidor não confirmou o logout global.');
           });
         });
+        var syncLine = el('span', '', 'font:600 13px system-ui,sans-serif;text-align:center');
+        syncLine.setAttribute('role', 'status'); syncLine.setAttribute('aria-live', 'polite');
+        function paintSync() {
+          var st = syncStatus;
+          syncLine.textContent = st.state === 'syncing' ? '☁️ Sincronizando…'
+            : st.state === 'ok' ? '☁️ Sincronizado às ' + horaStatus(st.at)
+            : st.state === 'error' ? '⚠️ ' + (st.error || 'erro ao sincronizar')
+            : '';
+        }
+        statusListeners.push(paintSync); paintSync();
+        var bSync = el('button', 'Sincronizar agora', btnAlt); bSync.type = 'button';
+        bSync.addEventListener('click', function () { syncNowAll(); });
+        box.appendChild(syncLine);
+        box.appendChild(bSync);
         box.appendChild(out);
         box.appendChild(status);
         container.appendChild(box);
@@ -787,41 +897,72 @@
           return { remoteOk: remoteOk, erased: erase };
         });
     },
-    syncNow: function () {
-      // Sem carimbar "agora" antes de baixar: a mescla usa os timestamps reais.
-      return pullAll(true);
-    },
+    syncNow: syncNowAll,
+    syncStatus: function () { return syncStatus; },
+    onSyncStatus: function (fn) { statusListeners.push(fn); fn(syncStatus); },
     mountLogin: mountLogin,
     _pullAll: pullAll
   };
   window.BioPlaySync = api;
 
-  // Nas páginas dos projetos não há caixa de login; sem sessão, um aviso
-  // discreto explica por que o progresso não veio do outro aparelho.
-  function mountLoginPrompt() {
+  // Nas páginas dos projetos não há caixa de login: uma pílula de status
+  // mostra se o progresso sincronizou (e o erro, se houver), com botão
+  // "Sincronizar agora". Sem login, ela vira o convite para entrar.
+  function mountSyncStatus() {
     if (document.getElementById('bioplay-login')) return; // hub já tem a caixa
     if (!/\/bioplay\/[^/]+\//.test(location.pathname)) return;
-    var existing = document.getElementById('bioplay-sync-login');
-    if (api.user()) { if (existing && existing.remove) existing.remove(); return; }
-    if (existing || !document.body) return;
-    var a = document.createElement('a');
-    a.id = 'bioplay-sync-login';
-    a.href = '../#bioplay-login';
-    a.textContent = '☁️ Entrar para sincronizar o progresso';
-    a.setAttribute('style',
-      'position:fixed;left:14px;bottom:64px;z-index:40;display:inline-flex;align-items:center;' +
-      'padding:9px 13px;border-radius:999px;background:#14532d;color:#f0fdf4;' +
-      'font:700 13px system-ui,sans-serif;text-decoration:none;' +
-      'box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)');
-    document.body.appendChild(a);
+    if (!document.body) return;
+    var box = document.getElementById('bioplay-sync-status');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'bioplay-sync-status';
+      box.setAttribute('style',
+        'position:fixed;left:14px;bottom:64px;z-index:40;display:flex;align-items:center;gap:8px;' +
+        'max-width:min(92vw,430px);padding:8px 10px 8px 13px;border-radius:999px;' +
+        'background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;' +
+        'box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)');
+      var label = document.createElement('span');
+      label.id = 'bioplay-sync-status-label';
+      label.setAttribute('role', 'status');
+      label.setAttribute('aria-live', 'polite');
+      box.appendChild(label);
+      var btn = document.createElement('button');
+      btn.id = 'bioplay-sync-now';
+      btn.type = 'button';
+      btn.textContent = 'Sincronizar agora';
+      btn.setAttribute('style',
+        'flex:none;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.6);' +
+        'background:rgba(255,255,255,.14);color:#f0fdf4;font:700 12px system-ui,sans-serif;cursor:pointer');
+      btn.addEventListener('click', function () {
+        if (!api.user()) { location.href = '../#bioplay-login'; return; }
+        syncNowAll();
+      });
+      box.appendChild(btn);
+      document.body.appendChild(box);
+    }
+    var labelEl = document.getElementById('bioplay-sync-status-label');
+    var btnEl = document.getElementById('bioplay-sync-now');
+    if (!labelEl || !btnEl) return;
+    if (!api.user()) {
+      labelEl.textContent = '☁️ Progresso só neste aparelho';
+      btnEl.textContent = 'Entrar para sincronizar';
+      return;
+    }
+    btnEl.textContent = 'Sincronizar agora';
+    var st = syncStatus;
+    if (st.state === 'syncing') labelEl.textContent = '☁️ Sincronizando…';
+    else if (st.state === 'ok') labelEl.textContent = '☁️ Sincronizado às ' + horaStatus(st.at);
+    else if (st.state === 'error') labelEl.textContent = '⚠️ ' + (st.error || 'erro ao sincronizar') + ' — tocar para tentar de novo';
+    else labelEl.textContent = '☁️ Sincronização pronta';
   }
-  listeners.push(mountLoginPrompt);
+  listeners.push(mountSyncStatus);
+  statusListeners.push(mountSyncStatus);
 
   patchStorage();
   captureUrlSession();
   document.addEventListener('DOMContentLoaded', function () {
     mountLogin(document.getElementById('bioplay-login'));
-    mountLoginPrompt();
+    mountSyncStatus();
     pullAll(true);
     watchLocalChanges();
   });
