@@ -259,10 +259,19 @@
             <h2 class="text-base sm:text-lg font-bold text-slate-800">Catálogo por Períodos (SIGAA)</h2>
             <p class="text-xs text-slate-500">Agrupado do 1º ao 8º período + Optativas, com verificação de pré-requisitos</p>
             <div id="area-legend" class="mt-2.5 flex flex-wrap gap-1.5" aria-label="Legenda de áreas do conhecimento"></div>
+            <div class="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold" aria-label="Legenda dos estados das disciplinas">
+              <span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800">✓ Já fiz</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">＋ Vou fazer (adicionar à grade)</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-500 line-through">⊘ Não preciso fazer (fora da minha grade)</span>
+            </div>
           </div>
           <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
             <input type="checkbox" id="filter-hide-completed" onchange="renderCatalog()" class="rounded text-ifrj-main focus:ring-ifrj-main" />
             Ocultar já realizadas
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+            <input type="checkbox" id="filter-hide-not-required" onchange="renderCatalog()" class="rounded text-ifrj-main focus:ring-ifrj-main" />
+            Ocultar fora da minha grade
           </label>
         </div>
 
@@ -650,6 +659,7 @@
       showEquivalences: true,      // NOVO: exibir equivalências entre parênteses
       strictMode: false,           // NOVO: bloquear conflitos e pré-requisitos
       completedCodes: [],
+      notRequiredCodes: [],   // fora da minha grade (não preciso fazer)
       selectedClasses: [],
       extras: [],
       collapsedPeriods: []         // períodos recolhidos
@@ -671,10 +681,10 @@
       ['showEquivalences', 'strictMode', 'showOldInNew'].forEach(k => {
         if (typeof parsed[k] === 'boolean') out[k] = parsed[k];
       });
-      ['completedCodes', 'collapsedPeriods'].forEach(k => {
+      ['completedCodes', 'notRequiredCodes', 'collapsedPeriods'].forEach(k => {
         if (Array.isArray(parsed[k])) {
           out[k] = parsed[k].filter(v => typeof v === 'string' || typeof v === 'number')
-                            .map(v => String(v).slice(0, 64)).slice(0, 500);
+                            .map(v => String(v).slice(0, 64)).slice(0, 500).filter((v, i, a) => a.indexOf(v) === i);
         }
       });
       // selectedClasses guarda OBJETOS {code, classId} (turmas montadas na
@@ -754,7 +764,9 @@
           if (typeof e.target.result !== 'string' || e.target.result.length > 262144) throw new Error('tamanho');
           const imported = JSON.parse(e.target.result);
           if (!imported || typeof imported !== 'object' || Array.isArray(imported)) throw new Error('formato');
-          state = { ...state, ...sanitizeGradeState(imported) };
+          const sanitizedImport = sanitizeGradeState(imported);
+          if (!('notRequiredCodes' in imported)) sanitizedImport.notRequiredCodes = [];
+          state = { ...state, ...sanitizedImport };
           saveState();
           updateCurriculumUI();
           updateStrictModeUI();
@@ -799,7 +811,7 @@
     }
 
     function getMissingPrereqs(course) {
-      return (course.prereqs || []).filter(code => !state.completedCodes.includes(code));
+      return (course.prereqs || []).filter(code => !state.completedCodes.includes(code) && !(state.notRequiredCodes || []).includes(code));
     }
 
     function findTimeConflictsForClass(newCode, newClassId) {
@@ -943,10 +955,30 @@
         state.completedCodes.splice(idx, 1);
       } else {
         state.completedCodes.push(code);
+        state.notRequiredCodes = (state.notRequiredCodes || []).filter(c => c !== code);
       }
       saveState();
       updateProgress();
       renderCatalog();
+    }
+
+    // Terceiro estado: disciplina fora da minha grade (ex.: matéria da
+    // grade antiga que não precisa fazer). Não conta como feita nem
+    // pendente; sai do progresso e não entra na grade montada.
+    function toggleNotRequired(code) {
+      state.notRequiredCodes = state.notRequiredCodes || [];
+      const idx = state.notRequiredCodes.indexOf(code);
+      if (idx >= 0) {
+        state.notRequiredCodes.splice(idx, 1);
+      } else {
+        state.notRequiredCodes.push(code);
+        state.completedCodes = state.completedCodes.filter(c => c !== code);
+        state.selectedClasses = state.selectedClasses.filter(sel => sel.code !== code);
+      }
+      saveState();
+      updateProgress();
+      renderCatalog();
+      renderSchedule();
     }
 
     function toggleClassInSchedule(code, classId) {
@@ -961,6 +993,10 @@
       }
 
       const course = getCourseByCode(code);
+      if ((state.notRequiredCodes || []).includes(code)) {
+        showToast(`<strong>⊘ Fora da sua grade:</strong> desmarque "Não preciso fazer" em <em>${course.name}</em> para adicioná-la.`, 'warning');
+        return;
+      }
       const missingPrereqs = getMissingPrereqs(course);
       const timeConflicts = findTimeConflictsForClass(code, classId);
 
@@ -989,8 +1025,10 @@
     }
 
     function updateProgress() {
-      const total = COURSES.length;
-      const done = state.completedCodes.length;
+      const validCodes = new Set(COURSES.map(c => c.code));
+      const notRequired = (state.notRequiredCodes || []).filter(code => validCodes.has(code));
+      const total = COURSES.length - notRequired.length;
+      const done = state.completedCodes.filter(code => validCodes.has(code) && !notRequired.includes(code)).length;
       const pct = total ? Math.round((done / total) * 100) : 0;
 
       let totalHours = 0;
@@ -1001,7 +1039,7 @@
         }
       });
 
-      document.getElementById('progress-label').textContent = `${done} / ${total} disciplinas (${pct}%)`;
+      document.getElementById('progress-label').textContent = `${done} / ${total} disciplinas (${pct}%)` + (notRequired.length ? ` • ${notRequired.length} fora da grade` : '');
       document.getElementById('progress-bar').style.width = `${pct}%`;
       document.getElementById('progress-hours').textContent = `Carga horária (CH) estimada concluída: ~${Math.round(totalHours)}h`;
       const totalItens = state.selectedClasses.length + state.extras.length;
@@ -1135,6 +1173,7 @@
       const shiftFilter = document.getElementById('filter-shift').value;
       const dayFilter = document.getElementById('filter-day').value;
       const hideCompleted = document.getElementById('filter-hide-completed').checked;
+      const hideNotRequired = document.getElementById('filter-hide-not-required')?.checked;
       const listEl = document.getElementById('catalog-list');
 
       const filtered = COURSES.filter(c => {
@@ -1143,6 +1182,7 @@
 
         if (state.curriculum === 'novo' && !state.showOldInNew && isOldOnly) return false;
         if (hideCompleted && isDone) return false;
+        if (hideNotRequired && (state.notRequiredCodes || []).includes(c.code)) return false;
         if (typeFilter === 'obrigatoria' && c.type !== 'obrigatoria') return false;
         if (typeFilter === 'optativa' && c.type !== 'optativa') return false;
         if (typeFilter === 'antiga' && !isOldOnly) return false;
@@ -1180,17 +1220,23 @@
 
         const isCollapsed = state.collapsedPeriods.includes(String(pKey));
         const doneInPeriod = periodCourses.filter(c => state.completedCodes.includes(c.code)).length;
+        const notRequiredInPeriod = periodCourses.filter(c => (state.notRequiredCodes || []).includes(c.code)).length;
 
         const cardsHtml = periodCourses.map(c => {
           const isDone = state.completedCodes.includes(c.code);
+          const isNotRequired = (state.notRequiredCodes || []).includes(c.code);
           const isOldOnly = OLD_ONLY_CODES.has(c.code);
           const lastOffer = LAST_OFFER_MAP[c.code];
           const missingPrereqs = getMissingPrereqs(c);
-          const hasPendingPrereq = !isDone && missingPrereqs.length > 0;
+          const hasPendingPrereq = !isDone && !isNotRequired && missingPrereqs.length > 0;
 
           const badgeType = c.type === 'optativa'
             ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-700">Optativa</span>'
             : '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-green-100 text-ifrj-dark">Obrigatória</span>';
+
+          const badgeNotRequired = isNotRequired
+            ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-500">⊘ Fora da minha grade</span>'
+            : '';
 
           const badgeOld = isOldOnly
             ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">Grade Antiga${lastOffer ? ' • Última: ' + lastOffer : ''}</span>`
@@ -1208,10 +1254,11 @@
             const tags = c.prereqs.map(prCode => {
               const prCourse = getCourseByCode(prCode);
               const prDone = state.completedCodes.includes(prCode);
+              const prNotRequired = (state.notRequiredCodes || []).includes(prCode);
               const prName = prCourse ? prCourse.name : prCode;
               return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${
-                prDone ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-              }">${prDone ? '✓' : '🔒'} ${prName}</span>`;
+                prDone ? 'bg-green-100 text-green-800' : prNotRequired ? 'bg-slate-200 text-slate-500 line-through' : 'bg-red-100 text-red-800'
+              }">${prDone ? '✓' : prNotRequired ? '⊘' : '🔒'} ${prName}</span>`;
             }).join(' ');
             prereqHtml = `
               <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
@@ -1236,6 +1283,7 @@
             const isSelected = state.selectedClasses.some(s => s.code === c.code && s.classId === cl.id);
             const timeConflicts = isSelected ? [] : findTimeConflictsForClass(c.code, cl.id);
             const blockedByStrict = !isSelected && state.strictMode && (hasPendingPrereq || timeConflicts.length > 0);
+            const blockedNotRequired = !isSelected && isNotRequired;
 
             return `
               <div class="mt-2 pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1247,15 +1295,15 @@
                   </p>
                   <p class="text-[11px] text-slate-500">Docente(s): ${cl.prof}</p>
                 </div>
-                <button onclick="toggleClassInSchedule('${c.code}', '${cl.id}')"
+                <button ${blockedNotRequired ? 'disabled aria-disabled="true" title="Desmarque Não preciso fazer para adicionar"' : ''} onclick="toggleClassInSchedule('${c.code}', '${cl.id}')"
                   class="px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0 ${
                     isSelected
                       ? 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
-                      : blockedByStrict
+                      : (blockedByStrict || blockedNotRequired)
                         ? 'bg-slate-200 text-slate-500 border border-slate-300 cursor-not-allowed'
                         : 'bg-ifrj-main text-white hover:bg-ifrj-dark shadow-sm'
                   }">
-                  ${isSelected ? 'Remover da Grade' : blockedByStrict ? '🔒 Bloqueada' : '+ Adicionar à Grade'}
+                  ${isSelected ? 'Remover da Grade' : blockedNotRequired ? '⊘ Fora da minha grade' : blockedByStrict ? '🔒 Bloqueada' : '+ Adicionar à Grade'}
                 </button>
               </div>
             `;
@@ -1264,6 +1312,7 @@
           const area = areaOfCourse(c.name);
           return `
             <article class="course-card rounded-xl border p-3.5 transition ${
+              isNotRequired ? 'bg-slate-50 border-dashed border-slate-300 opacity-60' :
               isDone ? 'bg-slate-50 border-slate-200 opacity-80' :
               hasPendingPrereq ? 'bg-amber-50/30 border-amber-200' : 'bg-white border-slate-200 hover:border-green-300'
             }" style="border-left-color:${area.accent}">
@@ -1275,16 +1324,23 @@
                     <span class="text-xs font-mono font-bold text-slate-500">${c.code}</span>
                     ${badgeType}
                     ${badgeOld}
+                    ${badgeNotRequired}
                     <span class="area-chip" style="background:${area.bg};color:${area.fg}">${areaSvg(area)}${area.label}</span>
                   </div>
-                  <h3 class="text-sm font-bold text-slate-800 ${isDone ? 'line-through text-slate-500' : ''}">${c.name}${equivHtml}</h3>
+                  <h3 class="text-sm font-bold text-slate-800 ${(isDone || isNotRequired) ? 'line-through text-slate-500' : ''}">${c.name}${equivHtml}</h3>
                 </div>
-                <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 px-2.5 py-1 rounded-lg border ${
+                <div class="flex flex-col items-stretch gap-1.5 shrink-0">
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer px-2.5 py-1 rounded-lg border ${
                   isDone ? 'bg-green-50 border-green-300 text-ifrj-dark' : 'bg-slate-50 border-slate-200 text-slate-600'
                 }">
                   <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCompleted('${c.code}')" class="rounded text-ifrj-main focus:ring-ifrj-main" />
                   Já realizada
                 </label>
+                <button type="button" aria-pressed="${isNotRequired}" onclick="toggleNotRequired('${c.code}')"
+                  class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border transition ${
+                    isNotRequired ? 'bg-slate-200 border-slate-400 text-slate-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+                  }">${isNotRequired ? '↩ Voltar p/ minha grade' : '⊘ Não preciso fazer'}</button>
+                </div>
                 </div>
               </div>
               ${prereqHtml}
@@ -1299,7 +1355,7 @@
               <div class="flex items-center gap-2.5">
                 <span class="text-sm font-extrabold text-ifrj-dark">${PERIOD_LABELS[pKey]}</span>
                 <span class="text-xs font-medium text-slate-600 bg-white px-2 py-0.5 rounded-full border border-slate-200">
-                  ${doneInPeriod}/${periodCourses.length} realizadas
+                  ${doneInPeriod}/${periodCourses.length - notRequiredInPeriod} realizadas${notRequiredInPeriod ? ` • ${notRequiredInPeriod} fora da grade` : ''}
                 </span>
               </div>
               <span class="text-xs font-bold text-slate-600">${isCollapsed ? '▶ Mostrar' : '▼ Ocultar'}</span>
@@ -1459,7 +1515,7 @@ a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 <script src="../assets/bioplay-sync.js?v=5"></script>
 <script src="../assets/bioplay-desempenho.js?v=1"></script>
 <script>BioPlaySync.register('ifrj-grade', ['ifrj_bio_grade_v2'], {
-  // Grade "vazia" = nenhuma matéria feita, nenhuma turma montada, nenhum
+  // Grade "vazia" = nenhuma matéria feita/fora da grade, nenhuma turma montada, nenhum
   // extra — um aparelho assim nunca sobrescreve a grade salva na nuvem.
   isEmpty: function (dados) {
     try {
@@ -1467,6 +1523,7 @@ a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
       if (!s) return true;
       return !(s.completedCodes || []).length &&
              !(s.selectedClasses || []).length &&
+             !(s.notRequiredCodes || []).length &&
              !(s.extras || []).length;
     } catch (e) { return true; }
   }
