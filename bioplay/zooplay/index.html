@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZooPlay IFRJ — Ciências Biológicas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Georgia', 'Cambria', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .animal-sticker {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      opacity: 0.08;
+      filter: saturate(0.9);
+      animation: floatSticker 14s ease-in-out infinite;
+    }
+    .dark .animal-sticker {
+      opacity: 0.06;
+    }
+    @keyframes floatSticker {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-10px) rotate(calc(var(--rot, 0deg) + 4deg)); }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200 relative overflow-x-hidden">
+
+  <!-- Plano de fundo com figurinhas (emojis) dos animais dos livros -->
+  <div id="bg-stickers" aria-hidden="true" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-stone-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('inicio')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm p-1.5">
+          <!-- Logo estilizada de uma Anta (Tapirus terrestris) -->
+          <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Anta">
+            <path d="M12 36C12 24 22 18 36 18C44 18 50 22 53 28C55 31 58 34 57 38C56 41 52 42 48 40L44 39V49C44 50.6 42.6 52 41 52H38C36.4 52 35 50.6 35 49V43H24V49C24 50.6 22.6 52 21 52H18C16.4 52 15 50.6 15 49V40C13.2 39.2 12 37.8 12 36Z" fill="#FFFFFF"/>
+            <path d="M39 18L43 12C43.6 11.2 44.8 11.4 45.1 12.3L46 16" fill="#FFFFFF"/>
+            <path d="M49 28C52 29 55 32 56.5 35.5C57.2 37.2 56.3 39.2 54.5 39.7C52.6 40.2 50.8 39.2 50 37.5" stroke="#065F46" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="46" cy="27" r="2.2" fill="#065F46"/>
+            <circle cx="45.3" cy="26.3" r="0.7" fill="#FFFFFF"/>
+            <path d="M12 33L8 36" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-tight text-slate-900 dark:text-white">
+            ZooPlay <span class="text-emerald-600 dark:text-emerald-400">IFRJ</span>
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Ciências Biológicas · Revisão Gamificada</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-bold">
+          <span>🏆</span>
+          <span id="header-score">0 pts</span>
+        </div>
+        <button id="music-toggle" onclick="toggleJungleMusic()" title="Música de selva" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 transition-colors text-xs font-bold">
+          <span id="music-icon">🌿</span>
+          <span id="music-label" class="hidden sm:inline">Música</span>
+        </button>
+        <button id="sound-toggle" onclick="toggleSound()" title="Alternar sons" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition-colors text-base">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="theme-toggle" onclick="toggleTheme()" title="Alternar tema" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition-colors text-base">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3">
+      <nav id="nav-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div id="app-content" class="fade-in"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-stone-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 py-4 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <p>ZooPlay IFRJ — Plataforma de revisão lúdica de Ciências Biológicas.</p>
+      <p>Base científica: Pough, Janis &amp; Heiser (4ª ed.), Brusca et al., Hickman et al.</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-xl">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">Ação realizada!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO SYNTHESIZER (WEB AUDIO API)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'error') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sons ativados' : 'Sons silenciados', soundEnabled ? '🔊' : '🔇');
+    }
+
+    // =========================================================================
+    // 1B. JUNGLE BACKGROUND MUSIC (SYNTHESIZED VIA WEB AUDIO API)
+    // =========================================================================
+    let junglePlaying = false;
+    let jungleInterval = null;
+    let jungleAmbientNode = null;
+    let jungleGain = null;
+
+    function toggleJungleMusic() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+
+      if (junglePlaying) {
+        stopJungleMusic();
+        showToast('Música de selva pausada', '🔇');
+      } else {
+        startJungleMusic();
+        showToast('Música de selva ativada!', '🌿');
+      }
+    }
+
+    function startJungleMusic() {
+      if (junglePlaying || !audioCtx) return;
+      junglePlaying = true;
+      const icon = document.getElementById('music-icon');
+      const label = document.getElementById('music-label');
+      if (icon) icon.textContent = '🎵';
+      if (label) label.textContent = 'Selva ON';
+
+      // Master gain suave para não atrapalhar os estudos
+      jungleGain = audioCtx.createGain();
+      jungleGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      jungleGain.connect(audioCtx.destination);
+
+      // Som contínuo de brisa/folhas na mata (ruído filtrado)
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = (Math.random() * 2 - 1) * 0.25;
+      }
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, audioCtx.currentTime);
+
+      whiteNoise.connect(filter);
+      filter.connect(jungleGain);
+      whiteNoise.start();
+      jungleAmbientNode = whiteNoise;
+
+      // Notas pentatônicas tropicais (marimba/flauta) + cantos de pássaro ocasionais
+      const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+      let step = 0;
+
+      jungleInterval = setInterval(() => {
+        if (!junglePlaying || !audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        // Batida leve de tambor de madeira (conga/bongô)
+        if (step % 2 === 0) {
+          const drum = audioCtx.createOscillator();
+          const dg = audioCtx.createGain();
+          drum.type = 'sine';
+          drum.frequency.setValueAtTime(step % 4 === 0 ? 115 : 150, now);
+          drum.frequency.exponentialRampToValueAtTime(60, now + 0.14);
+          dg.gain.setValueAtTime(0.35, now);
+          dg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          drum.connect(dg);
+          dg.connect(jungleGain);
+          drum.start(now);
+          drum.stop(now + 0.19);
+        }
+
+        // Melodia suave de marimba
+        if (Math.random() > 0.3) {
+          const osc = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          const freq = scale[Math.floor(Math.random() * scale.length)];
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          og.gain.setValueAtTime(0.18, now);
+          og.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(og);
+          og.connect(jungleGain);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        }
+
+        // Canto de pássaro aleatório da selva
+        if (step % 5 === 0 && Math.random() > 0.35) {
+          const bird = audioCtx.createOscillator();
+          const bg = audioCtx.createGain();
+          bird.type = 'sine';
+          const base = 1600 + Math.random() * 600;
+          bird.frequency.setValueAtTime(base, now);
+          bird.frequency.exponentialRampToValueAtTime(base * 1.35, now + 0.08);
+          bird.frequency.exponentialRampToValueAtTime(base * 0.95, now + 0.18);
+          bg.gain.setValueAtTime(0.08, now);
+          bg.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          bird.connect(bg);
+          bg.connect(jungleGain);
+          bird.start(now);
+          bird.stop(now + 0.24);
+        }
+
+        step++;
+      }, 480);
+    }
+
+    function stopJungleMusic() {
+      junglePlaying = false;
+      clearInterval(jungleInterval);
+      jungleInterval = null;
+      if (jungleAmbientNode) {
+        try { jungleAmbientNode.stop(); } catch (e) {}
+        jungleAmbientNode = null;
+      }
+      const icon = document.getElementById('music-icon');
+      const label = document.getElementById('music-label');
+      if (icon) icon.textContent = '🌿';
+      if (label) label.textContent = 'Música';
+    }
+
+    function renderBackgroundStickers() {
+      const container = document.getElementById('bg-stickers');
+      if (!container) return;
+      const stickers = [
+        { e: '🐙', t: '8%',  l: '4%',  s: '3.2rem', r: '-12deg', d: '0s' },
+        { e: '🐸', t: '14%', l: '88%', s: '3rem',   r: '14deg',  d: '1.5s' },
+        { e: '🦇', t: '24%', l: '12%', s: '2.6rem', r: '-8deg',  d: '2.2s' },
+        { e: '🐢', t: '32%', l: '78%', s: '3.1rem', r: '10deg',  d: '0.8s' },
+        { e: '🦋', t: '44%', l: '6%',  s: '2.5rem', r: '18deg',  d: '3s' },
+        { e: '🦈', t: '50%', l: '91%', s: '3.4rem', r: '-15deg', d: '1.2s' },
+        { e: '🦎', t: '62%', l: '10%', s: '2.8rem', r: '-10deg', d: '2.8s' },
+        { e: '🦅', t: '68%', l: '84%', s: '3rem',   r: '8deg',   d: '0.4s' },
+        { e: '🦥', t: '78%', l: '5%',  s: '2.9rem', r: '12deg',  d: '1.9s' },
+        { e: '🐆', t: '84%', l: '89%', s: '3.2rem', r: '-10deg', d: '2.5s' },
+        { e: '🐊', t: '90%', l: '22%', s: '3rem',   r: '-6deg',  d: '1.1s' },
+        { e: '🐚', t: '18%', l: '48%', s: '2.4rem', r: '15deg',  d: '3.4s' },
+        { e: '🪼', t: '40%', l: '42%', s: '2.6rem', r: '-12deg', d: '2s' },
+        { e: '🦀', t: '72%', l: '46%', s: '2.5rem', r: '9deg',   d: '0.6s' },
+        { e: '🐒', t: '56%', l: '28%', s: '2.7rem', r: '-8deg',  d: '1.7s' },
+        { e: '🌿', t: '12%', l: '26%', s: '2.9rem', r: '22deg',  d: '2.4s' },
+        { e: '🌳', t: '82%', l: '66%', s: '3.1rem', r: '-5deg',  d: '0.9s' },
+        { e: '🦜', t: '28%', l: '64%', s: '2.6rem', r: '11deg',  d: '3.1s' }
+      ];
+      container.innerHTML = stickers.map(item => `
+        <span class="animal-sticker" style="top:${item.t}; left:${item.l}; font-size:${item.s}; --rot:${item.r}; animation-delay:${item.d};">
+          ${item.e}
+        </span>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 2. DATA MODEL — NAVIGATION, IMAGE SLOTS & ALL 5 DISCIPLINES
+    // =========================================================================
+    const NAV_TABS = [
+      { id: 'inicio', label: 'Início', icon: '🏛️', color: '#d97706', activeClass: 'bg-amber-600 text-white shadow-sm' },
+      { id: 'zoo1', label: 'Zoo I', icon: '🐙', color: '#0284c7', activeClass: 'bg-[#0284c7] text-white shadow-sm' },
+      { id: 'zoo2', label: 'Zoo II', icon: '🐸', color: '#059669', activeClass: 'bg-[#059669] text-white shadow-sm' },
+      { id: 'masto', label: 'Mastozoologia', icon: '🦇', color: '#b45309', activeClass: 'bg-[#b45309] text-white shadow-sm' },
+      { id: 'conservacao', label: 'Conservação', icon: '🌳', color: '#15803d', activeClass: 'bg-[#15803d] text-white shadow-sm' },
+      { id: 'ecologia', label: 'Ecologia', icon: '🌊', color: '#0f766e', activeClass: 'bg-[#0f766e] text-white shadow-sm' },
+      { id: 'creditos', label: 'Créditos', icon: '🎓', color: '#334155', activeClass: 'bg-[#334155] text-white shadow-sm' }
+    ];
+
+    const IMAGE_SLOTS = {
+      zoo1: [
+        { id: 'z1_1', title: 'Esponjas (Porifera)', suggestion: 'Esquema anatômico dos tipos áscon, sícon e lêucon destacando coanócitos e espículas.' },
+        { id: 'z1_2', title: 'Cnidários (Pólipo × Medusa)', suggestion: 'Comparação entre pólipo e medusa e detalhe de um cnidócito/nematocisto disparado.' },
+        { id: 'z1_3', title: 'Dissecção de Minhoca (Annelida)', suggestion: 'Foto da Prática mostrando clitelo, vasos sanguíneos, papo, moela e metanefrídios.' },
+        { id: 'z1_4', title: 'Diversidade de Arthropoda', suggestion: 'Prancha comparativa entre Crustacea, Hexapoda, Myriapoda e Chelicerata.' }
+      ],
+      zoo2: [
+        { id: 'z2_1', title: 'Cladograma dos Vertebrata (Pough, Fig. 1-4)', suggestion: 'Árvore filogenética mostrando Craniata, Vertebrata, Gnathostomata, Osteichthyes, Tetrapoda, Amniota, Sauropsida e Synapsida.' },
+        { id: 'z2_2', title: 'Anatomia de Amphioxus × Vertebrado Primitivo', suggestion: 'Ilustração comparativa (Pough, Fig. 2-4): notocorda, tubo neural dorsal oco, miômeros em "V"/"W" e fendas faríngeas.' },
+        { id: 'z2_3', title: 'Evolução das Maxilas e Brânquias (Mallatt)', suggestion: 'Diagrama (Pough, Fig. 3-8 e 3-13) da modificação do 1º arco branquial (mandibular) e 2º arco (hióideo).' },
+        { id: 'z2_4', title: 'Ostracodermes e Placodermes', suggestion: 'Reconstrução de Astraspis, Hemicyclaspis, Bothriolepis ou Dunkleosteus (Pough, Cap. 3).' },
+        { id: 'z2_5', title: 'Ovo Amniótico e Crânios Diapsida/Synapsida', suggestion: 'Esquema de âmnio, cório, alantoide e saco vitelínico + comparação das fenestras temporais.' },
+        { id: 'z2_6', title: 'Troca por Contracorrente nas Brânquias', suggestion: 'Esquema (Pough, Fig. 4-2) do fluxo oposto de água e sangue nas lamelas secundárias.' }
+      ],
+      masto: [
+        { id: 'm_1', title: 'Linhagem Synapsida e Evolução da Orelha Média', suggestion: 'Esquema (Pough, Cap. 18) mostrando a migração dos ossos pós-dentários para martelo, bigorna e estribo.' },
+        { id: 'm_2', title: 'Crânios e Dentição (Molar Tribosfênico)', suggestion: 'Foto de laboratório comparando carnívoros (carniceiros P4/m1), roedores (diastema) e herbívoros.' },
+        { id: 'm_3', title: 'Técnicas de Campo (CMR e Redes)', suggestion: 'Foto de armadilha Sherman/Tomahawk, rede de neblina (mist net) ou armadilha fotográfica.' },
+        { id: 'm_4', title: 'Ordens Brasileiras (Chiroptera & Didelphimorphia)', suggestion: 'Morfologia da asa de morcego (patágio) e espécime de Didelphis (gambá).' }
+      ],
+      conservacao: [
+        { id: 'c_1', title: 'Fragmentação e Efeito de Borda', suggestion: 'Imagem aérea ou diagrama mostrando fragmento isolado versus corredor ecológico.' },
+        { id: 'c_2', title: 'Espécie Invasora: Coral-sol (Tubastraea spp.)', suggestion: 'Foto de costão rochoso invadido por coral-sol no litoral do Sudeste.' },
+        { id: 'c_3', title: 'Conservação In-situ × Ex-situ', suggestion: 'Comparação entre Unidade de Conservação (SNUC) e reprodução em zoológico/banco de germoplasma.' }
+      ],
+      ecologia: [
+        { id: 'e_1', title: 'Gráfico Ombrotérmico (Prática 2)', suggestion: 'Diagrama de Walter-Lieth comparando temperatura média e precipitação mensal.' },
+        { id: 'e_2', title: 'Crescimento Exponencial × Logístico (K)', suggestion: 'Curva em "J" versus curva sigmoidal destacando a capacidade de suporte (K).' },
+        { id: 'e_3', title: 'Trabalho de Campo — Praia Vermelha', suggestion: 'Foto de registro da coleta e zonação de costão rochoso às 08h00.' }
+      ]
+    };
+
+    const DISCIPLINES = {
+      zoo1: {
+        id: 'zoo1',
+        name: 'Zoologia I',
+        code: 'Invertebrados',
+        icon: '🐙',
+        color: '#0284c7',
+        badgeClass: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+        borderClass: 'border-sky-200 dark:border-sky-800/60',
+        professors: 'Docentes de Zoologia de Invertebrados — IFRJ',
+        schedule: 'Aulas Teóricas e Práticas em Laboratório',
+        formula: 'Média = (Provas + Relatórios + Seminário) / N  |  Média ≥ 6,0',
+        ementa: 'Estudo da diversidade, morfologia funcional, filogenia e ecologia dos grandes filos de Metazoa não-cordados: Porifera, Cnidaria, Platyhelminthes, Mollusca, Annelida, Nematoda e Arthropoda.',
+        bibliography: 'Brusca, Moore & Shuster (2018) Invertebrados (3ª ed.); Ruppert, Fox & Barnes (2005); Hickman et al. (2016).',
+        lessons: [
+          {
+            num: 'Aula 01–02',
+            title: 'Porifera e Planos Corporais (Áscon, Sícon e Lêucon)',
+            practice: 'Prática — Espículas e Coanócitos',
+            bib: 'Brusca et al. Cap. 6',
+            anatomy: 'Corpo poroso (óstios e ósculo) sem tecidos verdadeiros. Coanócitos criam fluxo de água com o flagelo; pinacócitos revestem externamente; amebócitos transportam nutrientes e secretam espículas de calcário ou sílica.',
+            evolution: 'Representam a linhagem mais basal de Metazoa. A transição áscon → sícon → lêucon aumenta drasticamente a área de coanócitos, permitindo esponjas maiores e mais eficientes na filtração.',
+            summary: 'Animais sésseis e filtradores, com digestão exclusivamente intracelular e grande poder de regeneração por células totipotentes (arqueócitos).'
+          },
+          {
+            num: 'Aula 03',
+            title: 'Cnidaria: Diblásticos e Cnidócitos',
+            practice: 'Prática — Pólipos e Medusas',
+            bib: 'Brusca et al. Cap. 8',
+            anatomy: 'Simetria radial, duas camadas embrionárias (ectoderme e endoderme) separadas pela mesogleia. Cavidade gastrovascular incompleta (boca = ânus) e rede nervosa difusa sem cérebro central.',
+            evolution: 'Primeira linhagem com tecidos verdadeiros, junções celulares e células musculares/nervosas. Os cnidócitos (com nematocistos) são uma sinapomorfia exclusiva para captura de presas e defesa.',
+            summary: 'Metagênese (alternância entre pólipo séssil e medusa livre-natante) em Hydrozoa e Scyphozoa; apenas pólipos em Anthozoa (corais e anêmonas).'
+          },
+          {
+            num: 'Aula 04',
+            title: 'Platyhelminthes e Nematoda',
+            practice: 'Prática — Parasitologia Comparada',
+            bib: 'Brusca et al. Cap. 10 e 18',
+            anatomy: 'Platelmintos: triblásticos acelomados, achatados dorsoventralmente, excreção por protonefrídios (células-flama). Nematódeos: pseudocelomados cilíndricos, cutícula de colágeno e apenas musculatura longitudinal.',
+            evolution: 'Platyhelminthes estão em Spiralia/Lophotrochozoa e marcam a cefalização bilateral. Nematoda estão em Ecdysozoa (crescem por mudas/ecdises da cutícula).',
+            summary: 'O achatamento dos platelmintos compensa a ausência de sistema circulatório, facilitando a difusão. Em nematódeos, o pseudoceloma funciona como esqueleto hidrostático.'
+          },
+          {
+            num: 'Aula 05',
+            title: 'Mollusca: Pé, Manto e Rádula',
+            practice: 'Prática — Conchas e Anatomia',
+            bib: 'Brusca et al. Cap. 13',
+            anatomy: 'Corpo organizado em cabeça-pé muscular, massa visceral e manto (que secreta a concha calcária). Rádula raspadora de quitina (ausente em Bivalvia) e brânquias (ctenídios) na cavidade do manto.',
+            evolution: 'Grande radiação morfológica a partir de um plano ancestral comum: rastejadores (Gastropoda), filtradores sésseis (Bivalvia) e predadores ativos com olhos em câmera e circulação fechada (Cephalopoda).',
+            summary: 'Maioria possui circulação aberta com hemocianina; cefalópodes desenvolveram circulação fechada e sistema nervoso altamente centralizado.'
+          },
+          {
+            num: 'Aula 06',
+            title: 'Annelida: Metameria e Celoma',
+            practice: 'Prática — Dissecção de Minhoca',
+            bib: 'Brusca et al. Cap. 14',
+            anatomy: 'Corpo segmentado (metameria) com septos internos, celoma verdadeiro, sistema circulatório fechado (vasos dorsal/ventral e corações laterais) e excreção por metanefrídios em cada segmento.',
+            evolution: 'A metameria associada ao celoma compartimentalizado permitiu locomoção peristáltica e escavação eficiente em sedimentos.',
+            summary: 'Oligochaeta e Hirudinea formam Clitellata (com clitelo produtor de casulo). Polychaeta marinhos geralmente têm parapódios com cerdas.'
+          },
+          {
+            num: 'Aula 07–08',
+            title: 'Arthropoda: Exoesqueleto e Ecdise',
+            practice: 'Prática — Diversidade de Artrópodes',
+            bib: 'Brusca et al. Cap. 20–24',
+            anatomy: 'Exoesqueleto quitinoso (impermeabilizado com ceras nos insetos), tagmose (cabeça, tórax e abdome ou cefalotórax e abdome), apêndices articulados e circulação aberta (hemocele).',
+            evolution: 'A combinação de exoesqueleto, asas (em Insecta) e metamorfose completa (holometabolia) fez dos artrópodes o filo mais diverso da Terra.',
+            summary: 'Crescimento por ecdise (muda) controlado pelo hormônio ecdisona. Subfilos principais: Chelicerata, Myriapoda, Crustacea e Hexapoda.'
+          }
+        ],
+        quiz: [
+          { level: 'facil', q: 'Qual estrutura celular gera o fluxo de água nas esponjas (Porifera)?', options: ['Cnidócitos', 'Coanócitos', 'Amebócitos', 'Pinacócitos'], ans: 1, exp: 'Os coanócitos possuem flagelo e colarinho de microvilosidades que bombeiam água e capturam alimento.' },
+          { level: 'facil', q: 'Qual é a principal função dos cnidócitos em águas-vivas e anêmonas?', options: ['Excreção de amônia', 'Defesa e captura de presas', 'Transporte de oxigênio', 'Sustentação calcária'], ans: 1, exp: 'Cnidócitos contêm o nematocisto, cápsula urticante disparada para capturar presas e defender o animal.' },
+          { level: 'facil', q: 'Os platelmintos (planárias e tênias) são animais:', options: ['Acelomados e triblásticos', 'Celomados e diblásticos', 'Pseudocelomados e radiais', 'Segmentados e deuterostômios'], ans: 0, exp: 'Platelmintos possuem três folhetos embrionários (triblásticos), mas não têm cavidade corporal (acelomados).' },
+          { level: 'facil', q: 'Qual estrutura alimentar é característica da maioria dos moluscos?', options: ['Rádula', 'Clitelo', 'Lanterna de Aristóteles', 'Coanócito'], ans: 0, exp: 'A rádula é uma língua raspadora quitinosa típica de Mollusca (ausente apenas nos bivalves).' },
+          { level: 'facil', q: 'O crescimento por mudas (ecdise) é típico de qual grande grupo?', options: ['Annelida e Mollusca', 'Nematoda e Arthropoda', 'Porifera e Cnidaria', 'Echinodermata e Chordata'], ans: 1, exp: 'Nematódeos e artrópodes pertencem ao clado Ecdysozoa e trocam sua cutícula/exoesqueleto para crescer.' },
+          { level: 'facil', q: 'Qual classe de Mollusca NÃO possui rádula?', options: ['Gastropoda', 'Cephalopoda', 'Bivalvia', 'Polyplacophora'], ans: 2, exp: 'Bivalves são filtradores que usam brânquias (ctenídios) para capturar partículas.' },
+          { level: 'facil', q: 'O que significa dizer que os anelídeos possuem metameria?', options: ['Têm concha espiralada', 'Corpo dividido em segmentos repetidos', 'Não possuem tecido muscular', 'São parasitas obrigatórios'], ans: 1, exp: 'Metameria é a repetição serial de segmentos e órgãos ao longo do eixo corporal.' },
+          { level: 'facil', q: 'Qual tipo de simetria predomina nos cnidários adultos?', options: ['Bilateral', 'Radial', 'Assimétrica', 'Pentarradial exclusiva'], ans: 1, exp: 'Cnidários (pólipos e medusas) exibem simetria radial.' },
+          { level: 'facil', q: 'O exoesqueleto dos artrópodes é composto principalmente por:', options: ['Celulose', 'Quitina', 'Queratina', 'Sílica'], ans: 1, exp: 'A quitina (polissacarídeo nitrogenado) forma a base do exoesqueleto de artrópodes.' },
+          { level: 'facil', q: 'Qual animal pertence ao subfilo Chelicerata?', options: ['Formiga', 'Aranha', 'Camarão', 'Centopeia'], ans: 1, exp: 'Aranhas, escorpiões e carrapatos possuem quelíceras e não têm antenas.' },
+          { level: 'medio', q: 'Na evolução dos planos corporais de Porifera, a sequência de maior eficiência de filtração é:', options: ['Lêucon → Sícon → Áscon', 'Áscon → Sícon → Lêucon', 'Sícon → Áscon → Lêucon', 'Áscon → Lêucon → Sícon'], ans: 1, exp: 'O tipo lêucon possui câmaras flageladas ramificadas que maximizam a superfície de coanócitos.' },
+          { level: 'medio', q: 'Qual é o sistema excretor típico dos platelmintos?', options: ['Metanefrídios', 'Túbulos de Malpighi', 'Protonefrídios (células-flama)', 'Glândulas antenais'], ans: 2, exp: 'Células-flama promovem filtração e osmorregulação em acelomados.' },
+          { level: 'medio', q: 'Por que os nematódeos se movimentam com ondulações laterais em "chicote"?', options: ['Possuem apenas musculatura longitudinal', 'Possuem parapódios ventrais', 'Possuem circulação fechada', 'Não possuem sistema nervoso'], ans: 0, exp: 'Sem musculatura circular, os músculos longitudinais atuam contra o esqueleto hidrostático (pseudoceloma).' },
+          { level: 'medio', q: 'Qual classe de Mollusca possui sistema circulatório fechado?', options: ['Bivalvia', 'Gastropoda', 'Cephalopoda', 'Monoplacophora'], ans: 2, exp: 'Polvos e lulas são predadores rápidos que necessitam de alta pressão sanguínea.' },
+          { level: 'medio', q: 'Em anelídeos oligoquetas, qual é a função do clitelo?', options: ['Locomoção aquática', 'Secreção de muco e formação do casulo dos ovos', 'Excreção de ureia', 'Digestão química'], ans: 1, exp: 'O clitelo é um anel glandular que atua na reprodução cruzada de minhocas e sanguessugas.' },
+          { level: 'medio', q: 'O sistema respiratório traqueal dos insetos leva oxigênio diretamente para:', options: ['As brânquias externas', 'Os tecidos e células via traqueolas', 'O coração dorsal', 'Os túbulos de Malpighi'], ans: 1, exp: 'As traqueias ramificam-se até as células, dispensando pigmentos respiratórios no sangue.' },
+          { level: 'medio', q: 'Qual estrutura excretora dos insetos atua associada ao trato digestório?', options: ['Protonefrídios', 'Túbulos de Malpighi', 'Nefrídios em J', 'Glândulas verdes'], ans: 1, exp: 'Os túbulos de Malpighi excretam ácido úrico, economizando água em ambientes terrestres.' },
+          { level: 'medio', q: 'Na classe Anthozoa (corais e anêmonas), qual fase do ciclo de vida está ausente?', options: ['Pólipo', 'Medusa', 'Larva plânula', 'Gameta'], ans: 1, exp: 'Antozoários nunca formam medusa livre-natante; vivem exclusivamente como pólipos.' },
+          { level: 'medio', q: 'Qual pigmento respiratório com cobre é comum na hemolinfa de muitos moluscos e crustáceos?', options: ['Hemoglobina', 'Hemocianina', 'Mioglobina', 'Clorofila'], ans: 1, exp: 'A hemocianina contém cobre e adquire coloração azulada quando oxigenada.' },
+          { level: 'medio', q: 'A torção de 180° da massa visceral durante o desenvolvimento é típica de:', options: ['Bivalvia', 'Gastropoda', 'Annelida', 'Chelicerata'], ans: 1, exp: 'A torção posiciona a cavidade do manto e o ânus sobre a cabeça nos gastrópodes.' },
+          { level: 'dificil', q: 'Em termos evolutivos, a principal vantagem do celoma verdadeiro nos anelídeos em relação aos acelomados é:', options: ['Permite digestão intracelular', 'Atua como esqueleto hidrostático eficiente e acomoda órgãos independentes da parede corporal', 'Elimina a necessidade de músculos', 'Impede a troca gasosa cutânea'], ans: 1, exp: 'O fluido celômico compartimentalizado permite contrações localizadas para escavação e maior complexidade orgânica.' },
+          { level: 'dificil', q: 'A hipótese moderna (Ecdysozoa × Lophotrochozoa) agrupa Annelida e Mollusca em Lophotrochozoa com base principalmente em:', options: ['Presença de exoesqueleto', 'Dados moleculares e presença de larva trocófora (ou lofóforo)', 'Simetria radial secundária', 'Ausência de clivagem espiral'], ans: 1, exp: 'Análises filogenômicas e a larva trocófora unem anelídeos e moluscos em Lophotrochozoa.' },
+          { level: 'dificil', q: 'Nos insetos holometábolos, qual a grande vantagem evolutiva do estágio larval distinto do adulto?', options: ['Reduz a competição intraespecífica por alimento e habitat entre jovens e adultos', 'Permite reprodução já na fase de ovo', 'Elimina a necessidade de ecdise', 'Diminui a taxa metabólica de adultos'], ans: 0, exp: 'Larvas e adultos frequentemente exploram nichos ecológicos completamente diferentes.' },
+          { level: 'dificil', q: 'Qual hormônio desencadeia diretamente o processo de ecdise nos artrópodes?', options: ['Insulina', 'Ecdisona', 'Adrenalina', 'Prolactina'], ans: 1, exp: 'A ecdisona (hormônio esteroide produzido pelas glândulas protorácicas) estimula a apólise e a nova cutícula.' },
+          { level: 'dificil', q: 'Por que a circulação fechada dos cefalópodes foi crucial para a sua evolução?', options: ['Permitiu abandonar a água doce', 'Sustentou altas taxas metabólicas para natação ativa e grande cérebro', 'Substituiu os rins', 'Reduziu a necessidade de oxigênio'], ans: 1, exp: 'A circulação fechada com corações branquiais garante rápida entrega de O₂ aos músculos e ao sistema nervoso.' },
+          { level: 'dificil', q: 'Os hexápodes (insetos) são filogeneticamente mais próximos de qual grupo de artrópodes?', options: ['Chelicerata', 'Crustacea (formando Pancrustacea)', 'Myriapoda', 'Trilobita'], ans: 1, exp: 'Estudos moleculares sustentam que insetos evoluíram a partir de um ancestral crustáceo (clado Pancrustacea).' },
+          { level: 'dificil', q: 'Qual característica distingue os metanefrídios dos protonefrídios?', options: ['Metanefrídios têm funil ciliado (nefróstoma) aberto para o celoma', 'Metanefrídios são fechados em fundo cego', 'Protonefrídios só ocorrem em vertebrados', 'Metanefrídios não possuem túbulos'], ans: 0, exp: 'O nefróstoma coleta fluido diretamente do celoma para reabsorção e excreção seletiva.' },
+          { level: 'dificil', q: 'Em Porifera, a classe Hexactinellida diferencia-se por apresentar:', options: ['Espículas silicosas de seis raios e tecidos sinciciais', 'Espículas exclusivamente de carbonato de cálcio', 'Fibras apenas de espongina', 'Simetria bilateral'], ans: 0, exp: 'As esponjas de vidro têm esqueleto de sílica hexarradiado e organização sincicial.' },
+          { level: 'dificil', q: 'O desenvolvimento em espiral e determinado (em mosaico) é típico de:', options: ['Deuterostomia', 'Muitos Protostomia (Spiralia)', 'Porifera', 'Cnidaria'], ans: 1, exp: 'Anelídeos e moluscos exibem clivagem espiral holoblástica com destino celular precoce.' },
+          { level: 'dificil', q: 'A presença de células intersticiais pluripotentes em Cnidaria garante:', options: ['Alta capacidade regenerativa e reposição de cnidócitos', 'Formação de concha calcária', 'Digestão exclusivamente extracelular', 'Natação por propulsão a jato com sifão'], ans: 0, exp: 'Células intersticiais diferenciam-se em cnidócitos, gametas e neurônios conforme a necessidade.' },
+          { level: 'dificil', q: 'A evolução do pé modificado em braços/tentáculos com ventosas e sifão em Cephalopoda está ligada a:', options: ['Vida séssil bentônica', 'Locomoção por propulsão a jato e predação ativa', 'Filtração de fitoplâncton', 'Parasitismo intestinal'], ans: 1, exp: 'A cavidade do manto e o sifão exalam água sob pressão, impulsionando o animal.' }
+        ],
+        matchPairs: [
+          { left: 'Porifera', right: 'Coanócitos e espículas' },
+          { left: 'Cnidaria', right: 'Cnidócitos / nematocistos' },
+          { left: 'Annelida', right: 'Metameria e metanefrídios' },
+          { left: 'Arthropoda', right: 'Exoesqueleto quitinoso e ecdise' }
+        ],
+        tfStatements: [
+          { text: 'Nematódeos possuem musculatura circular e longitudinal bem desenvolvidas.', ans: false, exp: 'Falso! Nematódeos têm apenas musculatura longitudinal, por isso se movem em chicote.' },
+          { text: 'Cefalópodes possuem sistema circulatório fechado e alta cefalização.', ans: true, exp: 'Verdadeiro! Polvos e lulas são predadores ativos com circulação fechada e olhos complexos.' },
+          { text: 'O clitelo está presente em todas as poliquetas marinhas.', ans: false, exp: 'Falso! O clitelo é característico de Clitellata (oligoquetas e sanguessugas).' }
+        ]
+      },
+
+      zoo2: {
+        id: 'zoo2',
+        name: 'Zoologia II',
+        code: 'Deuterostomia e Vertebrados',
+        icon: '🐸',
+        color: '#059669',
+        badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        borderClass: 'border-emerald-200 dark:border-emerald-800/60',
+        professors: 'Dra. Adriana Valente de Araujo e Dr. Maron Galliez',
+        schedule: 'Segunda-feira (13h00–18h00) | Sala 207 e Lab. 106',
+        formula: 'Nota Final = (P1 + P2 + P3 + TF + AC) / 5  |  P Teórica peso 2, P Prática peso 1 | Média ≥ 6,0',
+        ementa: 'Baseada em Pough, Janis & Heiser (4ª ed., 2008): Diversidade, sistemática filogenética e evolução dos Vertebrata (Craniata). Comparação entre não-amniotas (peixes e anfíbios) e amniotas (Sauropsida — Testudinia, Lepidosauria, Crocodilia e Aves — e Synapsida).',
+        bibliography: 'Pough, Janis & Heiser (2008) A Vida dos Vertebrados (4ª Ed., Atheneu); Brusca et al. (2018); Hickman et al. (2016) Princípios Integrados de Zoologia (16ª Ed.).',
+        lessons: [
+          {
+            num: 'Aula 01–02',
+            title: 'Deuterostomia, Sistemática Filogenética e Echinodermata',
+            practice: 'Prática 1 — Echinodermata',
+            bib: 'Pough et al. Cap. 1 e 2 | Brusca et al. Cap. 26–27',
+            anatomy: 'Equinodermos apresentam simetria pentarradial secundária (larva bilateral), endoesqueleto calcário mesodérmico e sistema hidrovascular (ambulacrário) com pés ambulacrários.',
+            evolution: 'Cladística rigorosa: somente grupos monofiléticos (ancestral + todos os descendentes) são válidos. Termos como "peixes" e "répteis" tradicionais são parafiléticos.',
+            summary: 'Deuterostomia (boca secundária, blastóporo origina o ânus) reúne Echinodermata, Hemichordata e Chordata.'
+          },
+          {
+            num: 'Aula 03',
+            title: 'Chordata Basais e Origem dos Craniata',
+            practice: 'Prática 2 — Pedomorfose',
+            bib: 'Pough et al. Cap. 2 (Fig. 2-2 a 2-5)',
+            anatomy: 'As 5 sinapomorfias de Chordata: notocorda, tubo neural dorsal oco, fendas faríngeas, endóstilo (homólogo à tireoide) e cauda pós-anal muscular.',
+            evolution: 'Nos Craniata surgem duplicação dos genes Hox, crista neural (que origina ossos da face, gânglios e dentina), placodes epidérmicos e encéfalo tripartido.',
+            summary: 'A transição de filtrador séssil para predador ativo exigiu maior capacidade sensorial e metabólica (faringe muscularizada e coração com câmaras).'
+          },
+          {
+            num: 'Aulas 04a / 04b',
+            title: 'Agnatos, "Ostracodermes" e Origem dos Gnathostomata',
+            practice: 'Prática 3 — Diversidade de Peixes',
+            bib: 'Pough et al. Cap. 3 e 4 (Mallatt, Fig. 3-13; Fig. 4-2)',
+            anatomy: 'Brânquias com troca por contracorrente nas lamelas secundárias. Chondrichthyes usam fígado oleoso para flutuabilidade; Osteichthyes possuem bexiga natatória (fisóstoma ou fisóclista).',
+            evolution: 'Hipótese de Mallatt: a musculatura do 1º arco branquial foi selecionada primeiro para ventilação forçada das brânquias, depois sendo cooptada para formar as maxilas.',
+            summary: 'Ostracodermes fósseis já possuíam armadura dérmica. Sarcopterygii (nadadeiras lobadas) são o grupo-irmão direto dos Tetrapoda.'
+          },
+          {
+            num: 'Aula 05–06',
+            title: 'Transição Água–Terra, Tetrapoda e Lissamphibia',
+            practice: 'Prática 4 — Amphibia',
+            bib: 'Pough et al. Cap. 8, 9 e 10',
+            anatomy: 'Membros com carpais, tarsais e dígitos; cintura pélvica ligada à coluna vertebral. Em Lissamphibia: pele nua, glândulas mucosas e serosas, respiração cutânea e coração com 3 câmaras.',
+            evolution: 'O ar tem menor densidade e viscosidade, mas muito mais O₂ que a água. A conquista terrestre exigiu sustentação contra a gravidade, prevenção de dessecação e audição (osso estribo).',
+            summary: 'Três ordens viventes: Anura (sapos, rãs e pererecas), Urodela (salamandras) e Gymnophiona (cecílias/cobras-cegas), todos não-amniotas.'
+          },
+          {
+            num: 'Aulas 07a / 07b',
+            title: 'Amniota e Sauropsida: Testudinia, Lepidosauria e Crocodilia',
+            practice: 'Práticas 5 e 6 — Reptilia',
+            bib: 'Pough et al. Cap. 11, 12, 13 e 16',
+            anatomy: 'Ovo amniótico com 4 anexos (âmnio, cório, alantoide e saco vitelínico), pele com beta-queratina e rim metanéfrico (ácido úrico). Testudinia têm cinturas internas às costelas.',
+            evolution: 'A independência da água para reprodução permitiu radiação continental em Sauropsida (diapsídeos) e Synapsida (sinapsídeos).',
+            summary: 'Archosauria reúne crocodilianos, pterossauros e dinossauros (incluindo as aves). Lepidosauria reúne tuatara, lagartos e serpentes.'
+          },
+          {
+            num: 'Aulas 08a / 08b',
+            title: 'Dinossauros Terópodes e Especializações das Aves',
+            practice: 'Prática 7 — Aves',
+            bib: 'Pough et al. Cap. 16 e 17',
+            anatomy: 'Ossos pneumáticos, esterno com quilha, fúrcula, sacos aéreos e pulmão com fluxo unidirecional (parabrônquios). Coração tetracavitário com dupla circulação completa.',
+            evolution: 'Na sistemática filogenética, Aves são dinossauros terópodes (Saurischia). Penas evoluíram primeiro para isolamento térmico e exibição, sendo depois exaptadas ao voo.',
+            summary: 'A endotermia e o fluxo aéreo unidirecional sustentam o alto custo energético do voo ativo.'
+          },
+          {
+            num: 'Aulas 09a / 09b',
+            title: 'Linhagem Synapsida e Classe Mammalia',
+            practice: 'Prática 8 — Mammalia',
+            bib: 'Pough et al. Cap. 18, 20 e 21',
+            anatomy: 'Pelos, glândulas mamárias, diafragma muscular, dentição heterodonte e três ossículos na orelha média (martelo, bigorna e estribo).',
+            evolution: 'Única fenestra temporal inferior (Synapsida). Os ossos pós-dentários (articular e quadrado) migraram para a orelha média.',
+            summary: 'Monotremata (ovíparos), Marsupialia (nascimento precoce e marsúpio) e Eutheria (placenta complexa).'
+          }
+        ],
+        quiz: [
+          { level: 'facil', q: 'Qual destas é uma das 5 sinapomorfias de Chordata?', options: ['Exoesqueleto quitinoso', 'Notocorda', 'Rádula', 'Cnidócito'], ans: 1, exp: 'As 5 sinapomorfias são: notocorda, tubo neural dorsal oco, fendas faríngeas, endóstilo e cauda pós-anal.' },
+          { level: 'facil', q: 'O endóstilo dos cordados basais é homólogo a qual glândula dos vertebrados?', options: ['Hipófise', 'Tireoide', 'Adrenal', 'Pâncreas'], ans: 1, exp: 'Ambos fixam iodo e participam da regulação metabólica.' },
+          { level: 'facil', q: 'Quantas câmaras possui o coração das aves e dos mamíferos?', options: ['2', '3', '4', '5'], ans: 2, exp: 'O coração tetracavitário separa completamente sangue arterial e venoso, sustentando a endotermia.' },
+          { level: 'facil', q: 'Qual classe de vertebrados inclui sapos, salamandras e cecílias?', options: ['Lepidosauria', 'Lissamphibia', 'Testudinia', 'Chondrichthyes'], ans: 1, exp: 'Lissamphibia reúne Anura, Urodela e Gymnophiona.' },
+          { level: 'facil', q: 'Qual anexo embrionário do ovo amniótico protege o embrião contra choques mecânicos e dessecação?', options: ['Âmnio', 'Alantoide', 'Saco vitelínico', 'Albúmen externo'], ans: 0, exp: 'O âmnio envolve o embrião em uma bolsa cheia de líquido amniótico.' },
+          { level: 'facil', q: 'As nadadeiras lobadas precursoras dos membros de Tetrapoda pertencem a:', options: ['Actinopterygii', 'Sarcopterygii', 'Chondrichthyes', 'Petromyzontida'], ans: 1, exp: 'Sarcopterygii possuem nadadeiras carnosas sustentadas por ossos internos.' },
+          { level: 'facil', q: 'Qual é o principal órgão de flutuabilidade dos tubarões (Chondrichthyes)?', options: ['Bexiga natatória', 'Fígado rico em óleo (esqualeno)', 'Sacos aéreos', 'Pulmão dorsal'], ans: 1, exp: 'Tubarões não têm bexiga natatória; o fígado oleoso reduz sua densidade corporal.' },
+          { level: 'facil', q: 'Na terminologia filogenética atual (Pough, 4ª ed.), as Aves são classificadas dentro de:', options: ['Synapsida', 'Lissamphibia', 'Archosauria (dinossauros terópodes)', 'Lepidosauria'], ans: 2, exp: 'Aves são dinossauros terópodes viventes, inseridas em Archosauria e Sauropsida.' },
+          { level: 'facil', q: 'Qual característica define o crânio Synapsida?', options: ['Nenhuma fenestra temporal', 'Uma única fenestra temporal inferior', 'Duas fenestras temporais', 'Três fenestras temporais'], ans: 1, exp: 'Synapsida (linhagem dos mamíferos) possui uma fenestra temporal inferior atrás da órbita.' },
+          { level: 'facil', q: 'Qual estrutura permite a respiração contínua e altamente eficiente nos pulmões das aves?', options: ['Diafragma muscular', 'Sacos aéreos com fluxo unidirecional', 'Brânquias internas', 'Pele permeável'], ans: 1, exp: 'Os sacos aéreos atuam como foles, mantendo o fluxo de ar em sentido único nos parabrônquios.' },
+          { level: 'medio', q: 'Segundo a hipótese de Mallatt (Pough et al.), a origem das maxilas em Gnathostomata está ligada inicialmente a:', options: ['Mastigação de sementes duras', 'Ventilação forçada das brânquias', 'Defesa contra radiação UV', 'Sustentação pulmonar'], ans: 1, exp: 'O 1º arco branquial foi selecionado primeiro para bombear água pelas brânquias.' },
+          { level: 'medio', q: 'Qual anexo embrionário do ovo amniótico armazena resíduos nitrogenados (ácido úrico)?', options: ['Âmnio', 'Alantoide', 'Saco vitelínico', 'Cório'], ans: 1, exp: 'O alantoide acumula ácido úrico pouco tóxico e auxilia nas trocas gasosas junto ao cório.' },
+          { level: 'medio', q: 'Por que a troca por contracorrente nas brânquias é mais eficiente que o fluxo concorrente?', options: ['Água e sangue fluem juntos', 'Mantém gradiente de O₂ ao longo de toda a lamela', 'Impede perda de CO₂', 'Dispensa hemoglobina'], ans: 1, exp: 'O sangue sempre encontra água com maior pressão parcial de O₂, extraindo mais de 80% do gás.' },
+          { level: 'medio', q: 'Em Testudinia (tartarugas e jabutis), onde ficam localizadas as cinturas peitoral e pélvica?', options: ['Externas às costelas', 'Internas às costelas fundidas na carapaça', 'Na cabeça', 'Livres na cauda'], ans: 1, exp: 'Uma característica única das tartarugas é ter as cinturas dentro da caixa torácica (carapaça).' },
+          { level: 'medio', q: 'Qual tipo de queratina rígida é encontrada nas escamas de Sauropsida e penas das aves?', options: ['Alfa-queratina', 'Beta-queratina', 'Colágeno tipo I', 'Quitina'], ans: 1, exp: 'A beta-queratina forma escamas epidérmicas de répteis, garras, bicos e penas.' },
+          { level: 'medio', q: 'Em relação aos genes Hox, qual evento genético marcou a origem dos Craniata/Vertebrata?', options: ['Perda total dos genes Hox', 'Duplicação do complexo Hox', 'Substituição por DNA circular', 'Fusão de todos os cromossomos'], ans: 1, exp: 'A duplicação dos genes Hox permitiu maior complexidade craniana e regionalização axial.' },
+          { level: 'medio', q: 'A crista neural embrionária dos vertebrados origina diretamente:', options: ['Notocorda e intestino', 'Gânglios nervosos, dentina e ossos da face', 'Somente hemácias', 'Apenas músculos da cauda'], ans: 1, exp: 'A crista neural é chamada de "4º folheto embrionário" dos vertebrados pela diversidade de tecidos que forma.' },
+          { level: 'medio', q: 'Peixes ósseos cuja bexiga natatória permanece conectada ao esôfago são chamados de:', options: ['Fisóclistos', 'Fisóstomos', 'Agnatos', 'Placodermes'], ans: 1, exp: 'Fisóstomos (como carpas) engolem ar diretamente para regular a bexiga natatória.' },
+          { level: 'medio', q: 'Qual é o principal composto nitrogenado excretado por répteis e aves (adaptação à economia de água)?', options: ['Amônia', 'Ureia', 'Ácido úrico', 'Creatina'], ans: 2, exp: 'O ácido úrico é insolúvel em água e excretado em pasta semi-sólida, poupando água.' },
+          { level: 'medio', q: 'Qual inovação auditiva facilitou a captação de sons aéreos nos primeiros Tetrapoda?', options: ['Estribo (columela) transmitindo vibrações do tímpano', 'Linha lateral na pele', 'Ampolas de Lorenzini', 'Sacos aéreos'], ans: 0, exp: 'A hiomandíbula dos peixes modificou-se no estribo, conduzindo vibrações sonoras ao ouvido interno.' },
+          { level: 'dificil', q: 'Por que o grupo tradicional "Reptilia" (excluindo aves) é considerado parafilético?', options: ['Porque inclui mamíferos', 'Porque não inclui todos os descendentes do ancestral comum (deixa as aves de fora)', 'Porque não tem fósseis', 'Porque todos são aquáticos'], ans: 1, exp: 'Para ser monofilético, Sauropsida/Reptilia precisa incluir as aves.' },
+          { level: 'dificil', q: 'Qual foi a provável função primordial das primeiras penas em dinossauros terópodes não-aves?', options: ['Voo planado oceânico', 'Isolamento térmico e exibição sexual', 'Natação subaquática', 'Proteção contra veneno'], ans: 1, exp: 'Fósseis com protoplumas em animais que não voavam confirmam exaptação posterior para o voo.' },
+          { level: 'dificil', q: 'Em peixes, o que caracteriza a válvula espiral presente no intestino dos Chondrichthyes?', options: ['Aumenta a superfície de absorção sem alongar demais o intestino', 'Bombeia sangue para o coração', 'Secreta esmalte dentário', 'Armazena oxigênio'], ans: 0, exp: 'A válvula espiral amplia a área absortiva economizando espaço na cavidade abdominal.' },
+          { level: 'dificil', q: 'As ampolas de Lorenzini em tubarões e raias são especializadas em:', options: ['Detecção de campos elétricos fracos gerados por presas', 'Equilíbrio hidrostático', 'Digestão enzimática', 'Excreção de sais'], ans: 0, exp: 'Esses eletrorreceptores permitem detectar presas mesmo enterradas na areia.' },
+          { level: 'dificil', q: 'A glândula retal dos Chondrichthyes atua em conjunto com os rins para:', options: ['Excretar excesso de sal (NaCl) em meio marinho', 'Produzir bile', 'Formar ureia', 'Armazenar glicogênio'], ans: 0, exp: 'Tubarões retêm ureia/TMAO para osmorregulação e excretam o excesso de NaCl pela glândula retal.' },
+          { level: 'dificil', q: 'A pedomorfose em anfíbios (como no axolote, Ambystoma mexicanum) consiste em:', options: ['Atingir maturidade sexual mantendo características larvais (como brânquias externas)', 'Perder as pernas na fase adulta', 'Formar ovo amniótico', 'Tornar-se endotérmico'], ans: 0, exp: 'É um exemplo clássico de heterocronia evolutiva.' },
+          { level: 'dificil', q: 'Qual é a principal diferença biomecânica entre o crânio cinético das serpentes e o dos mamíferos?', options: ['Serpentes têm ossos cranianos móveis com articulação frouxa para engolir presas grandes', 'Mamíferos têm ossos do crânio soltos', 'Serpentes não têm mandíbula inferior', 'Mamíferos possuem quadrado articulado ao articular'], ans: 0, exp: 'A cinese craniana e a sínfise mandibular elástica permitem ampla abertura bucal em serpentes.' },
+          { level: 'dificil', q: 'O forame de Panizza nos crocodilianos permite:', options: ['Desvio de sangue entre as aortas durante o mergulho prolongado', 'Troca gasosa direta pela pele', 'Passagem do nervo óptico', 'Secreção de muco nasal'], ans: 0, exp: 'Durante a apneia, o sangue pode desviar dos pulmões para otimizar o uso de oxigênio.' },
+          { level: 'dificil', q: 'O rim metanéfrico dos amniotas diferencia-se do mesonéfrico dos não-amniotas principalmente por:', options: ['Maior capacidade de concentrar urina e reabsorver água', 'Não possuir néfrons', 'Excretar apenas amônia', 'Localizar-se na cabeça'], ans: 0, exp: 'É uma adaptação essencial à vida terrestre em ambientes secos.' },
+          { level: 'dificil', q: 'No contexto de Pough et al., os "ostracodermes" são descritos como:', options: ['Um agrupamento parafilético de vertebrados basais sem maxilas e com armadura dérmica', 'O grupo-irmão das aves', 'Os primeiros mamíferos placentários', 'Peixes cartilaginosos atuais'], ans: 0, exp: 'Ostracodermes abrangem várias linhagens fósseis de agnatos couraçados do Paleozoico.' },
+          { level: 'dificil', q: 'A evolução da articulação mandibular dentário–esquamosal nos mamíferos liberou quais ossos para a orelha média?', options: ['Articular (martelo) e quadrado (bigorna)', 'Fêmur e tíbia', 'Hioide e atlas', 'Escápula e úmero'], ans: 0, exp: 'Essa transição é um dos exemplos mais bem documentados no registro fóssil dos Synapsida.' }
+        ],
+        matchPairs: [
+          { left: 'Craniata', right: 'Crista neural e genes Hox duplicados' },
+          { left: 'Gnathostomata', right: 'Maxilas (1º arco branquial)' },
+          { left: 'Lissamphibia', right: 'Pele nua permeável e não-amniotas' },
+          { left: 'Synapsida', right: 'Única fenestra temporal inferior' }
+        ],
+        tfStatements: [
+          { text: 'O endóstilo dos cefalocordados é homólogo à glândula tireoide dos vertebrados.', ans: true, exp: 'Verdadeiro! Ambos secretam substâncias iodadas relacionadas ao metabolismo.' },
+          { text: 'Testudinia (tartarugas) possuem as cinturas peitoral e pélvica externas às costelas.', ans: false, exp: 'Falso! As cinturas das tartarugas ficam internas às costelas fundidas na carapaça.' },
+          { text: 'As penas provavelmente surgiram inicialmente para isolamento térmico, antes do voo.', ans: true, exp: 'Verdadeiro! Diversos dinossauros não-aves apresentavam protoplumas/penas sem capacidade de voo.' }
+        ]
+      },
+
+      masto: {
+        id: 'masto',
+        name: 'Mastozoologia',
+        code: 'Mamíferos',
+        icon: '🦇',
+        color: '#b45309',
+        badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        borderClass: 'border-amber-200 dark:border-amber-800/60',
+        professors: 'Dr. Maron Galliez e equipe — IFRJ',
+        schedule: 'Aulas Teóricas, Laboratório de Crânios e Campo',
+        formula: 'Média = (Provas + Relatório de Campo + Identificação de Crânios) / N',
+        ementa: 'Evolução da linhagem Synapsida até Mammalia, anatomia comparada (crânio, dentição e ouvido médio), diversidade das ordens brasileiras e métodos de amostragem em campo.',
+        bibliography: 'Reis et al. (2011) Mamíferos do Brasil (2ª ed.); Pough, Janis & Heiser (2008) Cap. 18–23; Paglia et al. (2012).',
+        lessons: [
+          {
+            num: 'Aula 01',
+            title: 'De Synapsida a Mammalia: Ouvido Médio',
+            practice: 'Prática — Crânios Comparados',
+            bib: 'Pough et al. Cap. 18',
+            anatomy: 'Mandíbula formada por um único osso (dentário) articulando com o esquamosal. Ouvido médio com três ossículos: martelo (articular), bigorna (quadrado) e estribo.',
+            evolution: 'A miniaturização dos primeiros mamíferos noturnos favoreceu audição de alta frequência e endotermia sustentada por pelos e palato secundário.',
+            summary: 'O palato secundário ósseo permite respirar e mastigar/mamar ao mesmo tempo.'
+          },
+          {
+            num: 'Aula 02',
+            title: 'Dentição Heterodonte e Molar Tribosfênico',
+            practice: 'Prática — Fórmulas Dentárias',
+            bib: 'Pough et al. Cap. 20',
+            anatomy: 'Incisivos, caninos, pré-molares e molares diferenciados. Carnívoros têm dentes carniceiros (P4/m1); roedores têm diastema e incisivos de crescimento contínuo.',
+            evolution: 'A oclusão precisa (dentição difiodonte) permite mastigação eficiente e aproveitamento máximo de energia para manter a endotermia.',
+            summary: 'A fórmula dentária (ex.: I 3/3, C 1/1, P 4/4, M 2/3) é diagnóstica para identificar ordens e espécies em crânios.'
+          },
+          {
+            num: 'Aula 03',
+            title: 'Ordens Brasileiras: Didelphimorphia e Chiroptera',
+            practice: 'Prática — Chaves de Identificação',
+            bib: 'Reis et al. (2011)',
+            anatomy: 'Didelphimorphia: marsúpio ou pregas abdominais, polegar opositor no pé e cauda preênsil. Chiroptera: asa (patágio) sustentada pelos dígitos alongados da mão.',
+            evolution: 'Chiroptera são os únicos mamíferos com voo verdadeiro; ecolocalização permitiu explorar o nicho noturno de insetos voadores.',
+            summary: 'O Brasil abriga mais de 700 espécies de mamíferos, sendo Rodentia e Chiroptera as ordens mais ricas.'
+          },
+          {
+            num: 'Aula 04',
+            title: 'Técnicas de Campo e Ética em Mastozoologia',
+            practice: 'Prática — Armadilhas e CMR',
+            bib: 'Sikes et al. / CFBio',
+            anatomy: 'Morfometria de campo: comprimento corpo-cauda, pé, orelha e antebraço (essencial em morcegos).',
+            evolution: 'Estudos de ecologia populacional e genética da conservação dependem de amostragem padronizada com baixo impacto ao bem-estar animal.',
+            summary: 'Captura-Marcação-Recaptura (CMR) com armadilhas Sherman/Tomahawk, redes de neblina (mist nets) e armadilhas fotográficas.'
+          }
+        ],
+        quiz: [
+          { level: 'facil', q: 'Qual característica é exclusiva dos mamíferos entre os vertebrados viventes?', options: ['Escamas dérmicas', 'Glândulas mamárias e pelos', 'Pulmões alveolares apenas', 'Endotermia'], ans: 1, exp: 'Aves também são endotérmicas, mas pelos e glândulas mamárias são exclusivos de Mammalia.' },
+          { level: 'facil', q: 'Qual ordem de mamíferos é a única capaz de realizar voo verdadeiro?', options: ['Rodentia', 'Chiroptera', 'Didelphimorphia', 'Primates'], ans: 1, exp: 'Os morcegos (Chiroptera) voam ativamente com o patágio.' },
+          { level: 'facil', q: 'Qual tipo de dentição apresenta incisivos, caninos, pré-molares e molares?', options: ['Homodonte', 'Heterodonte', 'Polifiodonte', 'Acrodonte'], ans: 1, exp: 'Mamíferos têm dentição heterodonte (dentes com formas e funções diferentes).' },
+          { level: 'facil', q: 'O ornitorrinco e a equidna pertencem a qual grupo de mamíferos?', options: ['Monotremata', 'Marsupialia', 'Eutheria', 'Xenarthra'], ans: 0, exp: 'Monotremados são mamíferos ovíparos.' },
+          { level: 'facil', q: 'Qual armadilha é amplamente usada para capturar pequenos roedores e marsupiais vivos?', options: ['Rede de neblina', 'Armadilha Sherman', 'Tarrafa', 'Rede entomológica'], ans: 1, exp: 'Armadilhas Sherman (e Tomahawk para médios) permitem captura sem ferir o animal.' },
+          { level: 'facil', q: 'O espaço sem dentes entre os incisivos e os pré-molares nos roedores chama-se:', options: ['Forame', 'Diastema', 'Quilha', 'Sínfise'], ans: 1, exp: 'O diastema é diagnóstico de Rodentia e Lagomorpha.' },
+          { level: 'facil', q: 'Qual estrutura muscular separa o tórax do abdome e auxilia a respiração nos mamíferos?', options: ['Bexiga natatória', 'Diafragma', 'Clitelo', 'Saco aéreo'], ans: 1, exp: 'O diafragma aumenta o volume torácico na inspiração.' },
+          { level: 'facil', q: 'Os gambás brasileiros (Didelphis) pertencem à ordem:', options: ['Rodentia', 'Didelphimorphia', 'Carnivora', 'Artiodactyla'], ans: 1, exp: 'São marsupiais neotropicais.' },
+          { level: 'facil', q: 'Quantas espécies de mamíferos existem aproximadamente no Brasil?', options: ['Cerca de 50', 'Mais de 700', 'Mais de 10.000', 'Cerca de 120'], ans: 1, exp: 'O Brasil é um dos países mais ricos em mamíferos no mundo.' },
+          { level: 'facil', q: 'A anta (Tapirus terrestris) pertence a qual ordem de mamíferos?', options: ['Perissodactyla', 'Artiodactyla', 'Carnivora', 'Rodentia'], ans: 0, exp: 'Antas são perissodáctilos (número ímpar de dedos funcionais apoiados no solo).' },
+          { level: 'medio', q: 'Quais ossos pós-dentários de Synapsida originaram martelo e bigorna na orelha média?', options: ['Articular e quadrado', 'Hioide e espiráculo', 'Nasal e frontal', 'Fêmur e tíbia'], ans: 0, exp: 'Articular → martelo; quadrado → bigorna.' },
+          { level: 'medio', q: 'Nos carnívoros (Carnivora), os dentes carniceiros são formados por:', options: ['Incisivo 1 / canino', 'Pré-molar superior 4 (P4) e molar inferior 1 (m1)', 'Apenas molares traseiros', 'Caninos duplos'], ans: 1, exp: 'O par P4/m1 atua como tesoura para cortar carne.' },
+          { level: 'medio', q: 'Qual medida morfométrica é essencial para identificar espécies de morcegos em campo?', options: ['Comprimento do antebraço', 'Número de garras do pé', 'Cor da íris', 'Peso do fígado'], ans: 0, exp: 'O comprimento do antebraço é usado diretamente nas chaves de identificação de Chiroptera.' },
+          { level: 'medio', q: 'Qual ordem reúne tamanduás, preguiças e tatus?', options: ['Xenarthra', 'Rodentia', 'Cetartiodactyla', 'Primates'], ans: 0, exp: 'Xenarthra possui articulações extras (xenartroses) nas vértebras lombares.' },
+          { level: 'medio', q: 'Qual a principal função do palato secundário ósseo nos mamíferos?', options: ['Permitir respirar enquanto mastiga ou mama', 'Reduzir o tamanho do cérebro', 'Sustentar as asas', 'Excretar sais'], ans: 0, exp: 'Separa a cavidade nasal da bucal.' },
+          { level: 'medio', q: 'Em estudos de CMR (Captura-Marcação-Recaptura), qual é o objetivo principal?', options: ['Estimar o tamanho e densidade populacional', 'Aumentar a predação', 'Substituir armadilhas fotográficas', 'Coletar apenas fósseis'], ans: 0, exp: 'A proporção de recapturados permite estimar a população.' },
+          { level: 'medio', q: 'Os lagomorfos (coelhos e lebres) diferenciam-se dos roedores por possuírem:', options: ['Um segundo par de pequenos incisivos superiores (dentes em pino)', 'Caninos gigantes', 'Ausência de diastema', 'Apenas molares'], ans: 0, exp: 'Lagomorpha têm dois pares de incisivos superiores.' },
+          { level: 'medio', q: 'O que significa dizer que a dentição dos mamíferos é difiodonte?', options: ['Troca de dentes infinitas vezes', 'Duas gerações dentárias (decídua/leite e permanente)', 'Apenas uma geração dentária', 'Sem dentes'], ans: 1, exp: 'Ao contrário de répteis polifiodontes, mamíferos têm apenas duas dentições.' },
+          { level: 'medio', q: 'Qual estrutura cerebral exclusiva dos mamíferos conecta os hemisférios cerebrais?', options: ['Corpo caloso (em Eutheria)', 'Cerebelo', 'Bulbo', 'Medula'], ans: 0, exp: 'O corpo caloso integra rapidamente a comunicação entre os hemisférios nos eutérios.' },
+          { level: 'medio', q: 'Na ecolocalização dos morcegos, o trago na orelha auxilia em:', options: ['Direcionar ondas sonoras e localizar presas no espaço 3D', 'Produzir leite', 'Armazenar gordura', 'Regular temperatura'], ans: 0, exp: 'O trago atua na recepção fina dos ecos refletidos.' },
+          { level: 'dificil', q: 'Qual foi o papel ecológico mais provável dos primeiros mamíferos mesozoicos?', options: ['Pequenos animais noturnos insetívoros', 'Grandes herbívoros diurnos', 'Predadores marinhos gigantes', 'Voadores oceânicos'], ans: 0, exp: 'A competição/predação por dinossauros restringiu os primeiros mamíferos ao nicho noturno.' },
+          { level: 'dificil', q: 'A mandíbula exclusiva de Mammalia é formada por qual único osso?', options: ['Dentário', 'Angular', 'Articular', 'Quadrado'], ans: 0, exp: 'Os outros ossos reduziram-se e migraram para a orelha média ou desapareceram.' },
+          { level: 'dificil', q: 'O molar tribosfênico dos mamíferos terianos permitia:', options: ['Cortar e triturar alimento simultaneamente (ação de pilão)', 'Apenas perfurar ossos', 'Filtrar plâncton', 'Raspar algas'], ans: 0, exp: 'Aumentou muito a eficiência mecânica da mastigação.' },
+          { level: 'dificil', q: 'Em Xenarthra, o nome do grupo refere-se a:', options: ['Articulações vertebrais acessórias (xenartroses)', 'Dentes em forma de tesoura', 'Ausência de garras', 'Presença de casco'], ans: 0, exp: 'Dão maior firmeza lombar para escavação (tatus) ou postura (tamanduás).' },
+          { level: 'dificil', q: 'A principal diferença fisiológica entre a reprodução de Marsupialia e Eutheria é:', options: ['Marsupiais têm gestação muito curta e longa lactação no marsúpio/tetos', 'Marsupiais botam ovos com casca', 'Eutérios não têm placenta', 'Marsupiais não têm glândulas mamárias'], ans: 0, exp: 'Filhotes marsupiais nascem muito altriciais e completam o desenvolvimento fora do útero.' },
+          { level: 'dificil', q: 'As redes de neblina (mist nets) são tipicamente posicionadas próximas a:', options: ['Corpos d’água, trilhas e bordas de mata ao entardecer', 'Campos abertos ao meio-dia', 'Fundo de rios', 'Topo de morros sem vegetação'], ans: 0, exp: 'São corredores naturais de voo e forrageio de morcegos.' },
+          { level: 'dificil', q: 'A glândula odorífera dos mamíferos (ex.: gambás e mustelídeos) evoluiu principalmente para:', options: ['Comunicação intraespecífica, marcação territorial e defesa', 'Digestão química', 'Termorregulação aérea', 'Flutuabilidade'], ans: 0, exp: 'O olfato é um dos sentidos mais importantes nos mamíferos.' },
+          { level: 'dificil', q: 'Em termos de conservação, os grandes mamíferos herbívoros (como a anta) são chamados de "jardineiros da floresta" porque:', options: ['Dispersam sementes grandes a longas distâncias', 'Predam apenas roedores', 'Fixam nitrogênio no solo', 'Eliminam plantas epífitas'], ans: 0, exp: 'Antas percorrem grandes áreas e defecam sementes intactas com adubo.' },
+          { level: 'dificil', q: 'O crescimento contínuo (hipsodontia/elodontia) dos incisivos de roedores compensa:', options: ['O desgaste intenso provocado por roer alimentos duros', 'A falta de esmalte total', 'A ausência de cálcio', 'A falta de língua'], ans: 0, exp: 'O esmalte apenas na face anterior cria um gume autoafiante.' },
+          { level: 'dificil', q: 'A convergência evolutiva entre lobo-da-tasmânia (marsupial) e lobo-cinzento (eutério) ilustra:', options: ['Adaptação independente a nichos ecológicos semelhantes', 'Parentesco direto recente', 'Hibridação entre ordens', 'Perda de pelos'], ans: 0, exp: 'É um dos maiores exemplos de evolução convergente nos mamíferos.' },
+          { level: 'dificil', q: 'Os morcegos hematófagos (Desmodus rotundus) representam aproximadamente que fração das espécies de morcegos?', options: ['Apenas 3 espécies no mundo (menos de 0,3%)', 'Mais de 50%', 'Cerca de 25%', 'Cerca de 10%'], ans: 0, exp: 'A imensa maioria dos morcegos é insetívora, frugívora ou nectarívora.' }
+        ],
+        matchPairs: [
+          { left: 'Articular e quadrado', right: 'Martelo e bigorna' },
+          { left: 'Carnivora', right: 'Dentes carniceiros (P4/m1)' },
+          { left: 'Rodentia', right: 'Diastema e incisivos contínuos' },
+          { left: 'Chiroptera', right: 'Patágio e voo verdadeiro' }
+        ],
+        tfStatements: [
+          { text: 'Mamíferos monotremados (ornitorrinco e equidna) são placentários.', ans: false, exp: 'Falso! Monotremados são ovíparos (botam ovos), embora produzam leite.' },
+          { text: 'Redes de neblina (mist nets) são amplamente usadas para amostragem de morcegos.', ans: true, exp: 'Verdadeiro! Elas são dispostas em trilhas e próximas a abrigos ou corpos d’água.' }
+        ]
+      },
+
+      conservacao: {
+        id: 'conservacao',
+        name: 'Conservação',
+        code: 'Meio Ambiente',
+        icon: '🌳',
+        color: '#15803d',
+        badgeClass: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
+        borderClass: 'border-green-200 dark:border-green-800/60',
+        professors: 'Docentes de Biologia da Conservação — IFRJ',
+        schedule: 'Aulas Teóricas, Estudos de Caso e Seminários',
+        formula: 'Média = (Provas + Seminário + Estudo de Caso) / N',
+        ementa: 'Biologia da Conservação, perda e fragmentação de habitats, espécies invasoras, listas vermelhas (IUCN/ICMBio), Sistema Nacional de Unidades de Conservação (SNUC) e estratégias in-situ vs ex-situ.',
+        bibliography: 'Primack & Rodrigues (2001) Biologia da Conservação; Lei 9.985/2000 (SNUC).',
+        lessons: [
+          {
+            num: 'Aula 01',
+            title: 'Níveis de Biodiversidade e Serviços Ecossistêmicos',
+            practice: 'Estudo de Caso — Mata Atlântica',
+            bib: 'Primack & Rodrigues Cap. 1–2',
+            anatomy: 'Três níveis principais: diversidade genética (dentro da espécie), diversidade de espécies e diversidade de ecossistemas.',
+            evolution: 'A variabilidade genética é a matéria-prima da evolução; populações sem diversidade ficam vulneráveis a doenças e mudanças climáticas.',
+            summary: 'Serviços ecossistêmicos dividem-se em provisão, regulação, suporte e culturais.'
+          },
+          {
+            num: 'Aula 02',
+            title: 'Fragmentação de Habitats e Efeito de Borda',
+            practice: 'Análise de Paisagem',
+            bib: 'Primack & Rodrigues Cap. 5',
+            anatomy: 'Fragmentos menores têm maior razão borda/área, sofrendo mais vento, insolação e menor umidade.',
+            evolution: 'O isolamento reduz o fluxo gênico, aumentando a deriva genética e a depressão por endogamia.',
+            summary: 'Corredores ecológicos reconectam fragmentos, permitindo dispersão e manutenção de populações viáveis.'
+          },
+          {
+            num: 'Aula 03',
+            title: 'Espécies Exóticas Invasoras',
+            practice: 'Caso — Coral-sol (Tubastraea spp.)',
+            bib: 'MMA / ICMBio',
+            anatomy: 'Espécies invasoras costumam ter alta taxa reprodutiva, plasticidade fenotípica e ausência de predadores naturais na área invadida.',
+            evolution: 'Competem e deslocam espécies nativas endêmicas, homogeneizando a biota global.',
+            summary: 'Invasão biológica é uma das maiores causas de extinção em ilhas e ecossistemas marinhos.'
+          },
+          {
+            num: 'Aula 04',
+            title: 'SNUC: Proteção Integral × Uso Sustentável',
+            practice: 'Seminário — UCs no RJ',
+            bib: 'Lei 9.985/2000',
+            anatomy: 'Proteção Integral (PARNA, ESEC, REBIO, MONA, REVIS) permite apenas uso indireto. Uso Sustentável (APA, RESEX, FLONA, RPPN) concilia uso direto.',
+            evolution: 'Proteger habitats completos (in-situ) mantém processos ecológicos e evolutivos ativos.',
+            summary: 'Estratégias ex-situ (zoológicos, bancos de sementes) complementam a conservação in-situ.'
+          }
+        ],
+        quiz: [
+          { level: 'facil', q: 'Qual é o principal objetivo dos corredores ecológicos?', options: ['Aumentar o efeito de borda', 'Restabelecer o fluxo gênico entre fragmentos isolados', 'Facilitar invasões biológicas', 'Substituir Unidades de Conservação'], ans: 1, exp: 'Conectam fragmentos para permitir dispersão e fluxo gênico.' },
+          { level: 'facil', q: 'No SNUC, um Parque Nacional (PARNA) pertence ao grupo de:', options: ['Uso Sustentável', 'Proteção Integral', 'Área Urbana', 'Loteamento Privado'], ans: 1, exp: 'PARNA permite pesquisa científica e visitação controlada (uso indireto).' },
+          { level: 'facil', q: 'Qual exemplo representa conservação EX-SITU?', options: ['Parque Nacional da Tijuca', 'Banco de sementes e zoológicos', 'Reserva Biológica', 'Estação Ecológica'], ans: 1, exp: 'Ex-situ ocorre fora do habitat natural.' },
+          { level: 'facil', q: 'O coral-sol (Tubastraea spp.) no litoral do Brasil é considerado:', options: ['Espécie endêmica nativa', 'Espécie exótica invasora', 'Espécie extinta', 'Espécie indicadora de pureza'], ans: 1, exp: 'Espécie trazida por plataformas/navios que compete com corais nativos.' },
+          { level: 'facil', q: 'Qual bioma brasileiro é considerado um hotspot mundial de biodiversidade?', options: ['Mata Atlântica', 'Deserto do Saara', 'Tundra', 'Taiga'], ans: 0, exp: 'Alta riqueza endêmica somada a grave perda de habitat.' },
+          { level: 'facil', q: 'A conservação IN-SITU ocorre:', options: ['Em laboratórios', 'No próprio habitat natural da espécie', 'Em coleções secas', 'Em aquários'], ans: 1, exp: 'Mantém a espécie inserida no seu ecossistema e teia ecológica.' },
+          { level: 'facil', q: 'Qual categoria de UC permite propriedade privada de terras com regras ambientais?', options: ['APA (Área de Proteção Ambiental)', 'ESEC', 'REBIO', 'PARNA'], ans: 0, exp: 'APAs são de Uso Sustentável e podem englobar áreas públicas e privadas.' },
+          { level: 'facil', q: 'O que significa a sigla IUCN?', options: ['União Internacional para a Conservação da Natureza', 'Instituto Urbano de Clima', 'Unidade de Controle Naval', 'Índice de Uso Científico'], ans: 0, exp: 'Responsável pela Lista Vermelha global de espécies ameaçadas.' },
+          { level: 'facil', q: 'Serviços ecossistêmicos de provisão incluem:', options: ['Água potável, alimentos e madeira', 'Turismo contemplativo', 'Regulação climática', 'Ciclagem de nutrientes'], ans: 0, exp: 'São bens materiais obtidos diretamente da natureza.' },
+          { level: 'facil', q: 'A sigla SNUC refere-se ao:', options: ['Sistema Nacional de Unidades de Conservação', 'Serviço Nacional de Urbanização', 'Setor Natural de Caça', 'Sistema de Navegação Costeira'], ans: 0, exp: 'Instituído pela Lei 9.985/2000.' },
+          { level: 'medio', q: 'O efeito de borda tende a ser MAIS intenso em fragmentos:', options: ['Grandes e circulares', 'Pequenos e alongados/irregulares', 'Subterrâneos', 'Com alta conectividade'], ans: 1, exp: 'Maior razão perímetro/área expõe mais o interior às condições externas.' },
+          { level: 'medio', q: 'O que é depressão por endogamia em pequenas populações isoladas?', options: ['Aumento da variabilidade genética', 'Redução da aptidão devido ao acasalamento entre parentes', 'Aumento da taxa de migração', 'Evolução instantânea'], ans: 1, exp: 'Aumenta a homozigose de alelos recessivos deletérios.' },
+          { level: 'medio', q: 'Qual é a categoria de ameaça mais grave da IUCN antes da extinção na natureza?', options: ['Vulnerável (VU)', 'Em Perigo (EN)', 'Criticamente em Perigo (CR)', 'Pouco Preocupante (LC)'], ans: 2, exp: 'A sequência crescente de risco é: LC → NT → VU → EN → CR → EW → EX.' },
+          { level: 'medio', q: 'Uma RPPN (Reserva Particular do Patrimônio Natural) é criada:', options: ['Voluntariamente pelo proprietário privado em caráter perpétuo', 'Apenas pelo Exército', 'Apenas em águas internacionais', 'Temporariamente por 1 ano'], ans: 0, exp: 'RPPNs têm papel crucial na proteção de remanescentes em terras privadas.' },
+          { level: 'medio', q: 'Polinização e controle biológico de pragas são serviços ecossistêmicos de:', options: ['Provisão', 'Regulação', 'Cultura', 'Mineração'], ans: 1, exp: 'Mantêm o equilíbrio e o funcionamento dos ecossistemas.' },
+          { level: 'medio', q: 'O conceito de "espécie guarda-chuva" aplica-se a espécies cuja proteção:', options: ['Garante a proteção indireta de muitas outras espécies no mesmo habitat', 'Só ocorre em zoológicos', 'Exige eliminar predadores', 'Só vale para insetos'], ans: 0, exp: 'Exemplo: onça-pintada e anta demandam grandes áreas preservadas.' },
+          { level: 'medio', q: 'A deriva genética tem efeito mais forte em populações:', options: ['Muito grandes', 'Pequenas e isoladas', 'Com alto fluxo gênico', 'Imortais'], ans: 1, exp: 'Flutuações aleatórias na frequência alélica podem fixar ou perder alelos rapidamente.' },
+          { level: 'medio', q: 'Qual é a principal causa global de extinção de espécies terrestres atualmente?', options: ['Perda e fragmentação de habitats', 'Erupções vulcânicas', 'Queda de meteoros', 'Tempestades solares'], ans: 0, exp: 'Conversão de ecossistemas naturais para uso humano.' },
+          { level: 'medio', q: 'A zona de amortecimento ao redor de uma Unidade de Conservação tem como função:', options: ['Filtrar e minimizar impactos humanos externos antes da UC', 'Permitir mineração pesada', 'Substituir a reserva legal', 'Proibir acesso de pesquisadores'], ans: 0, exp: 'Protege o núcleo da unidade contra pressões de borda.' },
+          { level: 'medio', q: 'O que caracteriza o modelo de conservação de "Metapopulações"?', options: ['Subpopulações interligadas por dispersão eventual', 'Uma única população contínua sem barreiras', 'Espécies extintas', 'Apenas espécies domésticas'], ans: 0, exp: 'A recolonização de fragmentos vazios equilibra extinções locais.' },
+          { level: 'dificil', q: 'No debate SLOSS (Single Large Or Several Small), reservas únicas e grandes geralmente são preferíveis para:', options: ['Grandes predadores e espécies sensíveis ao efeito de borda', 'Apenas espécies invasoras', 'Plantas de jardim', 'Organismos urbanos'], ans: 0, exp: 'Mantêm populações mínimas viáveis e menor proporção de borda.' },
+          { level: 'dificil', q: 'O "vórtice de extinção" descreve:', options: ['O ciclo retroalimentado entre redução populacional, endogamia, perda genética e estocasticidade', 'Um furacão tropical', 'A migração de aves', 'A sucessão primária'], ans: 0, exp: 'Cada fator agrava o próximo, acelerando o desaparecimento da população.' },
+          { level: 'dificil', q: 'A Teoria da Biogeografia de Ilhas (MacArthur & Wilson) prevê maior riqueza de espécies em ilhas/fragmentos:', options: ['Grandes e próximos ao continente/matriz', 'Pequenos e distantes', 'Pequenos e áridos', 'Sem vegetação'], ans: 0, exp: 'Maior área reduz extinção; maior proximidade aumenta imigração.' },
+          { level: 'dificil', q: 'A diferença entre "espécie-chave" (keystone) e "espécie dominante" é que a espécie-chave:', options: ['Tem impacto ecossistêmico desproporcionalmente grande em relação à sua biomassa', 'É sempre a mais abundante', 'É sempre uma planta', 'Não interage com predadores'], ans: 0, exp: 'Sua remoção provoca colapso ou cascata trófica.' },
+          { level: 'dificil', q: 'A restauração ecológica ativa diferencia-se da passiva porque:', options: ['Envolve intervenção humana direta (plantio de nativas, controle de invasoras)', 'Deixa a área completamente abandonada', 'Usa apenas espécies exóticas', 'Elimina o banco de sementes'], ans: 0, exp: 'A regeneração natural passiva só funciona quando há boa resiliência local.' },
+          { level: 'dificil', q: 'O conceito de "Tamanho Populacional Efetivo" (Ne) é geralmente:', options: ['Menor que o tamanho censitário total (N)', 'Sempre maior que N', 'Igual a zero em espécies vivas', 'Independente da razão sexual'], ans: 0, exp: 'Apenas indivíduos reprodutivos que contribuem com genes para a próxima geração entram em Ne.' },
+          { level: 'dificil', q: 'Em fragmentos florestais, a defaunação de grandes dispersores afeta a floresta a longo prazo por:', options: ['Reduzir o recrutamento de árvores de sementes grandes e madeira densa', 'Aumentar o estoque de carbono', 'Acelerar a polinização', 'Impedir incêndios'], ans: 0, exp: 'Reduz até a capacidade de sequestro de carbono da mata.' },
+          { level: 'dificil', q: 'O Protocolo de Nagoya trata especificamente de:', options: ['Acesso a recursos genéticos e repartição justa de benefícios', 'Emissão de CO₂ por aviões', 'Pesca de baleias no Ártico', 'Comércio de petróleo'], ans: 0, exp: 'Ligado à Convenção sobre Diversidade Biológica (CDB).' },
+          { level: 'dificil', q: 'Um dos maiores riscos de soltura (reintrodução) de animais criados em cativeiro sem quarentena é:', options: ['Introdução de patógenos em populações silvestres', 'Excesso de variabilidade genética', 'Aumento imediato da área florestal', 'Diminuição da chuva'], ans: 0, exp: 'A sanitização e triagem genética são obrigatórias antes da soltura.' },
+          { level: 'dificil', q: 'A "dívida de extinção" (extinction debt) refere-se a:', options: ['Espécies que ainda vivem após a perda de habitat, mas estão condenadas à extinção futura se nada mudar', 'Dívida financeira de parques', 'Fósseis do Cretáceo', 'Espécies invasoras'], ans: 0, exp: 'Existe um atraso temporal entre a degradação e o desaparecimento final.' },
+          { level: 'dificil', q: 'Na conservação marinha, áreas de "não-extração" (no-take zones) funcionam pelo efeito spillover, que é:', options: ['Exportação de adultos e larvas para áreas vizinhas onde a pesca é permitida', 'Derramamento de óleo', 'Aumento da salinidade', 'Migração de corais'], ans: 0, exp: 'A recuperação interna abastece as zonas adjacentes.' }
+        ],
+        matchPairs: [
+          { left: 'In-situ', right: 'Unidades de Conservação (SNUC)' },
+          { left: 'Ex-situ', right: 'Zoológicos e bancos de germoplasma' },
+          { left: 'Efeito de borda', right: 'Alteração microclimática no limite do fragmento' },
+          { left: 'Coral-sol', right: 'Espécie exótica invasora marinha' }
+        ],
+        tfStatements: [
+          { text: 'Na categoria APA (Área de Proteção Ambiental), a propriedade da terra pode ser privada.', ans: true, exp: 'Verdadeiro! APAs são UCs de Uso Sustentável que podem incluir terras públicas e privadas.' },
+          { text: 'A depressão por endogamia aumenta a variabilidade genética de pequenas populações.', ans: false, exp: 'Falso! A endogamia reduz a heterozigosidade e aumenta a expressão de alelos recessivos deletérios.' }
+        ]
+      },
+
+      ecologia: {
+        id: 'ecologia',
+        name: 'Ecologia',
+        code: 'Ecossistemas',
+        icon: '🌊',
+        color: '#0f766e',
+        badgeClass: 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300',
+        borderClass: 'border-teal-200 dark:border-teal-800/60',
+        professors: 'Docentes de Ecologia — IFRJ',
+        schedule: 'Aulas Teóricas, Gráficos e Campo (Praia Vermelha)',
+        formula: 'Média = (Provas + Relatório de Campo + Práticas) / N',
+        ementa: 'Ecologia de indivíduos, populações (crescimento exponencial e logístico, tabelas de vida), comunidades (interações, nicho e sucessão) e ecossistemas (fluxo de energia e ciclos biogeoquímicos).',
+        bibliography: 'Begon, Townsend & Harper (2007) Ecologia: De Indivíduos a Ecossistemas; Cain, Bowman & Hacker (2018).',
+        lessons: [
+          {
+            num: 'Aula 01',
+            title: 'Fatores Abióticos e Gráficos Ombrotérmicos',
+            practice: 'Prática — Diagrama de Walter-Lieth',
+            bib: 'Cain et al. Cap. 2–3',
+            anatomy: 'Compara temperatura média (°C) e precipitação mensal (mm) em escala 1:2 para diagnosticar meses secos e úmidos.',
+            evolution: 'A sazonalidade climática moldou adaptações como deciduidade foliar, dormência de sementes e migração animal.',
+            summary: 'Quando a linha de precipitação fica abaixo da de temperatura, ocorre déficit hídrico.'
+          },
+          {
+            num: 'Aula 02',
+            title: 'Dinâmica de Populações: Curva J × Curva S',
+            practice: 'Prática — Modelagem Populacional',
+            bib: 'Begon et al. Cap. 4–5',
+            anatomy: 'Exponencial (dN/dt = rN) em recursos ilimitados; logístico (dN/dt = rN(1 − N/K)) limitado pela capacidade de suporte K.',
+            evolution: 'Estrategistas r priorizam alta fecundidade em ambientes instáveis; estrategistas K investem em cuidado parental e longevidade.',
+            summary: 'A taxa de crescimento populacional logístico é máxima quando N = K/2.'
+          },
+          {
+            num: 'Aula 03',
+            title: 'Interações Ecológicas e Nicho',
+            practice: 'Estudo de Caso — Costão Rochoso',
+            bib: 'Begon et al. Cap. 7–8',
+            anatomy: 'Nicho fundamental (condições toleradas na ausência de competidores) versus nicho realizado (porção efetivamente ocupada).',
+            evolution: 'A competição interespecífica impulsiona partição de recursos e deslocamento de caracteres.',
+            summary: 'Mutualismo (+/+), comensalismo (+/0), competição (−/−), predação/parasitismo (+/−).'
+          },
+          {
+            num: 'Aula 04',
+            title: 'Trabalho de Campo — Praia Vermelha',
+            practice: 'Campo — Zonação de Costão (08h00)',
+            bib: 'Roteiro IFRJ',
+            anatomy: 'Supralitoral (spray marinho), mediolitoral (entremarés) e infralitoral (sempre submerso).',
+            evolution: 'Organismos do supralitoral evoluíram contra dessecação; os do infralitoral sofrem forte predação e competição por espaço.',
+            summary: 'A zonação vertical é o exemplo clássico da interação entre fatores abióticos (topo) e bióticos (base).'
+          }
+        ],
+        quiz: [
+          { level: 'facil', q: 'Na equação logística dN/dt = rN(1 − N/K), o que representa K?', options: ['Taxa de natalidade', 'Capacidade de suporte do ambiente', 'Número de predadores', 'Taxa de mutação'], ans: 1, exp: 'K é o tamanho populacional máximo sustentável pelo ambiente.' },
+          { level: 'facil', q: 'O crescimento exponencial gera uma curva com formato de:', options: ['J', 'S', 'U', 'Círculo'], ans: 0, exp: 'Sem limitação de recursos, a população cresce de forma acelerada (curva J).' },
+          { level: 'facil', q: 'Em um costão rochoso, qual zona sofre maior estresse por dessecação?', options: ['Infralitoral', 'Supralitoral', 'Abissal', 'Pelágica'], ans: 1, exp: 'Fica acima da maré alta e recebe apenas borrifos d’água.' },
+          { level: 'facil', q: 'Qual interação ecológica beneficia ambas as espécies (+/+)?', options: ['Competição', 'Mutualismo', 'Predação', 'Amensalismo'], ans: 1, exp: 'No mutualismo há benefício mútuo.' },
+          { level: 'facil', q: 'O fluxo de energia em um ecossistema é:', options: ['Cíclico', 'Unidirecional', 'Estático', 'Infinito'], ans: 1, exp: 'A energia entra pela luz/produtores e se dissipa como calor ao longo dos níveis tróficos.' },
+          { level: 'facil', q: 'A matéria (carbono, nitrogênio, água) em um ecossistema:', options: ['Circula em ciclos biogeoquímicos', 'Se perde em linha reta', 'Só existe no solo', 'Não interage com seres vivos'], ans: 0, exp: 'Decompositores reciclam a matéria continuamente.' },
+          { level: 'facil', q: 'Organismos que produzem seu próprio alimento por fotossíntese são:', options: ['Produtores (autótrofos)', 'Consumidores primários', 'Decompositores', 'Parasitas'], ans: 0, exp: 'São a base energética das cadeias tróficas.' },
+          { level: 'facil', q: 'No diagrama de Walter-Lieth, o período seco ocorre quando:', options: ['A linha de precipitação está abaixo da de temperatura', 'As duas linhas somem', 'A temperatura é negativa', 'Chove mais de 300 mm'], ans: 0, exp: 'Indica déficit hídrico mensal.' },
+          { level: 'facil', q: 'A soma de todas as populações diferentes vivendo juntas em uma área forma uma:', options: ['Comunidade', 'Espécie', 'Biosfera', 'Molécula'], ans: 0, exp: 'População = mesma espécie; Comunidade = várias espécies.' },
+          { level: 'facil', q: 'A faixa do costão que permanece sempre submersa é o:', options: ['Supralitoral', 'Infralitoral', 'Mediolitoral', 'Deserto'], ans: 1, exp: 'O infralitoral não fica exposto na maré baixa.' },
+          { level: 'medio', q: 'Qual a diferença entre nicho fundamental e nicho realizado?', options: ['O realizado inclui restrições bióticas como competição', 'O fundamental é sempre menor', 'Não há diferença', 'O realizado independe do ambiente'], ans: 0, exp: 'Competidores restringem o animal ao seu nicho realizado.' },
+          { level: 'medio', q: 'No crescimento logístico, a taxa de crescimento (dN/dt) é máxima quando:', options: ['N = K/2', 'N = K', 'N = 0', 'N = 2K'], ans: 0, exp: 'É o ponto de inflexão da curva sigmoidal (S).' },
+          { level: 'medio', q: 'A regra empírica dos 10% nas cadeias tróficas afirma que:', options: ['Apenas cerca de 10% da energia passa de um nível trófico ao seguinte', '10% dos animais são carnívoros', 'A chuva cai 10% por ano', 'A biomassa sempre dobra'], ans: 0, exp: 'Cerca de 90% é usada no metabolismo ou dissipada como calor.' },
+          { level: 'medio', q: 'Espécies pioneiras em sucessão ecológica primária geralmente são:', options: ['Líquens e musgos resistentes', 'Árvores de grande porte', 'Grandes felinos', 'Orquídeas de sombra'], ans: 0, exp: 'Colonizam rocha nua e iniciam a formação do solo.' },
+          { level: 'medio', q: 'O princípio da exclusão competitiva de Gause afirma que:', options: ['Duas espécies com o mesmo nicho exato não coexistem indefinidamente', 'Predadores sempre eliminam plantas', 'Não existe competição na natureza', 'O clima não afeta espécies'], ans: 0, exp: 'Uma supera a outra ou ocorre diferenciação de nicho.' },
+          { level: 'medio', q: 'Curvas de sobrevivência do Tipo I (baixa mortalidade juvenil, alta na velhice) são típicas de:', options: ['Humanos e grandes mamíferos', 'Ostras e peixes com milhões de ovos', 'Insetos anuais', 'Bactérias'], ans: 0, exp: 'Associadas a forte cuidado parental (estratégia K).' },
+          { level: 'medio', q: 'O ciclo de Lotka-Volterra modela a dinâmica clássica entre:', options: ['Predador e presa', 'Chuva e vento', 'Água e areia', 'Fósseis e rochas'], ans: 0, exp: 'Mostra oscilações defasadas entre populações de presas e predadores.' },
+          { level: 'medio', q: 'Estrategistas r diferenciam-se dos estrategistas K por apresentarem:', options: ['Alta taxa reprodutiva, maturação rápida e pouco cuidado parental', 'Vida muito longa e poucos filhotes', 'Corpo gigante', 'Nicho restrito a florestas clímax'], ans: 0, exp: 'Bem adaptados a ambientes perturbados ou efêmeros.' },
+          { level: 'medio', q: 'A eutrofização artificial de lagos é causada principalmente pelo excesso de:', options: ['Nitrogênio e fósforo', 'Oxigênio puro', 'Areia grossa', 'Gás hélio'], ans: 0, exp: 'Gera floração de algas e queda de O₂ dissolvido após a decomposição.' },
+          { level: 'medio', q: 'Na fixação biológica do nitrogênio atmosférico (N₂), atuam principalmente:', options: ['Bactérias fixadoras (como Rhizobium)', 'Grandes mamíferos', 'Fungos micorrízicos apenas', 'Águias'], ans: 0, exp: 'Convertem N₂ em amônia utilizável pelas plantas.' },
+          { level: 'dificil', q: 'A hipótese do distúrbio intermediário (Connell) propõe que a maior diversidade ocorre quando:', options: ['Distúrbios têm frequência e intensidade intermediárias', 'Não há nenhum distúrbio', 'Os distúrbios são extremos o tempo todo', 'Só há uma espécie dominante'], ans: 0, exp: 'Evita tanto a exclusão competitiva quanto a extinção por estresse extremo.' },
+          { level: 'dificil', q: 'O deslocamento de caracteres (character displacement) é uma evidência evolutiva de:', options: ['Competição interespecífica em simpatria', 'Deriva genética em ilhas vazias', 'Mutação neutra sem seleção', 'Simbiose obrigatória'], ans: 0, exp: 'Espécies divergem morfologicamente onde coexistem para reduzir competição.' },
+          { level: 'dificil', q: 'A biomagnificação difere da bioacumulação porque a biomagnificação:', options: ['Aumenta a concentração do poluente ao longo dos níveis tróficos da cadeia', 'Ocorre apenas no solo', 'Diminui o poluente nos predadores', 'Só vale para gás carbônico'], ans: 0, exp: 'Ex.: mercúrio e DDT acumulam-se fortemente em predadores de topo.' },
+          { level: 'dificil', q: 'No experimento clássico de Connell com cracas no costão rochoso, o limite superior de Chthamalus é determinado por:', options: ['Fatores abióticos (tolerância à dessecação), enquanto o inferior por competição com Balanus', 'Apenas temperatura da lua', 'Falta de luz no infralitoral', 'Salinidade zero'], ans: 0, exp: 'Demonstrou claramente a diferença entre nicho fundamental e realizado.' },
+          { level: 'dificil', q: 'A produtividade primária líquida (PPL) é calculada como:', options: ['PPL = PPB − Respiração (R)', 'PPL = PPB + R', 'PPL = R − PPB', 'PPL = Biomassa total × 2'], ans: 0, exp: 'É a energia realmente disponível para os consumidores após o gasto respiratório do produtor.' },
+          { level: 'dificil', q: 'O efeito cascata trófica (top-down) ocorre quando:', options: ['Alterações em predadores de topo repercutem até os produtores primários', 'Apenas a chuva controla a floresta', 'Não existem herbívoros', 'Os decompositores viram fotossintetizantes'], ans: 0, exp: 'Ex.: reintrodução de lobos em Yellowstone alterou até a vegetação ripária.' },
+          { level: 'dificil', q: 'A taxa líquida de reprodução (R₀) de uma tabela de vida indica população estável quando:', options: ['R₀ = 1', 'R₀ = 0', 'R₀ < 1', 'R₀ = 100'], ans: 0, exp: 'Cada fêmea substitui exatamente a si mesma por uma filha.' },
+          { level: 'dificil', q: 'A eficiência de assimiliação tende a ser maior em carnívoros do que em herbívoros porque:', options: ['Tecido animal é mais fácil de digerir que celulose vegetal', 'Herbívoros não têm enzimas', 'Carnívoros não respiram', 'Plantas não têm energia'], ans: 0, exp: 'Menor fração é perdida nas fezes.' },
+          { level: 'dificil', q: 'A hipótese de Red Queen em ecologia evolutiva sugere que:', options: ['Espécies precisam evoluir continuamente apenas para manter sua aptidão frente a competidores/parasitas', 'A evolução para quando o clima estabiliza', 'Predadores sempre vencem', 'Mutações nunca ocorrem'], ans: 0, exp: 'Corrida armamentista coevolutiva contínua.' },
+          { level: 'dificil', q: 'A diversidade beta (β) mede:', options: ['A variação/substituição de espécies entre diferentes locais ou habitats', 'O número total de espécies em uma única parcela (alfa)', 'A diversidade genética de um indivíduo', 'O peso total da biomassa'], ans: 0, exp: 'Complementa a diversidade alfa (local) e gama (regional).' },
+          { level: 'dificil', q: 'Em ecossistemas florestais tropicais úmidos, a maior parte dos nutrientes está armazenada:', options: ['Na própria biomassa viva (com rápida ciclagem)', 'Em rochas profundas inacessíveis', 'Na atmosfera superior', 'Em desertos vizinhos'], ans: 0, exp: 'Solos tropicais costumam ser pobres em nutrientes solúveis.' }
+        ],
+        matchPairs: [
+          { left: 'Curva em "J"', right: 'Crescimento exponencial' },
+          { left: 'Curva sigmoidal ("S")', right: 'Crescimento logístico (K)' },
+          { left: 'Supralitoral', right: 'Maior estresse por dessecação' },
+          { left: 'Mutualismo (+/+)', right: 'Benefício mútuo entre espécies' }
+        ],
+        tfStatements: [
+          { text: 'O fluxo de energia em um ecossistema é cíclico, enquanto a matéria é unidirecional.', ans: false, exp: 'Falso! É o inverso: a energia flui de forma unidirecional (dissipada como calor), e a matéria circula em ciclos biogeoquímicos.' },
+          { text: 'No diagrama de Walter-Lieth, quando a linha de precipitação está abaixo da linha de temperatura, há déficit hídrico.', ans: true, exp: 'Verdadeiro! Isso caracteriza o período seco do bioma analisado.' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    let state = {
+      activeTab: 'inicio',
+      subTabs: { zoo1: 'conteudo', zoo2: 'conteudo', masto: 'conteudo', conservacao: 'conteudo', ecologia: 'conteudo' },
+      searchQuery: '',
+      scores: { zoo1: 0, zoo2: 0, masto: 0, conservacao: 0, ecologia: 0 },
+      gamesWon: { zoo1: 0, zoo2: 0, masto: 0, conservacao: 0, ecologia: 0 },
+      customImages: {}
+    };
+
+    let quizState = {}; // { discId: { idx: 0, answered: false, correct: 0, filter: 'todos' } }
+    let matchState = {}; // { discId: { selectedLeft: null, matched: [] } }
+    let tfState = {}; // { discId: { idx: 0, answered: false, correct: 0 } }
+
+    function loadState() {
+      try {
+        const savedTheme = localStorage.getItem('zooplay_theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.getElementById('theme-icon').textContent = '☀️';
+        }
+        const saved = localStorage.getItem('zooplay_progress');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.scores) state.scores = { ...state.scores, ...parsed.scores };
+          if (parsed.gamesWon) state.gamesWon = { ...state.gamesWon, ...parsed.gamesWon };
+          if (parsed.customImages) state.customImages = parsed.customImages;
+        }
+      } catch (e) {}
+      updateHeaderScore();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('zooplay_progress', JSON.stringify({
+          scores: state.scores,
+          gamesWon: state.gamesWon,
+          customImages: state.customImages
+        }));
+      } catch (e) {
+        showToast('Imagem muito grande para salvar no navegador.', '⚠️');
+      }
+      updateHeaderScore();
+    }
+
+    function updateHeaderScore() {
+      const total = Object.values(state.scores).reduce((a, b) => a + b, 0);
+      const el = document.getElementById('header-score');
+      if (el) el.textContent = `${total} pts`;
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      try { localStorage.setItem('zooplay_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      playTone('click');
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION RENDERING
+    // =========================================================================
+    function renderNavTabs() {
+      const nav = document.getElementById('nav-tabs');
+      nav.innerHTML = NAV_TABS.map(t => {
+        const isActive = state.activeTab === t.id;
+        return `
+          <button
+            onclick="switchTab('${t.id}')"
+            class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+              isActive
+                ? t.activeClass
+                : 'bg-stone-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700'
+            }"
+          >
+            <span>${t.icon}</span>
+            <span>${t.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      playTone('click');
+      renderNavTabs();
+      renderMainContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchSubTab(discId, subTabId) {
+      state.subTabs[discId] = subTabId;
+      playTone('click');
+      const d = DISCIPLINES[discId];
+      document.getElementById('app-content').innerHTML = renderDiscipline(d);
+    }
+
+    function renderMainContent() {
+      const container = document.getElementById('app-content');
+      if (state.activeTab === 'inicio') {
+        container.innerHTML = renderHome();
+      } else if (state.activeTab === 'creditos') {
+        container.innerHTML = renderCredits();
+      } else if (DISCIPLINES[state.activeTab]) {
+        container.innerHTML = renderDiscipline(DISCIPLINES[state.activeTab]);
+      }
+    }
+
+    // =========================================================================
+    // 5. HOME & CREDITS VIEWS
+    // =========================================================================
+    function renderHome() {
+      const discList = Object.values(DISCIPLINES);
+      return `
+        <div class="space-y-8">
+          <!-- Hero -->
+          <div class="rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-green-600 text-white p-6 sm:p-10 shadow-lg relative overflow-hidden">
+            <div class="relative z-10 max-w-3xl">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-4">
+                🎓 IFRJ · Ciências Biológicas
+              </span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                Revise Zoo I, Zoo II, Mastozoologia, Conservação e Ecologia jogando!
+              </h2>
+              <p class="mt-3 text-sm sm:text-base text-emerald-50/90 leading-relaxed">
+                Conteúdos alinhados com <strong>A Vida dos Vertebrados (4ª ed., Pough, Janis &amp; Heiser)</strong>, explicações didáticas divididas em Anatomia e Evolução, mais de 30 questões por disciplina (do fácil ao difícil), 2 minigames por matéria e galeria para suas fotos de laboratório.
+              </p>
+            </div>
+          </div>
+
+          <!-- Discipline Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${discList.map(d => `
+              <div onclick="switchTab('${d.id}')" class="cursor-pointer group bg-white dark:bg-slate-900 rounded-3xl p-6 border border-stone-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-600 shadow-sm hover:shadow-md transition-all flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                  <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-stone-100 dark:bg-slate-800 group-hover:scale-105 transition-transform">
+                    ${d.icon}
+                  </div>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full ${d.badgeClass}">${d.code}</span>
+                </div>
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">${d.name}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${d.ementa}</p>
+                </div>
+                <div class="mt-auto pt-3 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <span>${d.quiz.length} questões · ${d.lessons.length} aulas</span>
+                  <span class="font-bold text-amber-600 dark:text-amber-400">🏆 ${state.scores[d.id] || 0} pts</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCredits() {
+      return `
+        <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-8 border border-stone-200 dark:border-slate-800 shadow-sm space-y-6 text-center">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center text-3xl shadow-md">
+            🎓
+          </div>
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">ZooPlay IFRJ</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Plataforma gamificada de revisão — Ciências Biológicas (IFRJ)</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 space-y-2 text-left">
+            <p><strong>📚 Base Científica Principal:</strong></p>
+            <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+              <li>Pough, Janis &amp; Heiser (2008) — <em>A Vida dos Vertebrados</em> (4ª ed.)</li>
+              <li>Brusca, Moore &amp; Shuster (2018) — <em>Invertebrados</em> (3ª ed.)</li>
+              <li>Hickman et al. (2016) — <em>Princípios Integrados de Zoologia</em> (16ª ed.)</li>
+              <li>Begon, Townsend &amp; Harper (2007) — <em>Ecologia</em></li>
+              <li>Primack &amp; Rodrigues (2001) — <em>Biologia da Conservação</em></li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. DISCIPLINE VIEW, LESSONS & IMAGE GALLERY
+    // =========================================================================
+    function renderDiscipline(d) {
+      const activeSub = state.subTabs[d.id] || 'conteudo';
+      const subTabs = [
+        { id: 'conteudo', label: '📖 Conteúdo' },
+        { id: 'quiz', label: '🎯 Quiz (' + d.quiz.length + ')' },
+        { id: 'jogos', label: '🎮 Minigames' },
+        { id: 'galeria', label: '🖼️ Galeria' }
+      ];
+
+      let subContent = '';
+      if (activeSub === 'conteudo') subContent = renderLessons(d);
+      else if (activeSub === 'quiz') subContent = renderQuiz(d);
+      else if (activeSub === 'jogos') subContent = renderGames(d);
+      else if (activeSub === 'galeria') subContent = renderImageGallery(d);
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border ${d.borderClass} shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shrink-0 bg-stone-100 dark:bg-slate-800">
+                ${d.icon}
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">${d.name}</h2>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${d.badgeClass}">${d.code}</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${d.professors} · ${d.schedule}</p>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 max-w-3xl">${d.ementa}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-sm font-bold shrink-0 self-start md:self-center">
+              <span>🏆</span>
+              <span>${state.scores[d.id] || 0} pts</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            ${subTabs.map(st => `
+              <button
+                onclick="switchSubTab('${d.id}', '${st.id}')"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+                  activeSub === st.id
+                    ? 'text-white border-transparent shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800'
+                }"
+                style="${activeSub === st.id ? `background-color:${d.color}` : ''}"
+              >
+                ${st.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="subtab-content" class="fade-in">
+            ${subContent}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderImageGallery(d) {
+      const slots = IMAGE_SLOTS[d.id] || [];
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          ${slots.map(slot => {
+            const imgData = state.customImages[slot.id];
+            return `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                <div class="relative aspect-video bg-stone-100 dark:bg-slate-800/80 flex items-center justify-center overflow-hidden border-b border-stone-200 dark:border-slate-800">
+                  ${imgData ? `
+                    <img src="${imgData}" alt="${slot.title}" class="w-full h-full object-contain bg-stone-950/5 dark:bg-black/20" />
+                    <button onclick="removeSlotImage('${slot.id}', '${d.id}')" title="Remover imagem" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-xs font-semibold shadow-md">
+                      🗑️ Remover
+                    </button>
+                  ` : `
+                    <div class="p-6 text-center max-w-xs">
+                      <div class="w-12 h-12 rounded-2xl mx-auto mb-2.5 flex items-center justify-center text-2xl bg-white dark:bg-slate-700 shadow-sm">📷</div>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">${slot.suggestion}</p>
+                    </div>
+                  `}
+                </div>
+                <div class="p-4 space-y-3 flex-1 flex flex-col">
+                  <h4 class="font-bold text-sm text-slate-900 dark:text-white">${slot.title}</h4>
+                  <div class="mt-auto flex flex-col sm:flex-row gap-2">
+                    <label class="cursor-pointer px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-xs font-semibold text-center transition-colors">
+                      📁 Enviar Arquivo
+                      <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, '${slot.id}', '${d.id}')" />
+                    </label>
+                    <div class="flex flex-1 gap-1.5">
+                      <input id="url-${slot.id}" type="url" placeholder="Ou cole link https://..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs" />
+                      <button onclick="handleImageUrl(document.getElementById('url-${slot.id}').value, '${slot.id}', '${d.id}')" class="px-3 py-1.5 rounded-xl text-white text-xs font-semibold shrink-0" style="background-color:${d.color}">
+                        OK
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderLessons(d) {
+      return `
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${d.lessons.map(l => `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${d.badgeClass}">${l.num}</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${l.practice}</span>
+                </div>
+                <h4 class="font-bold text-base text-slate-900 dark:text-white">${l.title}</h4>
+                ${l.anatomy ? `
+                  <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-900/20 border border-sky-100 dark:border-sky-800/40 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <strong class="text-sky-800 dark:text-sky-300">🦴 Anatomia &amp; Estrutura:</strong> ${l.anatomy}
+                  </div>
+                ` : ''}
+                ${l.evolution ? `
+                  <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/40 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <strong class="text-amber-800 dark:text-amber-300">🧬 Evolução &amp; Filogenia:</strong> ${l.evolution}
+                  </div>
+                ` : ''}
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><strong>Resumo Didático:</strong> ${l.summary}</p>
+                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-auto pt-2 border-t border-stone-100 dark:border-slate-800">📖 ${l.bib}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="p-4 rounded-2xl bg-stone-100/80 dark:bg-slate-900 border border-stone-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+            <strong>Bibliografia de referência:</strong> ${d.bibliography}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleImageUpload(event, slotId, discId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Selecione um arquivo de imagem válido.', '⚠️');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.customImages[slotId] = e.target.result;
+        saveState();
+        playTone('success');
+        showToast('Imagem adicionada à galeria!', '🖼️');
+        document.getElementById('subtab-content').innerHTML = renderImageGallery(DISCIPLINES[discId]);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleImageUrl(url, slotId, discId) {
+      const trimmed = (url || '').trim();
+      if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
+        showToast('Cole uma URL iniciando com http:// ou https://', '⚠️');
+        return;
+      }
+      state.customImages[slotId] = trimmed;
+      saveState();
+      playTone('success');
+      showToast('Imagem adicionada por link!', '🖼️');
+      document.getElementById('subtab-content').innerHTML = renderImageGallery(DISCIPLINES[discId]);
+    }
+
+    function removeSlotImage(slotId, discId) {
+      delete state.customImages[slotId];
+      saveState();
+      playTone('click');
+      showToast('Imagem removida.', '🗑️');
+      document.getElementById('subtab-content').innerHTML = renderImageGallery(DISCIPLINES[discId]);
+    }
+
+    // =========================================================================
+    // 7. QUIZ ENGINE (WITH DIFFICULTY FILTERS)
+    // =========================================================================
+    function getFilteredQuiz(d, filter) {
+      if (!filter || filter === 'todos') return d.quiz;
+      return d.quiz.filter(q => q.level === filter);
+    }
+
+    function setQuizFilter(discId, filter) {
+      quizState[discId] = { idx: 0, answered: false, chosen: -1, correct: 0, filter };
+      playTone('click');
+      document.getElementById('subtab-content').innerHTML = renderQuiz(DISCIPLINES[discId]);
+    }
+
+    function getLevelBadge(level) {
+      if (level === 'facil') return '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 text-[11px] font-bold">🟢 Fácil</span>';
+      if (level === 'medio') return '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 text-[11px] font-bold">🟡 Médio</span>';
+      if (level === 'dificil') return '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300 text-[11px] font-bold">🔴 Difícil</span>';
+      return '';
+    }
+
+    function renderQuiz(d) {
+      if (!quizState[d.id]) quizState[d.id] = { idx: 0, answered: false, chosen: -1, correct: 0, filter: 'todos' };
+      const qs = quizState[d.id];
+      const list = getFilteredQuiz(d, qs.filter);
+
+      const filterBar = `
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-5">
+          ${[
+            { id: 'todos', label: 'Todas (' + d.quiz.length + ')' },
+            { id: 'facil', label: '🟢 Fácil (' + d.quiz.filter(q => q.level === 'facil').length + ')' },
+            { id: 'medio', label: '🟡 Médio (' + d.quiz.filter(q => q.level === 'medio').length + ')' },
+            { id: 'dificil', label: '🔴 Difícil (' + d.quiz.filter(q => q.level === 'dificil').length + ')' }
+          ].map(f => `
+            <button onclick="setQuizFilter('${d.id}', '${f.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+              qs.filter === f.id
+                ? 'text-white border-transparent shadow-sm'
+                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-stone-200 dark:border-slate-700 hover:bg-stone-100'
+            }" style="${qs.filter === f.id ? `background-color:${d.color}` : ''}">
+              ${f.label}
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      if (qs.idx >= list.length) {
+        return `
+          ${filterBar}
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 border ${d.borderClass} text-center space-y-4">
+            <div class="text-5xl">🎉</div>
+            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">Quiz de ${d.name} concluído!</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Você acertou <strong>${qs.correct}</strong> de <strong>${list.length}</strong> questões.</p>
+            <button onclick="restartQuiz('${d.id}')" class="px-5 py-2.5 rounded-xl text-white font-semibold text-sm" style="background-color:${d.color}">
+              🔁 Refazer Quiz
+            </button>
+          </div>
+        `;
+      }
+      const item = list[qs.idx];
+      return `
+        ${filterBar}
+        <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-6 border ${d.borderClass} shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+              <span>Questão ${qs.idx + 1} de ${list.length}</span>
+              ${getLevelBadge(item.level)}
+            </div>
+            <span>Acertos: ${qs.correct}</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">${item.q}</h3>
+          <div class="space-y-2.5">
+            ${item.options.map((opt, i) => {
+              let cls = 'bg-stone-50 dark:bg-slate-800 border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-700';
+              if (qs.answered) {
+                if (i === item.ans) cls = 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
+                else if (i === qs.chosen) cls = 'bg-rose-50 dark:bg-rose-900/30 border-rose-500 text-rose-900 dark:text-rose-200';
+              }
+              return `
+                <button ${qs.answered ? 'disabled' : ''} onclick="answerQuiz('${d.id}', ${i})" class="w-full text-left px-4 py-3 rounded-xl border text-sm transition-all ${cls}">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${qs.answered ? `
+            <div class="p-4 rounded-2xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <strong>Explicação:</strong> ${item.exp}
+            </div>
+            <div class="flex justify-end">
+              <button onclick="nextQuiz('${d.id}')" class="px-5 py-2.5 rounded-xl text-white font-semibold text-sm" style="background-color:${d.color}">
+                ${qs.idx + 1 < list.length ? 'Próxima Questão →' : 'Ver Resultado 🏆'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerQuiz(discId, choiceIdx) {
+      const d = DISCIPLINES[discId];
+      const qs = quizState[discId];
+      const list = getFilteredQuiz(d, qs.filter);
+      if (qs.answered) return;
+      qs.answered = true;
+      qs.chosen = choiceIdx;
+      if (choiceIdx === list[qs.idx].ans) {
+        qs.correct++;
+        state.scores[discId] = (state.scores[discId] || 0) + 10;
+        saveState();
+        playTone('success');
+        showToast('+10 pontos!', '🎯');
+      } else {
+        playTone('error');
+      }
+      document.getElementById('subtab-content').innerHTML = renderQuiz(d);
+    }
+
+    function nextQuiz(discId) {
+      quizState[discId].idx++;
+      quizState[discId].answered = false;
+      quizState[discId].chosen = -1;
+      document.getElementById('subtab-content').innerHTML = renderQuiz(DISCIPLINES[discId]);
+    }
+
+    function restartQuiz(discId) {
+      const prevFilter = quizState[discId] ? quizState[discId].filter : 'todos';
+      quizState[discId] = { idx: 0, answered: false, chosen: -1, correct: 0, filter: prevFilter };
+      document.getElementById('subtab-content').innerHTML = renderQuiz(DISCIPLINES[discId]);
+    }
+
+    // =========================================================================
+    // 8. GAMES ENGINE (MATCHING PAIRS + TRUE/FALSE)
+    // =========================================================================
+    function renderGames(d) {
+      if (!matchState[d.id]) matchState[d.id] = { selectedLeft: null, matched: [] };
+      if (!tfState[d.id]) tfState[d.id] = { idx: 0, answered: false, correct: 0 };
+      const ms = matchState[d.id];
+      const ts = tfState[d.id];
+      const allMatched = ms.matched.length === d.matchPairs.length;
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Game 1: Associar Pares -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border ${d.borderClass} shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-slate-900 dark:text-white">🧩 Jogo 1: Ligue os Conceitos</h3>
+              <button onclick="resetMatch('${d.id}')" class="text-xs font-semibold text-slate-500 hover:underline">Reiniciar</button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Clique em um termo à esquerda e depois na característica correspondente à direita.</p>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-2">
+                ${d.matchPairs.map((p, i) => {
+                  const isMatched = ms.matched.includes(i);
+                  const isSelected = ms.selectedLeft === i;
+                  return `
+                    <button ${isMatched ? 'disabled' : ''} onclick="selectMatchLeft('${d.id}', ${i})" class="w-full p-3 rounded-xl border text-xs font-semibold text-left transition-all ${
+                      isMatched
+                        ? 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-400 text-emerald-700 dark:text-emerald-300 opacity-75'
+                        : isSelected
+                          ? 'text-white border-transparent shadow-sm'
+                          : 'bg-stone-50 dark:bg-slate-800 border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-700'
+                    }" style="${isSelected && !isMatched ? `background-color:${d.color}` : ''}">
+                      ${p.left}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <div class="space-y-2">
+                ${d.matchPairs.map((p, i) => {
+                  const revIdx = d.matchPairs.length - 1 - i;
+                  const item = d.matchPairs[revIdx];
+                  const isMatched = ms.matched.includes(revIdx);
+                  return `
+                    <button ${isMatched ? 'disabled' : ''} onclick="selectMatchRight('${d.id}', ${revIdx})" class="w-full p-3 rounded-xl border text-xs text-left transition-all ${
+                      isMatched
+                        ? 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-400 text-emerald-700 dark:text-emerald-300 opacity-75'
+                        : 'bg-stone-50 dark:bg-slate-800 border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-700'
+                    }">
+                      ${item.right}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            ${allMatched ? `<div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 text-xs font-bold text-center">🎉 Todos os pares conectados! (+15 pts)</div>` : ''}
+          </div>
+
+          <!-- Game 2: Verdadeiro ou Falso -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border ${d.borderClass} shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-slate-900 dark:text-white">⚡ Jogo 2: Verdadeiro ou Falso</h3>
+              <span class="text-xs text-slate-500">${Math.min(ts.idx + 1, d.tfStatements.length)}/${d.tfStatements.length}</span>
+            </div>
+            ${ts.idx >= d.tfStatements.length ? `
+              <div class="text-center py-6 space-y-3">
+                <div class="text-4xl">🏆</div>
+                <p class="text-sm font-bold text-slate-900 dark:text-white">Você acertou ${ts.correct} de ${d.tfStatements.length}!</p>
+                <button onclick="resetTF('${d.id}')" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background-color:${d.color}">Jogar Novamente</button>
+              </div>
+            ` : `
+              <div class="p-4 rounded-2xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 leading-relaxed">
+                "${d.tfStatements[ts.idx].text}"
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <button ${ts.answered ? 'disabled' : ''} onclick="answerTF('${d.id}', true)" class="py-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white transition-colors disabled:opacity-60">✅ Verdadeiro</button>
+                <button ${ts.answered ? 'disabled' : ''} onclick="answerTF('${d.id}', false)" class="py-3 rounded-xl font-bold text-sm bg-rose-600 hover:bg-rose-700 text-white transition-colors disabled:opacity-60">❌ Falso</button>
+              </div>
+              ${ts.answered ? `
+                <div class="p-3 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-300">${d.tfStatements[ts.idx].exp}</div>
+                <button onclick="nextTF('${d.id}')" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold" style="background-color:${d.color}">
+                  ${ts.idx + 1 < d.tfStatements.length ? 'Próxima Afirmação →' : 'Finalizar'}
+                </button>
+              ` : ''}
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectMatchLeft(discId, idx) {
+      matchState[discId].selectedLeft = idx;
+      playTone('click');
+      document.getElementById('subtab-content').innerHTML = renderGames(DISCIPLINES[discId]);
+    }
+
+    function selectMatchRight(discId, idx) {
+      const ms = matchState[discId];
+      if (ms.selectedLeft === null) return;
+      if (ms.selectedLeft === idx) {
+        ms.matched.push(idx);
+        ms.selectedLeft = null;
+        playTone('success');
+        if (ms.matched.length === DISCIPLINES[discId].matchPairs.length) {
+          state.scores[discId] = (state.scores[discId] || 0) + 15;
+          saveState();
+          showToast('Jogo concluído! +15 pts', '🎉');
+        }
+      } else {
+        ms.selectedLeft = null;
+        playTone('error');
+        showToast('Ops! Tente novamente.', '❌');
+      }
+      document.getElementById('subtab-content').innerHTML = renderGames(DISCIPLINES[discId]);
+    }
+
+    function resetMatch(discId) {
+      matchState[discId] = { selectedLeft: null, matched: [] };
+      document.getElementById('subtab-content').innerHTML = renderGames(DISCIPLINES[discId]);
+    }
+
+    function answerTF(discId, val) {
+      const d = DISCIPLINES[discId];
+      const ts = tfState[discId];
+      if (ts.answered) return;
+      ts.answered = true;
+      if (val === d.tfStatements[ts.idx].ans) {
+        ts.correct++;
+        state.scores[discId] = (state.scores[discId] || 0) + 5;
+        saveState();
+        playTone('success');
+        showToast('Acertou! +5 pts', '✅');
+      } else {
+        playTone('error');
+        showToast('Quase! Veja a explicação.', '⚠️');
+      }
+      document.getElementById('subtab-content').innerHTML = renderGames(d);
+    }
+
+    function nextTF(discId) {
+      tfState[discId].idx++;
+      tfState[discId].answered = false;
+      document.getElementById('subtab-content').innerHTML = renderGames(DISCIPLINES[discId]);
+    }
+
+    function resetTF(discId) {
+      tfState[discId] = { idx: 0, answered: false, correct: 0 };
+      document.getElementById('subtab-content').innerHTML = renderGames(DISCIPLINES[discId]);
+    }
+
+    // =========================================================================
+    // 9. INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderBackgroundStickers();
+      renderNavTabs();
+      renderMainContent();
+    });
+  </script>
+
+<!-- BioPlay: voltar ao hub -->
+<a href="../" aria-label="Voltar ao BioPlay" style="position:fixed;left:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;background:#14532d;color:#f0fdf4;font:700 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)">&#8592; BioPlay</a>
+</body>
+</html>
