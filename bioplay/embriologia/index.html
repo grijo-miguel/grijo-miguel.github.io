@@ -1025,7 +1025,10 @@
 
     function fillBlank(word) {
       const q = QUESTIONS[currentQIndex];
+      const blankIdx = activeBlankIndex;
+      const previousWord = userBlanks[q.id][blankIdx];
       userBlanks[q.id][activeBlankIndex] = word;
+      if (previousWord !== word && window.BioPlayDesempenho) BioPlayDesempenho.registrar('embriologia', q.block, word === q.blanks[blankIdx], 'q' + q.id + '-lacuna-' + blankIdx);
 
       if (word === q.blanks[activeBlankIndex]) {
         addXP(15);
@@ -1093,6 +1096,7 @@
       const q = QUESTIONS[currentQIndex];
       const alreadyAnswered = quizAnswered[q.id] !== undefined;
       quizAnswered[q.id] = optIdx;
+      if (!alreadyAnswered && window.BioPlayDesempenho) BioPlayDesempenho.registrar('embriologia', q.block, optIdx === q.quiz.correctIndex, 'q' + q.id + '-quiz');
 
       if (!alreadyAnswered && optIdx === q.quiz.correctIndex) {
         addXP(50);
@@ -1648,12 +1652,13 @@ figures: [
 <button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="../assets/musica/embriologia.mp3" loop preload="none"></audio>
 <script>
-(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.85;
 function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
 <script src="../assets/bioplay-sync.js?v=3"></script>
+<script src="../assets/bioplay-desempenho.js?v=1"></script>
 <script>BioPlaySync.register('embriologia', ['embriologia_progress_v1']);</script>
 <script>
 (function () {

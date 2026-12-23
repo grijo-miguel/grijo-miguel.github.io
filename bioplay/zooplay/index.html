@@ -117,12 +117,32 @@
   </footer>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-xl">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-xl max-w-[calc(100vw-2.5rem)]">
     <span id="toast-icon">✅</span>
     <span id="toast-msg">Ação realizada!</span>
   </div>
 
   <script>
+    // =========================================================================
+    // 0. TOAST NOTIFICATION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, icon) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      document.getElementById('toast-icon').textContent = icon || '✅';
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex', 'fade-in');
+      if (toastTimer) clearTimeout(toastTimer);
+      // Mensagens longas (ex.: erros de upload) ficam mais tempo na tela
+      const duration = Math.min(5000, Math.max(2600, msg.length * 45));
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex', 'fade-in');
+      }, duration);
+    }
+
     // =========================================================================
     // 1. AUDIO SYNTHESIZER (WEB AUDIO API)
     // =========================================================================
@@ -1442,6 +1462,7 @@
       if (qs.answered) return;
       qs.answered = true;
       qs.chosen = choiceIdx;
+      window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('zooplay', d.name, choiceIdx === list[qs.idx].ans, 'quiz-' + discId + '-' + d.quiz.indexOf(list[qs.idx]));
       if (choiceIdx === list[qs.idx].ans) {
         qs.correct++;
         state.scores[discId] = (state.scores[discId] || 0) + 10;
@@ -1565,6 +1586,7 @@
     function selectMatchRight(discId, idx) {
       const ms = matchState[discId];
       if (ms.selectedLeft === null) return;
+      window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('zooplay', DISCIPLINES[discId].name, ms.selectedLeft === idx, 'ligue-' + discId + '-' + ms.selectedLeft);
       if (ms.selectedLeft === idx) {
         ms.matched.push(idx);
         ms.selectedLeft = null;
@@ -1592,6 +1614,7 @@
       const ts = tfState[discId];
       if (ts.answered) return;
       ts.answered = true;
+      window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('zooplay', d.name, val === d.tfStatements[ts.idx].ans, 'vf-' + discId + '-' + ts.idx);
       if (val === d.tfStatements[ts.idx].ans) {
         ts.correct++;
         state.scores[discId] = (state.scores[discId] || 0) + 5;
@@ -1634,12 +1657,13 @@
 <button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="../assets/musica/zooplay.mp3" loop preload="none"></audio>
 <script>
-(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.85;
 function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
 <script src="../assets/bioplay-sync.js?v=3"></script>
+<script src="../assets/bioplay-desempenho.js?v=1"></script>
 <script>
 BioPlaySync.register('zooplay', ['zooplay_progress', 'zooplay_theme'], {
   strip: function (dados) {

@@ -2478,6 +2478,23 @@
       const qObj = quizQuestions[state.quizIndex];
       const isCorrect = chosenIdx === qObj.correct;
 
+      // BioPlay: registro invisível de desempenho (sem efeito visual).
+      // quizAnswered (acima) já impede registrar o mesmo clique duas vezes.
+      if (window.BioPlayDesempenho) {
+        const quizTemas = [
+          'Escala de Bristol', 'PTH e paratireoides', 'PTH e paratireoides',
+          'Escala de Bristol', 'PTH e cálcio', 'Hipercalcemia e intestino',
+          'Hipercalcemia e rins', 'Quimo e quilo', 'PTH e cálcio',
+          'Hiperparatireoidismo', 'Aldosterona e cólon', 'Eixo cérebro-intestino'
+        ];
+        window.BioPlayDesempenho.registrar(
+          'amerdolado',
+          quizTemas[state.quizIndex] || 'Quiz Desafio',
+          isCorrect,
+          'quiz-' + (state.quizIndex + 1)
+        );
+      }
+
       if (isCorrect) {
         state.quizScore++;
         document.getElementById('quiz-score').textContent = String(state.quizScore);
@@ -2542,12 +2559,13 @@
 <button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="../assets/musica/amerdolado.mp3" loop preload="none"></audio>
 <script>
-(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.85;
 function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
 <script src="../assets/bioplay-sync.js?v=3"></script>
+<script src="../assets/bioplay-desempenho.js?v=1"></script>
 <script>BioPlaySync.register('amerdolado', ['amerdolado_progress_v1']);</script>
 <script>
 (function () {

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self' https://gezrsywmwqeyzczoflyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<title>Meu desempenho — BioPlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{--verde:#2E933C;--verde-escuro:#23732E;--verde-claro:#E9F5EB;--vermelho:#C81D25;--tinta:#111;--cinza:#5b6470;--borda:#e3e7e3;--fundo:#f7faf7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--fundo);color:var(--tinta)}
+  header{background:#fff;border-bottom:1px solid var(--borda);padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+  header a.voltar{color:var(--verde-escuro);font-weight:700;text-decoration:none;font-size:14px}
+  header .logo{font-weight:900;color:var(--verde);font-size:18px}
+  main{max-width:960px;margin:0 auto;padding:20px 16px 64px}
+  h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.02em}
+  h2{font-size:18px;margin:28px 0 12px}
+  .sub{color:var(--cinza);margin:0 0 8px;line-height:1.5}
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+  .cartao{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px}
+  .cartao .rotulo{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cinza)}
+  .cartao .numero{font-size:32px;font-weight:900;margin:4px 0 2px}
+  .cartao .detalhe{font-size:13px;color:var(--cinza);line-height:1.45}
+  .sobe{color:var(--verde-escuro);font-weight:800}
+  .desce{color:var(--vermelho);font-weight:800}
+  .barra{height:10px;background:#eef1ee;border-radius:99px;overflow:hidden;display:flex;margin-top:10px}
+  .barra .ok{background:var(--verde)}
+  .barra .erro{background:var(--vermelho);opacity:.75}
+  .projetos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .projeto h3{margin:0 0 2px;font-size:16px}
+  .projeto a{color:var(--verde-escuro);font-weight:700;font-size:13px;text-decoration:none}
+  .temas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .temas li{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .temas .nome{font-weight:700}
+  .temas .onde{font-size:12px;color:var(--cinza)}
+  .selo{background:#FBEAEC;color:var(--vermelho);font-weight:800;font-size:12px;border-radius:99px;padding:4px 10px;white-space:nowrap}
+  .grafico{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px;overflow-x:auto}
+  .vazio{background:var(--verde-claro);border:1px solid #cfe6d3;border-radius:16px;padding:24px;text-align:center;line-height:1.6}
+  .vazio a{color:var(--verde-escuro);font-weight:800}
+  .acoes{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  button.limpar{background:#fff;border:1px solid var(--borda);color:var(--vermelho);font-weight:700;border-radius:12px;padding:10px 16px;cursor:pointer;font-family:inherit}
+  .privacidade{font-size:12px;color:var(--cinza);line-height:1.5}
+  @media (max-width:560px){h1{font-size:24px}.cartao .numero{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="voltar" href="../">← BioPlay</a>
+  <span class="logo">BioPlay</span>
+</header>
+<main>
+  <h1>Meu desempenho 📈</h1>
+  <p class="sub">Seus acertos e erros nos projetos, comparando a sessão atual com a anterior. Errar faz parte — é assim que a gente descobre o que revisar.</p>
+  <div id="painel" aria-live="polite"></div>
+
+  <div class="acoes">
+    <button class="limpar" id="limpar" type="button">Limpar meu histórico de desempenho</button>
+    <p class="privacidade">Só você vê estes dados: ficam neste aparelho e, com login, na sua conta. Ninguém mais tem acesso.</p>
+  </div>
+</main>
+
+<script src="../assets/bioplay-sync.js?v=3"></script>
+<script src="../assets/bioplay-desempenho.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var NOMES = {
+    zooplay: 'ZooPlay', ecoeras: 'EcoEras', imunoplay: 'ImunoPlay',
+    anatofisiologia: 'AnatoFisiologia', bioquimica: 'Plantão Bioquímico',
+    embriologia: 'Embriologia em Missão', amerdolado: 'Aventuras Intestinais',
+    'ifrj-grade': 'Montador de Grade'
+  };
+  var LINKS = {
+    zooplay: '../zooplay/', ecoeras: '../ecoeras/', imunoplay: '../imunoplay/',
+    anatofisiologia: '../anatofisiologia/', bioquimica: '../bioquimica/',
+    embriologia: '../embriologia/', amerdolado: '../amerdolado/', 'ifrj-grade': '../ifrj-grade/'
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function stats(evs) {
+    var ok = evs.filter(function (e) { return e.ok; }).length;
+    return { total: evs.length, ok: ok, erros: evs.length - ok,
+             pct: evs.length ? Math.round(ok / evs.length * 100) : null };
+  }
+  function comparacao(atual, anterior) {
+    if (atual.pct == null || anterior.pct == null) return '';
+    var d = atual.pct - anterior.pct;
+    if (d > 0) return '<span class="sobe">▲ ' + d + ' pontos</span> em relação à anterior';
+    if (d < 0) return '<span class="desce">▼ ' + Math.abs(d) + ' pontos</span> em relação à anterior — bora revisar e recuperar';
+    return 'mesmo aproveitamento da anterior';
+  }
+  function barra(s) {
+    if (!s.total) return '';
+    var pOk = s.ok / s.total * 100;
+    return '<div class="barra" role="img" aria-label="' + s.ok + ' acertos e ' + s.erros + ' erros">' +
+      '<div class="ok" style="width:' + pOk + '%"></div>' +
+      '<div class="erro" style="width:' + (100 - pOk) + '%"></div></div>';
+  }
+  function cartao(rotulo, numero, detalhe) {
+    return '<div class="cartao"><div class="rotulo">' + rotulo + '</div>' +
+      '<div class="numero">' + numero + '</div><div class="detalhe">' + detalhe + '</div></div>';
+  }
+
+  // Dados de exemplo só para prévia (?demo=1) — nunca salvos.
+  function demo() {
+    var evs = [], agora = Date.now(), dia = 86400000;
+    var projetos = Object.keys(NOMES).slice(0, 6);
+    var temas = ['Invertebrados', 'Complemento', 'Tecidos epiteliais', 'Glicólise', 'Placenta', 'Períodos geológicos'];
+    for (var d = 13; d >= 0; d--) {
+      var n = 4 + Math.round(Math.random() * 8);
+      for (var i = 0; i < n; i++) {
+        var chance = 0.45 + (13 - d) * 0.03;
+        evs.push({ p: projetos[(d + i) % projetos.length], t: temas[(d + i) % temas.length],
+                   q: 'q' + i, ok: Math.random() < chance ? 1 : 0,
+                   ts: agora - d * dia - i * 60000, s: agora - d * dia });
+      }
+    }
+    return evs;
+  }
+
+  function render(evs) {
+    var painel = document.getElementById('painel');
+    if (!evs.length) {
+      painel.innerHTML = '<div class="vazio"><strong>Ainda não há respostas registradas.</strong><br>' +
+        'Responda um quiz em qualquer projeto — por exemplo o <a href="../zooplay/">ZooPlay</a> ou o ' +
+        '<a href="../imunoplay/">ImunoPlay</a> — e volte aqui para ver sua evolução.</div>';
+      return;
+    }
+    evs = evs.slice().sort(function (a, b) { return a.ts - b.ts; });
+    var geral = stats(evs);
+
+    // Sessão atual × sessão anterior
+    var sessoes = [];
+    evs.forEach(function (e) { if (sessoes.indexOf(e.s) === -1) sessoes.push(e.s); });
+    sessoes.sort(function (a, b) { return a - b; });
+    var atualId = sessoes[sessoes.length - 1];
+    var anteriorId = sessoes.length > 1 ? sessoes[sessoes.length - 2] : null;
+    var sAtual = stats(evs.filter(function (e) { return e.s === atualId; }));
+    var sAnterior = anteriorId ? stats(evs.filter(function (e) { return e.s === anteriorId; })) : { total: 0, ok: 0, erros: 0, pct: null };
+
+    // Últimos 7 dias × 7 anteriores
+    var agora = Date.now(), semana = 7 * 86400000;
+    var ult7 = stats(evs.filter(function (e) { return e.ts >= agora - semana; }));
+    var ant7 = stats(evs.filter(function (e) { return e.ts >= agora - 2 * semana && e.ts < agora - semana; }));
+
+    var html = '<div class="grade">' +
+      cartao('Aproveitamento geral', geral.pct + '%', geral.ok + ' acertos · ' + geral.erros + ' erros em ' + geral.total + ' respostas') +
+      cartao('Sessão atual', sAtual.pct == null ? '—' : sAtual.pct + '%',
+             sAtual.ok + ' acertos · ' + sAtual.erros + ' erros' +
+             (sAnterior.total ? '<br>' + comparacao(sAtual, sAnterior) : '<br>primeira sessão registrada')) +
+      cartao('Sessão anterior', sAnterior.pct == null ? '—' : sAnterior.pct + '%',
+             sAnterior.total ? sAnterior.ok + ' acertos · ' + sAnterior.erros + ' erros' : 'sem sessão anterior ainda') +
+      cartao('Últimos 7 dias', ult7.pct == null ? '—' : ult7.pct + '%',
+             ult7.total + ' respostas' + (ant7.total ? '<br>' + comparacao(ult7, ant7) : '')) +
+      '</div>' + barra(geral);
+
+    // Evolução: % de acerto por dia, últimos 14 dias (SVG próprio)
+    var dias = [], hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    for (var d = 13; d >= 0; d--) {
+      var ini = hoje.getTime() - d * 86400000, fim = ini + 86400000;
+      var doDia = stats(evs.filter(function (e) { return e.ts >= ini && e.ts < fim; }));
+      dias.push({ data: new Date(ini), s: doDia });
+    }
+    var W = 880, H = 200, base = 165, largura = W / 14;
+    var barras = dias.map(function (dia, i) {
+      var x = i * largura + 8, w = largura - 16;
+      var rotulo = dia.data.getDate() + '/' + (dia.data.getMonth() + 1);
+      if (!dia.s.total) {
+        return '<rect x="' + x + '" y="' + (base - 4) + '" width="' + w + '" height="4" rx="2" fill="#e3e7e3"/>' +
+               '<text x="' + (x + w / 2) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="11" fill="#5b6470">' + rotulo + '</text>';
+      }
+      var h = Math.max(6, dia.s.pct / 100 * 130);
+      return '<rect x="' + x + '" y="' + (base - h) + '" width="' + w + '" height="' + h + '" rx="4" fill="#2E933C">' +
+             '<title>' + rotulo + ': ' + dia.s.pct + '% (' + dia.s.ok + '/' + dia.s.total + ')</title></rect>' +
+             '<text x="' + (x + w / 2) + '" y="' + (base - h - 6) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#23732E">' + dia.s.pct + '%</text>' +
+             '<text x="' + (x + w / 2) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="11" fill="#5b6470">' + rotulo + '</text>';
+    }).join('');
+    html += '<h2>Sua evolução (últimos 14 dias)</h2><div class="grafico">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Gráfico de barras do aproveitamento por dia">' +
+      '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="#e3e7e3"/>' + barras + '</svg>' +
+      '<p class="detalhe" style="color:var(--cinza);font-size:13px;margin:6px 0 0">Cada barra é o % de acerto do dia. Passe o dedo/mouse para ver os números.</p></div>';
+
+    // Por projeto
+    var porProjeto = {};
+    evs.forEach(function (e) { (porProjeto[e.p] = porProjeto[e.p] || []).push(e); });
+    html += '<h2>Por projeto</h2><div class="projetos">' + Object.keys(porProjeto)
+      .sort(function (a, b) { return porProjeto[b].length - porProjeto[a].length; })
+      .map(function (p) {
+        var s = stats(porProjeto[p]);
+        return '<div class="cartao projeto"><h3>' + esc(NOMES[p] || p) + '</h3>' +
+          '<div class="numero" style="font-size:24px;font-weight:900">' + s.pct + '%</div>' +
+          '<div class="detalhe">' + s.ok + ' acertos · ' + s.erros + ' erros · ' + s.total + ' respostas</div>' +
+          barra(s) +
+          (LINKS[p] ? '<p style="margin:10px 0 0"><a href="' + LINKS[p] + '">Estudar de novo →</a></p>' : '') +
+          '</div>';
+      }).join('') + '</div>';
+
+    // Temas para revisar: mais erros (mín. 2 respostas)
+    var porTema = {};
+    evs.forEach(function (e) {
+      var chave = e.p + '|' + e.t;
+      (porTema[chave] = porTema[chave] || { p: e.p, t: e.t, evs: [] }).evs.push(e);
+    });
+    var temas = Object.keys(porTema).map(function (k) {
+      var item = porTema[k]; item.s = stats(item.evs); return item;
+    }).filter(function (i) { return i.s.total >= 2 && i.s.erros > 0; })
+      .sort(function (a, b) { return b.s.erros - a.s.erros || a.s.pct - b.s.pct; })
+      .slice(0, 6);
+    if (temas.length) {
+      html += '<h2>Temas para revisar 🎯</h2><ul class="temas">' + temas.map(function (i) {
+        return '<li><div><div class="nome">' + esc(i.t) + '</div>' +
+          '<div class="onde">' + esc(NOMES[i.p] || i.p) + ' · ' + i.s.ok + ' de ' + i.s.total + ' certas</div></div>' +
+          '<span class="selo">' + i.s.erros + (i.s.erros === 1 ? ' erro' : ' erros') + '</span></li>';
+      }).join('') + '</ul>' +
+      '<p class="sub" style="margin-top:10px">Comece pelo primeiro da lista — revisar o que mais erra é o caminho mais rápido para subir o aproveitamento.</p>';
+    }
+
+    painel.innerHTML = html;
+  }
+
+  var demoMode = /[?&]demo=1/.test(location.search);
+  render(demoMode ? demo() : (window.BioPlayDesempenho ? BioPlayDesempenho.eventos() : []));
+
+  document.getElementById('limpar').addEventListener('click', function () {
+    if (demoMode) { alert('Modo de demonstração: nada foi salvo.'); return; }
+    if (confirm('Apagar todo o seu histórico de desempenho? Isso não apaga o progresso dos projetos (XP, grade etc.).')) {
+      if (window.BioPlayDesempenho) BioPlayDesempenho.limpar();
+      render([]);
+    }
+  });
+})();
+</script>
+</body>
+</html>

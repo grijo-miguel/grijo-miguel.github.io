@@ -29,6 +29,14 @@
   var RECOVERY_KEY = 'bioplay_recovery_pending';
   var PKCE_KEY = 'bioplay_pkce_verifier';
   var HUB_URL = 'https://grijo-miguel.github.io/bioplay/';
+  // Login com Google: código pronto, mas botão oculto enquanto o provedor
+  // Google não estiver ativado no Supabase (Authentication > Providers).
+  // Para religar, basta trocar para true.
+  var GOOGLE_LOGIN_ENABLED = false;
+  // Link mágico: código pronto, mas botão oculto por decisão do Miguel
+  // (login fica só e-mail + senha do BioPlay por enquanto; o envio de
+  // e-mails do plano gratuito é limitado). Para religar, trocar para true.
+  var MAGIC_LINK_ENABLED = false;
   var MAX_DADOS_BYTES = 262144; // mesmo teto de 256 KB da tabela `progresso`
   // Chaves de progresso conhecidas (hub + 8 projetos): usadas para apagar o
   // aparelho no logout/troca de conta mesmo a partir do hub.
@@ -37,7 +45,7 @@
     'ifrj_bio_grade_v2', 'ecoeras_progress_v1', 'imunoplay_progress_v1',
     'anatofisiologia_progress_v1', 'bioquimica_progress_v1',
     'embriologia_progress_v1', 'amerdolado_progress_v1',
-    'zooplay_progress', 'zooplay_theme'
+    'zooplay_progress', 'zooplay_theme', 'bioplay_desempenho_v1'
   ];
   var registry = {}; // projeto -> { keys: [...], strip: fn|null }
   var hashes = {};   // projeto -> hash do conteúdo local conhecido
@@ -345,14 +353,21 @@
     if (style) n.setAttribute('style', style);
     return n;
   }
-  var btnStyle = 'min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid rgba(20,83,45,.35);' +
-    'background:#14532d;color:#f0fdf4;font:600 13px system-ui,sans-serif;cursor:pointer';
-  var btnGhost = 'min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid rgba(20,83,45,.35);' +
-    'background:transparent;color:inherit;font:600 13px system-ui,sans-serif;cursor:pointer';
-  var inputStyle = 'min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid rgba(120,120,120,.45);' +
-    'font:400 14px system-ui,sans-serif;min-width:0;width:100%;background:transparent;color:inherit';
-  var labelStyle = 'display:flex;flex-direction:column;gap:4px;flex:1 1 180px;min-width:0;' +
-    'font:600 12px system-ui,sans-serif;text-align:left';
+  var btnStyle = 'min-height:48px;width:100%;padding:12px 16px;border-radius:12px;border:1px solid #14532d;' +
+    'background:#14532d;color:#f0fdf4;font:700 15px system-ui,sans-serif;cursor:pointer';
+  var btnAlt = 'min-height:48px;flex:1 1 150px;padding:12px 14px;border-radius:12px;border:1px solid rgba(20,83,45,.45);' +
+    'background:transparent;color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer';
+  var btnGhost = 'min-height:44px;padding:8px 10px;border:none;background:transparent;color:inherit;' +
+    'font:600 13px system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px';
+  var inputStyle = 'min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid rgba(120,120,120,.5);' +
+    'font:400 16px system-ui,sans-serif;min-width:0;width:100%;box-sizing:border-box;background:transparent;color:inherit';
+  var labelStyle = 'display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;' +
+    'font:600 13px system-ui,sans-serif;text-align:left';
+  var cardStyle = 'display:flex;flex-direction:column;gap:12px;width:100%;max-width:440px;margin:0 auto;' +
+    'padding:20px;border-radius:18px;border:1px solid rgba(20,83,45,.25);' +
+    'background:rgba(46,147,60,.07);box-shadow:0 8px 24px rgba(20,83,45,.10);box-sizing:border-box;text-align:left';
+  var rowStyle = 'display:flex;flex-wrap:wrap;gap:10px;width:100%';
+  var linkRowStyle = 'display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;width:100%';
 
   function mountLogin(container) {
     if (!container) return;
@@ -367,8 +382,8 @@
       var user = api.user();
       var recovery = false;
       try { recovery = sessionStorage.getItem(RECOVERY_KEY) === '1'; } catch (e) {}
-      var box = el('form', null, 'display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:center');
-      var status = el('span', '', 'font:500 12px system-ui,sans-serif;width:100%;text-align:center');
+      var box = el('form', null, cardStyle);
+      var status = el('span', '', 'font:500 13px system-ui,sans-serif;width:100%;text-align:center;min-height:0');
       status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
       function busy(msg) { status.textContent = msg; }
       function fail(err) { status.textContent = '⚠️ ' + traduzErro(err); }
@@ -385,7 +400,7 @@
             render(); pullAll();
           }).catch(fail);
         });
-        box.appendChild(el('span', '🔑 Defina uma nova senha só para o BioPlay:', 'font:600 13px system-ui,sans-serif;width:100%;text-align:center'));
+        box.appendChild(el('span', '🔑 Defina uma nova senha só para o BioPlay:', 'font:700 16px system-ui,sans-serif;width:100%;text-align:center'));
         box.appendChild(field('Nova senha do BioPlay', newPass));
         box.appendChild(bSave);
         box.appendChild(status);
@@ -394,8 +409,8 @@
       }
       if (user) {
         box.appendChild(el('span', '👤 ' + maskEmail(user.email) + ' — progresso salvo no navegador e, com login, sincronizado',
-          'font:600 13px system-ui,sans-serif;align-self:center'));
-        var out = el('button', 'Sair', btnGhost);
+          'font:600 14px system-ui,sans-serif;text-align:center;line-height:1.45'));
+        var out = el('button', 'Sair', btnAlt);
         out.type = 'button';
         out.addEventListener('click', function () {
           busy('Saindo…');
@@ -413,7 +428,7 @@
       email.type = 'email'; email.placeholder = 'voce@exemplo.com'; email.autocomplete = 'email';
       var pass = el('input', null, inputStyle);
       pass.type = 'password'; pass.placeholder = 'Senha nova, só do BioPlay'; pass.autocomplete = 'current-password';
-      var bShow = el('button', 'Mostrar senha', btnGhost); bShow.type = 'button';
+      var bShow = el('button', 'Mostrar senha', btnGhost + ';align-self:flex-end;margin-top:-6px'); bShow.type = 'button';
       bShow.setAttribute('aria-pressed', 'false');
       bShow.addEventListener('click', function () {
         var showing = pass.type === 'text';
@@ -432,7 +447,7 @@
           pullAll();
         }).catch(fail);
       });
-      var bMagic = el('button', 'Link mágico', btnStyle); bMagic.type = 'button';
+      var bMagic = el('button', '✉️ Link mágico', btnAlt); bMagic.type = 'button';
       bMagic.addEventListener('click', function () {
         busy('Enviando link…');
         api.magicLink(email.value.trim()).then(function () {
@@ -447,7 +462,7 @@
           busy('Se houver conta com esse e-mail, enviamos um link para criar uma nova senha do BioPlay.');
         }).catch(fail);
       });
-      var bGoogle = el('button', 'Entrar com Google', btnStyle); bGoogle.type = 'button';
+      var bGoogle = el('button', 'Entrar com Google', btnAlt); bGoogle.type = 'button';
       bGoogle.addEventListener('click', function () {
         busy('Abrindo o Google…');
         api.signInGoogle().catch(fail);
@@ -457,11 +472,34 @@
         pass.autocomplete = 'current-password'; busy('Entrando…');
         api.signIn(email.value.trim(), pass.value).then(function () { busy(''); pullAll(); }).catch(fail);
       });
+      box.appendChild(el('span', 'Salvar meu progresso',
+        'font:800 18px system-ui,sans-serif;text-align:center'));
+      box.appendChild(el('span', 'Entre para continuar em qualquer aparelho. Sem conta, o progresso fica salvo neste navegador.',
+        'font:400 13px system-ui,sans-serif;text-align:center;line-height:1.45;opacity:.8;margin-top:-6px'));
       box.appendChild(field('Seu e-mail', email));
       box.appendChild(field('Senha do BioPlay', pass));
       box.appendChild(bShow);
-      box.appendChild(bIn); box.appendChild(bUp);
-      box.appendChild(bMagic); box.appendChild(bGoogle); box.appendChild(bForgot);
+      box.appendChild(bIn);
+      var links = el('div', null, linkRowStyle);
+      links.appendChild(bUp); links.appendChild(bForgot);
+      box.appendChild(links);
+      // Alternativas (link mágico/Google) em standby: divisor e botões só
+      // aparecem se alguma estiver ligada; senão, só e-mail + senha.
+      if (MAGIC_LINK_ENABLED || GOOGLE_LOGIN_ENABLED) {
+        var divider = el('div', null, 'display:flex;align-items:center;gap:10px;width:100%;opacity:.65');
+        divider.appendChild(el('span', null, 'flex:1;border-top:1px solid rgba(120,120,120,.5)'));
+        divider.appendChild(el('span', 'ou', 'font:600 12px system-ui,sans-serif'));
+        divider.appendChild(el('span', null, 'flex:1;border-top:1px solid rgba(120,120,120,.5)'));
+        box.appendChild(divider);
+        var alts = el('div', null, rowStyle);
+        if (MAGIC_LINK_ENABLED) alts.appendChild(bMagic);
+        if (GOOGLE_LOGIN_ENABLED) alts.appendChild(bGoogle);
+        box.appendChild(alts);
+      }
+      box.appendChild(el('span', GOOGLE_LOGIN_ENABLED
+        ? '🔒 A senha é nova, só do BioPlay — nunca a do seu e-mail. Pelo Google, a confirmação é na tela oficial do Google. Guardamos só e-mail e progresso.'
+        : '🔒 A senha é nova, só do BioPlay — nunca a do seu e-mail. Guardamos só e-mail e progresso.',
+        'font:400 12px system-ui,sans-serif;text-align:center;line-height:1.5;opacity:.75'));
       box.appendChild(status);
       container.appendChild(box);
     }

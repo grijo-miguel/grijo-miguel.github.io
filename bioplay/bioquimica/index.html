@@ -1485,6 +1485,7 @@
       const realIdx = state.termsPool[state.termsQueuePos];
       const chosen = state.termsShuffledOptions[optIdx];
       const fb = document.getElementById('term-quiz-feedback');
+      if (window.BioPlayDesempenho) BioPlayDesempenho.registrar('bioquimica', (CLINICAL_TERMS[realIdx] || {}).cat || 'Termos Clínicos', !!chosen.isCorrect, 'termo-quiz-' + realIdx);
 
       state.termsShuffledOptions.forEach((o, i) => {
         const b = document.getElementById(`term-opt-${i}`);
@@ -1516,6 +1517,7 @@
 
     function gradeFlashcard(mastered) {
       const realIdx = state.termsPool[state.termsQueuePos];
+      if (window.BioPlayDesempenho) BioPlayDesempenho.registrar('bioquimica', (CLINICAL_TERMS[realIdx] || {}).cat || 'Termos Clínicos', !!mastered, 'flashcard-' + realIdx);
       if (mastered) {
         state.termsCorrectSet.add(realIdx);
         state.termsWrongSet.delete(realIdx);
@@ -1896,6 +1898,7 @@
       const shuffled = window._currentCaseShuffled || [];
       const chosen = shuffled[optIdx];
       const fb = document.getElementById('case-feedback-box');
+      if (c && chosen && window.BioPlayDesempenho) BioPlayDesempenho.registrar('bioquimica', c.badge, !!chosen.isCorrect, c.id);
 
       shuffled.forEach((o, i) => {
         const b = document.getElementById(`case-opt-${i}`);
@@ -2105,6 +2108,7 @@
       const card = SYNDROME_CARDS[state.syndromeIndex];
       const chosen = state.syndromeShuffledOptions[idx];
       const fb = document.getElementById('syn-feedback');
+      if (window.BioPlayDesempenho) BioPlayDesempenho.registrar('bioquimica', card.system, !!chosen.isCorrect, 'sindrome-' + state.syndromeIndex);
 
       state.syndromeShuffledOptions.forEach((o, i) => {
         const b = document.getElementById(`syn-opt-${i}`);
@@ -2465,6 +2469,7 @@
       state.symptomsAnswered = true;
       const item = SYMPTOM_MATCH_CHALLENGES[state.symptomsIndex];
       const allCorrect = item.options.every((opt, idx) => opt.isMatch === state.symptomsSelectedSet.has(idx));
+      if (window.BioPlayDesempenho) BioPlayDesempenho.registrar('bioquimica', item.module, allCorrect, 'sintomas-' + state.symptomsIndex);
 
       if (allCorrect) {
         state.symptomsScore++;
@@ -2513,6 +2518,7 @@
       ];
       const pick = scenarios[Math.floor(Math.random() * scenarios.length)];
       state.friedewaldCurrent = pick;
+      state._friedewaldRegistrado = false;
 
       const box = document.getElementById('friedewald-patient-box');
       if (box) {
@@ -2545,12 +2551,21 @@
 
       fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-950', 'bg-rose-50', 'border-rose-200', 'text-rose-950');
 
+      // Registra só a 1ª tentativa válida deste cenário (depois o gabarito já apareceu).
+      const registrarFriedewald = (acertou) => {
+        if (state._friedewaldRegistrado) return;
+        state._friedewaldRegistrado = true;
+        if (window.BioPlayDesempenho) BioPlayDesempenho.registrar('bioquimica', 'Lipídios • Fórmula de Friedewald', acertou, 'friedewald-' + ct + '-' + hdl + '-' + tg);
+      };
+
       if (tg > 400) {
         if (clickedNotApplicable) {
+          registrarFriedewald(true);
           addXP(20);
           fb.classList.add('bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-950');
           fb.innerHTML = `<strong>✅ Perfeito! (+20 XP)</strong> Com TG = <strong>${tg} mg/dL</strong> (&gt; 400 mg/dL), o excesso de quilomícrons/VLDL invalida a estimativa TG/5. É obrigatória a dosagem direta do LDL-c!`;
         } else {
+          registrarFriedewald(false);
           fb.classList.add('bg-rose-50', 'border', 'border-rose-200', 'text-rose-950');
           fb.innerHTML = `<strong>❌ Cuidado com a armadilha!</strong> Os triglicerídeos estão em <strong>${tg} mg/dL</strong> (&gt; 400 mg/dL). A Fórmula de Friedewald <strong>não pode ser aplicada</strong> acima de 400 mg/dL!`;
         }
@@ -2559,6 +2574,7 @@
 
       const expected = Math.round((ct - hdl - tg / 5) * 10) / 10;
       if (clickedNotApplicable) {
+        registrarFriedewald(false);
         fb.classList.add('bg-rose-50', 'border', 'border-rose-200', 'text-rose-950');
         fb.innerHTML = `<strong>❌ Aqui a fórmula se aplica!</strong> Como TG = ${tg} mg/dL (≤ 400 mg/dL), o LDL-c é ${ct} − ${hdl} − (${tg}/5) = <strong>${expected} mg/dL</strong>.`;
         return;
@@ -2570,6 +2586,7 @@
         return;
       }
 
+      registrarFriedewald(Math.abs(userVal - expected) <= 1.5);
       if (Math.abs(userVal - expected) <= 1.5) {
         addXP(20);
         fb.classList.add('bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-950');
@@ -3107,6 +3124,7 @@
       const item = QUICK_QUIZ[state.quizIndex];
       const chosen = state.quizShuffledOptions[idx];
       const fb = document.getElementById('qq-feedback');
+      if (window.BioPlayDesempenho) BioPlayDesempenho.registrar('bioquimica', 'Quiz Relâmpago', !!chosen.isCorrect, 'quiz-' + state.quizIndex);
 
       state.quizShuffledOptions.forEach((o, i) => {
         const b = document.getElementById(`qq-opt-${i}`);
@@ -3422,6 +3440,7 @@
       const item = FINAL_TEST_CASES[state.finalTestIndex];
       const normGuess = normalizeClinicalText(rawGuess);
       const isCorrect = item.keywords.some((kw) => normGuess.includes(normalizeClinicalText(kw)));
+      if (window.BioPlayDesempenho) BioPlayDesempenho.registrar('bioquimica', item.module, isCorrect, 'final-' + state.finalTestIndex);
 
       const fb = document.getElementById('finaltest-feedback');
       const badge = document.getElementById('finaltest-score-badge');
@@ -3494,12 +3513,13 @@
 <button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="../assets/musica/bioquimica.mp3" loop preload="none"></audio>
 <script>
-(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.85;
 function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
 <script src="../assets/bioplay-sync.js?v=3"></script>
+<script src="../assets/bioplay-desempenho.js?v=1"></script>
 <script>BioPlaySync.register('bioquimica', ['bioquimica_progress_v1']);</script>
 <script>
 (function () {

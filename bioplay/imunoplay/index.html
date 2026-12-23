@@ -4071,15 +4071,21 @@
             container.innerHTML = html;
         }
 
+        // Desempenho: só a 1ª tentativa de cada questão nesta visita conta
+        // (cliques depois de ver o gabarito não viram acerto novo).
+        const desempenhoJaRegistrado = new Set();
+
         function checkFillInBlank(modId, fIdx) {
             const mod = immunologyModules.find(m => m.id === modId);
             const fib = mod.fillInBlank[fIdx];
             const feedbackEl = document.getElementById(`fib-feedback-${modId}-${fIdx}`);
 
             let allCorrect = true;
+            let algumaResposta = false;
             fib.answers.forEach((ans, idx) => {
                 const input = document.getElementById(`fib-${modId}-${fIdx}-${idx}`);
                 const userVal = (input.value || '').trim().toLowerCase();
+                if (userVal) algumaResposta = true;
                 if (userVal === ans.toLowerCase()) {
                     input.classList.remove('border-rose-500');
                     input.classList.add('border-emerald-400');
@@ -4099,6 +4105,13 @@
                 playSound('hit');
                 feedbackEl.className = "text-xs p-2.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200";
                 feedbackEl.innerHTML = `<i class="fas fa-info-circle mr-1"></i> <strong>Gabarito esperado:</strong> <em>${fib.answers.join(' / ')}</em>. Revise os termos destacados em vermelho.`;
+            }
+
+            // Verificar com tudo em branco só mostra o gabarito: não registra.
+            const questaoId = `mod${modId}-fib-${fIdx}`;
+            if (algumaResposta && !desempenhoJaRegistrado.has(questaoId)) {
+                desempenhoJaRegistrado.add(questaoId);
+                window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('imunoplay', mod.title, allCorrect, questaoId);
             }
         }
 
@@ -4122,6 +4135,12 @@
             fb.classList.remove('hidden');
             fb.className = `text-xs p-3 rounded-xl border ${isCorrect ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-200' : 'bg-rose-950/70 border-rose-500/40 text-rose-200'}`;
             fb.innerHTML = `<strong>${isCorrect ? 'Correto!' : 'Incorreto.'}</strong> ${mcq.rationale}`;
+
+            const questaoId = `mod${modId}-mcq-${qIdx}`;
+            if (!desempenhoJaRegistrado.has(questaoId)) {
+                desempenhoJaRegistrado.add(questaoId);
+                window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('imunoplay', mod.title, isCorrect, questaoId);
+            }
         }
 
         function renderTopicDiscursive(mod, container) {
@@ -4546,10 +4565,12 @@
             const c = clinicalCasesData.fib[idx];
             const fb = document.getElementById(`cfib-fb-${idx}`);
             let allCorrect = true;
+            let algumaResposta = false;
 
             c.answers.forEach((ans, i) => {
                 const input = document.getElementById(`cfib-${idx}-${i}`);
                 const val = (input.value || '').trim().toLowerCase();
+                if (val) algumaResposta = true;
                 if (val === ans.toLowerCase()) {
                     input.classList.remove('border-rose-500');
                     input.classList.add('border-emerald-400');
@@ -4569,6 +4590,13 @@
                 playSound('hit');
                 fb.className = "p-3.5 rounded-xl border bg-rose-950/70 border-rose-500/40 text-rose-200 text-xs sm:text-sm";
                 fb.innerHTML = `<i class="fas fa-info-circle mr-1"></i> <strong>Gabarito:</strong> <em>${c.answers.join(' / ')}</em>.`;
+            }
+
+            // Verificar com tudo em branco só mostra o gabarito: não registra.
+            const questaoId = `caso-fib-${c.id}`;
+            if (algumaResposta && !desempenhoJaRegistrado.has(questaoId)) {
+                desempenhoJaRegistrado.add(questaoId);
+                window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('imunoplay', c.specialty, allCorrect, questaoId);
             }
         }
 
@@ -4593,6 +4621,12 @@
                 isCorrect ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-200' : 'bg-rose-950/70 border-rose-500/40 text-rose-200'
             }`;
             fb.innerHTML = `<strong class="block mb-1">${isCorrect ? '✅ Diagnóstico / Mecanismo Correto!' : '❌ Resposta Incorreta — Veja a justificativa:'}</strong>${c.explanation}`;
+
+            const questaoId = `caso-mc-${c.id}`;
+            if (!desempenhoJaRegistrado.has(questaoId)) {
+                desempenhoJaRegistrado.add(questaoId);
+                window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('imunoplay', c.specialty, isCorrect, questaoId);
+            }
         }
     </script>
 
@@ -4603,12 +4637,13 @@
 <button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="../assets/musica/imunoplay.mp3" loop preload="none"></audio>
 <script>
-(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.85;
 function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
 <script src="../assets/bioplay-sync.js?v=3"></script>
+<script src="../assets/bioplay-desempenho.js?v=1"></script>
 <script>BioPlaySync.register('imunoplay', ['imunoplay_progress_v1']);</script>
 <script>
 (function () {

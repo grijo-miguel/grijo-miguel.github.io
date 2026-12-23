@@ -2108,6 +2108,7 @@
       if (reset || botTL.pool.length === 0) {
         botTL.pool = shuffle(BOT_TIMELINE_ITEMS);
         botTL.chosen = [];
+        window.__ecoBotTLAssinatura = null;
       }
       const shell = document.getElementById('botanica-shell');
       const allDone = botTL.chosen.length === BOT_TIMELINE_ITEMS.length;
@@ -2152,6 +2153,13 @@
     function checkBotTL() {
       let correct = 0;
       botTL.chosen.forEach((item, i) => { if (item.order === i + 1) correct++; });
+      var assinaturaBotTL = botTL.chosen.map(function (item) { return item.id; }).join(',');
+      if (window.BioPlayDesempenho && window.__ecoBotTLAssinatura !== assinaturaBotTL) {
+        window.__ecoBotTLAssinatura = assinaturaBotTL;
+        botTL.chosen.forEach(function (item, i) {
+          window.BioPlayDesempenho.registrar('ecoeras', item.period, item.order === i + 1, 'bot-timeline-' + item.id);
+        });
+      }
       const fb = document.getElementById('bot-tl-fb');
       if (correct === BOT_TIMELINE_ITEMS.length) {
         fb.className = 'feedback-box show ok';
@@ -2208,6 +2216,7 @@
       if (botQuizState.answered) return;
       botQuizState.answered = true;
       const q = botQuizState.list[botQuizState.idx];
+      window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('ecoeras', 'Botânica', i === q.ans, 'bot-quiz-' + BOT_QUIZ.indexOf(q));
       const btns = document.querySelectorAll('#botanica-shell .opt-btn');
       btns.forEach((b, idx) => {
         b.disabled = true;
@@ -2275,6 +2284,8 @@
     function pickMatchRight(id, el) {
       if (!botMatchState.leftSel) { showToast('Primeiro escolha um marco na coluna da esquerda!'); return; }
       botMatchState.tries++;
+      var parTentado = BOT_MATCH_PAIRS.find(p => p.id === botMatchState.leftSel);
+      window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('ecoeras', parTentado ? parTentado.right : 'Botânica', botMatchState.leftSel === id, 'bot-pares-' + botMatchState.leftSel);
       if (botMatchState.leftSel === id) {
         botMatchState.matched.push(id);
         botMatchState.leftSel = null;
@@ -2356,6 +2367,7 @@
       if (zooQuizState.answered) return;
       zooQuizState.answered = true;
       const q = zooQuizState.list[zooQuizState.idx];
+      window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('ecoeras', 'Zoologia', i === q.ans, 'zoo-quiz-' + ZOO_QUIZ.indexOf(q));
       document.querySelectorAll('#zoologia-shell .opt-btn').forEach((b, idx) => {
         b.disabled = true;
         if (idx === q.ans) b.classList.add('correct');
@@ -2380,6 +2392,7 @@
     function renderZooTimeline(reset) {
       if (reset || zooTL.pool.length === 0) {
         zooTL.pool = shuffle(ZOO_TIMELINE_ITEMS); zooTL.chosen = [];
+        window.__ecoZooTLAssinatura = null;
       }
       const shell = document.getElementById('zoologia-shell');
       const allDone = zooTL.chosen.length === ZOO_TIMELINE_ITEMS.length;
@@ -2418,6 +2431,13 @@
     function checkZooTL() {
       let correct = 0;
       zooTL.chosen.forEach((item, i) => { if (item.order === i + 1) correct++; });
+      var assinaturaZooTL = zooTL.chosen.map(function (item) { return item.id; }).join(',');
+      if (window.BioPlayDesempenho && window.__ecoZooTLAssinatura !== assinaturaZooTL) {
+        window.__ecoZooTLAssinatura = assinaturaZooTL;
+        zooTL.chosen.forEach(function (item, i) {
+          window.BioPlayDesempenho.registrar('ecoeras', item.period, item.order === i + 1, 'zoo-timeline-' + item.id);
+        });
+      }
       const fb = document.getElementById('zoo-tl-fb');
       if (correct === ZOO_TIMELINE_ITEMS.length) {
         fb.className = 'feedback-box show ok';
@@ -2469,6 +2489,7 @@
       if (classifyState.answered) return;
       classifyState.answered = true;
       const c = classifyState.list[classifyState.idx];
+      window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('ecoeras', c.era, era === c.era, 'classifique-' + CLASSIFY_CARDS.indexOf(c));
       const fb = document.getElementById('cl-fb');
       const im = ECO_IMG[classifyImgKey(c.detail)];
       const reveal = im ? `<br>🖼️ <strong>Legenda da imagem:</strong> ${im.cap}` : '';
@@ -2597,6 +2618,11 @@
       const okBot = r.lockBot || r.selBot === r.target.id;
       const okZoo = r.lockZoo || r.selZoo === r.target.id;
       const okGeo = r.lockGeo || r.selGeo === r.target.id;
+      if (window.BioPlayDesempenho) {
+        if (!r.lockBot) window.BioPlayDesempenho.registrar('ecoeras', r.target.displayName, okBot, 'construtor-' + r.target.id + '-botanica');
+        if (!r.lockZoo) window.BioPlayDesempenho.registrar('ecoeras', r.target.displayName, okZoo, 'construtor-' + r.target.id + '-zoologia');
+        if (!r.lockGeo) window.BioPlayDesempenho.registrar('ecoeras', r.target.displayName, okGeo, 'construtor-' + r.target.id + '-clima');
+      }
 
       if (okBot) r.lockBot = true; else r.selBot = null;
       if (okZoo) r.lockZoo = true; else r.selZoo = null;
@@ -2664,6 +2690,7 @@
       if (causeState.answered) return;
       causeState.answered = true;
       const q = causeState.list[causeState.idx];
+      window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('ecoeras', 'Causa e efeito', i === q.ans, 'causa-efeito-' + CAUSE_EFFECT_QUIZ.indexOf(q));
       document.querySelectorAll('#unido-shell .opt-btn').forEach((b, idx) => {
         b.disabled = true;
         if (idx === q.ans) b.classList.add('correct');
@@ -2726,6 +2753,7 @@
       if (simState.answered) return;
       simState.answered = true;
       const q = simState.list[simState.idx];
+      window.BioPlayDesempenho && window.BioPlayDesempenho.registrar('ecoeras', q.ref, i === q.ans, 'simulado-' + SIMULADO_GERAL.indexOf(q));
       document.querySelectorAll('#unido-shell .opt-btn').forEach((b, idx) => {
         b.disabled = true;
         if (idx === q.ans) b.classList.add('correct');
@@ -2760,12 +2788,13 @@
 <button id="bioplay-musica-btn" type="button" aria-label="Ligar música de fundo" title="Música de fundo" style="position:fixed;right:16px;bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(5,46,34,.88);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)">&#128263;</button>
 <audio id="bioplay-musica" src="../assets/musica/ecoeras.mp3" loop preload="none"></audio>
 <script>
-(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.5;
+(function(){var a=document.getElementById('bioplay-musica'),b=document.getElementById('bioplay-musica-btn');a.volume=0.85;
 function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria-label',a.paused?'Ligar música de fundo':'Desligar música de fundo');}
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
 <script src="../assets/bioplay-sync.js?v=3"></script>
+<script src="../assets/bioplay-desempenho.js?v=1"></script>
 <script>BioPlaySync.register('ecoeras', ['ecoeras_progress_v1']);</script>
 <script src="../assets/bioplay-a11y.js?v=2" data-contrast="light"></script>
 </body>
