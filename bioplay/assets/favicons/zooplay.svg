@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+<rect x="2" y="2" width="60" height="60" rx="15" fill="#065f46"/>
+<polyline points="22.00,27.00 12.00,20.00" fill="none" stroke="#fff8e7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="20.00,37.00 11.00,37.00" fill="none" stroke="#fff8e7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="22.00,47.00 13.00,53.00" fill="none" stroke="#fff8e7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="28.00,15.00 22.00,8.00" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42.00,27.00 52.00,20.00" fill="none" stroke="#fff8e7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="44.00,37.00 53.00,37.00" fill="none" stroke="#fff8e7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42.00,47.00 51.00,53.00" fill="none" stroke="#fff8e7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="36.00,15.00 42.00,8.00" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="32" cy="37" rx="14" ry="18" fill="#a3e635"/>
+<circle cx="32" cy="18" r="7" fill="#fff8e7"/>
+<polyline points="32.00,24.00 32.00,54.00" fill="none" stroke="#065f46" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="29" cy="17" r="1.6" fill="#065f46"/>
+<circle cx="35" cy="17" r="1.6" fill="#065f46"/>
+</svg>
