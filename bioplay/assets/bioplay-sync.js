@@ -47,10 +47,23 @@
     'embriologia_progress_v1', 'embriologia_previda_v1', 'amerdolado_progress_v1',
     'zooplay_progress', 'zooplay_theme', 'bioplay_desempenho_v1'
   ];
-  var registry = {}; // projeto -> { keys: [...], strip: fn|null }
+  var registry = {}; // projeto -> { keys: [...], strip: fn|null, isEmpty: fn|null }
   var hashes = {};   // projeto -> hash do conteúdo local conhecido
   var pushTimers = {};
   var listeners = [];
+  // Controle de sincronização: só sobe o que mudou de verdade (dirty), e
+  // nenhum push acontece antes do primeiro pull da sessão — um aparelho
+  // novo/vazio nunca pode apagar o progresso que já está na nuvem.
+  var dirty = {};          // projeto -> há mudança local ainda não enviada
+  var dirtySince = {};     // projeto -> quando a mudança local começou
+  var pulled = {};         // projeto -> pull inicial já concluído nesta sessão
+  var registerEmpty = {};  // projeto -> estava vazio quando a página abriu
+  var wroteBeforePull = {}; // projeto -> escreveu local antes do 1º pull
+  var nextRetryAt = {};    // projeto -> backoff após push que falhou
+  var pushFailures = {};
+  var applying = false;    // aplicando dados da nuvem (não é mudança do usuário)
+  var pullInFlight = null;
+  var lastPullAt = 0;
 
   /* ---------- utilidades ---------- */
   function nowIso() { return new Date().toISOString(); }
@@ -62,7 +75,17 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* cota cheia: segue local */ }
   }
   function meta() { var m = readJson(META_KEY, {}); return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {}; }
-  function setMeta(projeto, iso) { var m = meta(); m[projeto] = iso; writeJson(META_KEY, m); }
+  // Meta por projeto: { ts: updated_at da última sincronização, hash: hash do
+  // conteúdo sincronizado }. Formato antigo (só a string do ts) é migrado.
+  function metaEntry(projeto) {
+    var v = meta()[projeto];
+    if (typeof v === 'string') return { ts: v, hash: null };
+    if (v && typeof v === 'object') return { ts: v.ts || '', hash: v.hash || null };
+    return { ts: '', hash: null };
+  }
+  function setMetaEntry(projeto, ts, hash) {
+    var m = meta(); m[projeto] = { ts: ts || '', hash: hash || null }; writeJson(META_KEY, m);
+  }
   function metaOwner() { return meta().__owner || null; }
   function setMetaOwner(id) { if (!id) return; var m = meta(); m.__owner = id; writeJson(META_KEY, m); }
   function allProgressKeys() {
@@ -78,10 +101,15 @@
     });
   }
   function eraseLocalProgress() {
-    allProgressKeys().forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-    try { localStorage.removeItem(META_KEY); } catch (e) {}
+    applying = true;
+    try {
+      allProgressKeys().forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      try { localStorage.removeItem(META_KEY); } catch (e) {}
+    } finally { applying = false; }
     Object.keys(registry).forEach(function (projeto) {
       hashes[projeto] = hashStr(JSON.stringify(snapshot(projeto)));
+      dirty[projeto] = false;
+      registerEmpty[projeto] = true;
     });
   }
   // Troca de conta: progresso de outra conta neste aparelho nunca é mesclado
@@ -151,7 +179,7 @@
         try { sessionStorage.setItem(RECOVERY_KEY, '1'); } catch (e) {}
         emit(); // reabre a caixa de login já no modo "nova senha"
       }
-      pullAll();
+      pullAll(true);
     }).catch(function () { /* token inválido/expirado: não salva sessão */ });
   }
   // Retorno de link de e-mail (fragmento) ou do Google via PKCE (?code=).
@@ -246,86 +274,237 @@
     if (entry.strip) dados = entry.strip(dados) || dados;
     return dados;
   }
+  function snapshotHasData(projeto) {
+    var dados = snapshot(projeto);
+    return dados && Object.keys(dados.keys).some(function (k) { return dados.keys[k] !== null; });
+  }
+  // "Vazio" = sem progresso de verdade. Cada projeto pode ensinar o seu
+  // critério (options.isEmpty no register); sem isso, vazio é tudo null/''.
+  function snapshotEmpty(projeto, dados) {
+    var entry = registry[projeto];
+    if (!dados || !dados.keys) return true;
+    if (entry && entry.isEmpty) {
+      try { return !!entry.isEmpty(dados); } catch (e) { /* cai no critério geral */ }
+    }
+    return Object.keys(dados.keys).every(function (k) {
+      var v = dados.keys[k];
+      return v === null || v === '' || v === '[]' || v === '{}' || v === 'null';
+    });
+  }
+  function markDirty(projeto) {
+    if (applying) return;
+    if (!dirty[projeto]) dirtySince[projeto] = Date.now();
+    dirty[projeto] = true;
+    if (!pulled[projeto]) wroteBeforePull[projeto] = true;
+    schedulePush(projeto);
+  }
   function applyRemote(projeto, dados) {
     var entry = registry[projeto];
     if (!entry || !dados || typeof dados !== 'object' || Array.isArray(dados)) return false;
     if (dados.v !== 1 || !dados.keys || typeof dados.keys !== 'object' || Array.isArray(dados.keys)) return false;
     try { if (JSON.stringify(dados).length > MAX_DADOS_BYTES) return false; } catch (e) { return false; }
     var changed = false;
-    entry.keys.forEach(function (k) {
-      if (!(k in dados.keys)) return;
-      var v = dados.keys[k];
-      if (v !== null && typeof v !== 'string') return; // só aceita o formato esperado
-      if (v !== null && v.length > MAX_DADOS_BYTES) return; // trava de tamanho
-      var atual = null; try { atual = localStorage.getItem(k); } catch (e) {}
-      if (atual !== v) {
-        changed = true;
-        try {
-          if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
-        } catch (e) {}
-      }
-    });
+    applying = true;
+    try {
+      entry.keys.forEach(function (k) {
+        if (!(k in dados.keys)) return;
+        var v = dados.keys[k];
+        if (v !== null && typeof v !== 'string') return; // só aceita o formato esperado
+        if (v !== null && v.length > MAX_DADOS_BYTES) return; // trava de tamanho
+        var atual = null; try { atual = localStorage.getItem(k); } catch (e) {}
+        if (atual !== v) {
+          changed = true;
+          try {
+            if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+          } catch (e) {}
+        }
+      });
+    } finally { applying = false; }
     hashes[projeto] = hashStr(JSON.stringify(snapshot(projeto)));
+    dirty[projeto] = false;
     return changed;
   }
+  function reloadForRemote(projeto, remote) {
+    // Recarrega para a página reler o progresso baixado, com trava contra
+    // loop (se o navegador não conseguir gravar o localStorage).
+    var guard = 'bioplay_sync_reload_' + projeto;
+    var stamp = remote.updated_at + ':' + hashStr(JSON.stringify(remote.dados));
+    try {
+      var prev = sessionStorage.getItem(guard) || '';
+      var parts = prev.split('|');
+      var count = parts[0] === stamp ? (parseInt(parts[1], 10) || 0) : 0;
+      if (count >= 2) return;
+      sessionStorage.setItem(guard, stamp + '|' + (count + 1));
+    } catch (e) {}
+    location.reload();
+  }
+  function doPush(projeto, opts, s) {
+    var dados = snapshot(projeto);
+    // Aparelho que nunca sincronizou e está vazio não sobe nada: é assim que
+    // um celular novo apagava a grade montada no computador.
+    if (snapshotEmpty(projeto, dados) && !metaEntry(projeto).hash) {
+      dirty[projeto] = false;
+      return Promise.resolve(false);
+    }
+    try { if (JSON.stringify(dados).length > MAX_DADOS_BYTES) return Promise.resolve(false); }
+    catch (e) { return Promise.resolve(false); }
+    var pushedHash = hashStr(JSON.stringify(dados));
+    return authFetch('/rest/v1/progresso', {
+      method: 'POST',
+      keepalive: !!(opts && opts.keepalive),
+      headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify({
+        user_id: s.user.id, projeto: projeto, dados: dados,
+        updated_at: metaEntry(projeto).ts || nowIso()
+      })
+    }).then(function (rows) {
+      // O servidor carimba updated_at (trigger); guardamos o dele, não o relógio local.
+      var row = Array.isArray(rows) ? rows[0] : rows;
+      setMetaEntry(projeto, (row && row.updated_at) || nowIso(), pushedHash);
+      setMetaOwner(s.user.id);
+      pushFailures[projeto] = 0;
+      nextRetryAt[projeto] = 0;
+      if (hashStr(JSON.stringify(snapshot(projeto))) === pushedHash) dirty[projeto] = false;
+      else schedulePush(projeto); // mudou durante o envio: manda de novo
+      return true;
+    }).catch(function () {
+      // Falhou (offline etc.): continua dirty e tenta de novo com backoff,
+      // no próximo ciclo de observação ou quando a conexão voltar.
+      pushFailures[projeto] = (pushFailures[projeto] || 0) + 1;
+      nextRetryAt[projeto] = Date.now() +
+        Math.min(60000, 5000 * Math.pow(2, pushFailures[projeto] - 1));
+      return false;
+    });
+  }
   function push(projeto, opts) {
+    // Só sobe mudança de verdade. Esconder a aba sem ter mexido em nada
+    // não envia snapshot vazio por cima do progresso da nuvem.
+    if (!dirty[projeto]) return Promise.resolve(false);
     return ensureFreshSession().then(function (s) {
       if (!s || !s.user) return false;
       if (metaOwner() && metaOwner() !== s.user.id) return false; // nunca sobe p/ conta errada
-      var dados = snapshot(projeto);
-      try { if (JSON.stringify(dados).length > MAX_DADOS_BYTES) return false; } catch (e) { return false; }
-      var updated = meta()[projeto] || nowIso();
-      return authFetch('/rest/v1/progresso', {
-        method: 'POST',
-        keepalive: !!(opts && opts.keepalive),
-        headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
-        body: JSON.stringify({ user_id: s.user.id, projeto: projeto, dados: dados, updated_at: updated })
-      }).then(function (rows) {
-        // O servidor carimba updated_at (trigger); guardamos o dele, não o relógio local.
-        var row = Array.isArray(rows) ? rows[0] : rows;
-        if (row && row.updated_at) setMeta(projeto, row.updated_at);
-        setMetaOwner(s.user.id);
-        return true;
-      }).catch(function () { return false; });
+      if (!pulled[projeto]) {
+        // Antes do primeiro envio desta sessão, baixa e mescla: se a nuvem
+        // tiver progresso mais novo, ele vence e nada é sobrescrito.
+        return pullAll(true).then(function () {
+          if (!dirty[projeto] || !pulled[projeto]) return false;
+          return doPush(projeto, opts, s);
+        });
+      }
+      return doPush(projeto, opts, s);
     });
   }
   function schedulePush(projeto) {
     clearTimeout(pushTimers[projeto]);
     pushTimers[projeto] = setTimeout(function () { push(projeto); }, 1500);
   }
-  function pullAll() {
-    return ensureFreshSession().then(function (s) {
+  function mergeRemote(projeto, remote) {
+    var entry = metaEntry(projeto);
+    var localDados = snapshot(projeto);
+    var localHash = hashStr(JSON.stringify(localDados));
+    var localEmpty = snapshotEmpty(projeto, localDados);
+    var localChanged = !!dirty[projeto] ||
+      (entry.hash ? entry.hash !== localHash
+                  : (!localEmpty && snapshotHasData(projeto)));
+    if (!remote) {
+      if (!localEmpty && snapshotHasData(projeto)) { dirty[projeto] = true; schedulePush(projeto); }
+      else dirty[projeto] = false;
+      return;
+    }
+    var remoteEmpty = snapshotEmpty(projeto, remote.dados);
+    // Nuvem vazia e aparelho com progresso: restaura a nuvem a partir
+    // daqui, nunca o contrário (recupera até apagamento acidental antigo).
+    if (remoteEmpty && !localEmpty) {
+      dirty[projeto] = true; schedulePush(projeto); return;
+    }
+    // Aparelho vazio e nuvem com progresso: a nuvem sempre vence.
+    if (localEmpty && !remoteEmpty) {
+      var changedEmpty = applyRemote(projeto, remote.dados);
+      setMetaEntry(projeto, remote.updated_at, hashes[projeto]);
+      if (changedEmpty) reloadForRemote(projeto, remote);
+      return;
+    }
+    if (!entry.hash) {
+      // Nunca sincronizou neste aparelho. Progresso local com conteúdo que
+      // já existia ao abrir a página (ex.: montou sem login e depois
+      // entrou) sobe para a conta; escrita automática de estado inicial
+      // antes do pull, não — nesse caso a nuvem vence.
+      var escreveuInicial = wroteBeforePull[projeto] && registerEmpty[projeto];
+      if (localChanged && !localEmpty && !escreveuInicial) {
+        dirty[projeto] = true; schedulePush(projeto);
+      } else {
+        var changedNew = applyRemote(projeto, remote.dados);
+        setMetaEntry(projeto, remote.updated_at, hashes[projeto]);
+        if (changedNew) reloadForRemote(projeto, remote);
+      }
+      return;
+    }
+    if (!localChanged) {
+      if (remote.updated_at !== entry.ts) {
+        var changedSync = applyRemote(projeto, remote.dados);
+        setMetaEntry(projeto, remote.updated_at, hashes[projeto]);
+        if (changedSync) reloadForRemote(projeto, remote);
+      }
+      dirty[projeto] = false;
+      return;
+    }
+    if (remote.updated_at === entry.ts) {
+      // Só este aparelho mudou desde a última sincronização.
+      dirty[projeto] = true; schedulePush(projeto); return;
+    }
+    // Os dois lados mudaram: vence quem mudou por último.
+    var localTs = dirtySince[projeto] || Date.parse(entry.ts) || 0;
+    if ((Date.parse(remote.updated_at) || 0) > localTs) {
+      var changedBoth = applyRemote(projeto, remote.dados);
+      setMetaEntry(projeto, remote.updated_at, hashes[projeto]);
+      if (changedBoth) reloadForRemote(projeto, remote);
+    } else {
+      dirty[projeto] = true; schedulePush(projeto);
+    }
+  }
+  function pullAll(force) {
+    if (pullInFlight) return pullInFlight;
+    if (!force && Date.now() - lastPullAt < 10000) return Promise.resolve();
+    pullInFlight = ensureFreshSession().then(function (s) {
       if (!s || !s.user) return;
       if (!prepareForUser(s.user)) return;
       return authFetch('/rest/v1/progresso?select=projeto,dados,updated_at').then(function (rows) {
+        lastPullAt = Date.now();
         var byProjeto = {};
         (rows || []).forEach(function (r) { byProjeto[r.projeto] = r; });
         Object.keys(registry).forEach(function (projeto) {
-          var remote = byProjeto[projeto];
-          var localTs = meta()[projeto] || '';
-          if (remote && Date.parse(remote.updated_at) > (Date.parse(localTs) || 0)) {
-            var changed = applyRemote(projeto, remote.dados);
-            setMeta(projeto, remote.updated_at);
-            if (changed) {
-              // Recarrega uma única vez para a página reler o progresso baixado.
-              var guard = 'bioplay_sync_reload_' + projeto;
-              try {
-                if (sessionStorage.getItem(guard) !== remote.updated_at) {
-                  sessionStorage.setItem(guard, remote.updated_at);
-                  location.reload();
-                }
-              } catch (e) {}
-            }
-          } else if (!remote || (Date.parse(localTs) || 0) > Date.parse(remote.updated_at)) {
-            if (hashes[projeto] && snapshotHasData(projeto)) schedulePush(projeto);
-          }
+          pulled[projeto] = true;
+          mergeRemote(projeto, byProjeto[projeto]);
         });
-      }).catch(function () { /* offline ou tabela ainda não criada: segue local */ });
+      }).catch(function () { /* offline: segue local, tenta de novo depois */ });
+    }).then(function () { pullInFlight = null; },
+            function () { pullInFlight = null; });
+    return pullInFlight;
+  }
+  function noteLocalWrite(key) {
+    if (applying) return;
+    Object.keys(registry).forEach(function (projeto) {
+      if (registry[projeto].keys.indexOf(key) === -1) return;
+      hashes[projeto] = hashStr(JSON.stringify(snapshot(projeto)));
+      markDirty(projeto);
     });
   }
-  function snapshotHasData(projeto) {
-    var dados = snapshot(projeto);
-    return dados && Object.keys(dados.keys).some(function (k) { return dados.keys[k] !== null; });
+  function patchStorage() {
+    // Detecta a escrita na hora (push em ~1,5s em vez de esperar o ciclo de
+    // observação). Se o navegador não aceitar, o ciclo abaixo cobre.
+    try {
+      var origSet = localStorage.setItem.bind(localStorage);
+      var origRemove = localStorage.removeItem.bind(localStorage);
+      var patchedSet = function (k, v) { origSet(k, v); noteLocalWrite(k); };
+      var patchedRemove = function (k) { origRemove(k); noteLocalWrite(k); };
+      localStorage.setItem = patchedSet;
+      localStorage.removeItem = patchedRemove;
+    } catch (e) { /* segue só com o ciclo de observação */ }
+  }
+  function flushDirty() {
+    Object.keys(registry).forEach(function (p) {
+      if (dirty[p]) push(p, { keepalive: true });
+    });
   }
   function watchLocalChanges() {
     setInterval(function () {
@@ -334,16 +513,25 @@
         if (hashes[projeto] === undefined) { hashes[projeto] = h; return; }
         if (h !== hashes[projeto]) {
           hashes[projeto] = h;
-          setMeta(projeto, nowIso());
-          schedulePush(projeto);
+          markDirty(projeto);
+        } else if (dirty[projeto] && Date.now() >= (nextRetryAt[projeto] || 0)) {
+          schedulePush(projeto); // retry de push que falhou
         }
       });
     }, 3000);
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') {
-        Object.keys(registry).forEach(function (p) { push(p, { keepalive: true }); });
-      }
+      if (document.visibilityState === 'hidden') flushDirty();
+      else pullAll(); // voltou para a aba: busca o que mudou em outro aparelho
     });
+    if (window.addEventListener) {
+      window.addEventListener('pagehide', flushDirty);
+      window.addEventListener('online', function () {
+        Object.keys(nextRetryAt).forEach(function (p) { nextRetryAt[p] = 0; });
+        pullAll(true);
+      });
+      window.addEventListener('focus', function () { pullAll(); });
+      window.addEventListener('pageshow', function () { pullAll(); });
+    }
   }
 
   /* ---------- caixa de login (hub) ---------- */
@@ -397,7 +585,7 @@
           ev.preventDefault(); busy('Salvando nova senha…');
           api.updatePassword(newPass.value).then(function () {
             try { sessionStorage.removeItem(RECOVERY_KEY); } catch (e) {}
-            render(); pullAll();
+            render(); pullAll(true);
           }).catch(fail);
         });
         box.appendChild(el('span', '🔑 Defina uma nova senha só para o BioPlay:', 'font:700 16px system-ui,sans-serif;width:100%;text-align:center'));
@@ -444,7 +632,7 @@
           busy(r && r.needsConfirmation
             ? 'Conta criada! Confira seu e-mail para confirmar e depois entre.'
             : '');
-          pullAll();
+          pullAll(true);
         }).catch(fail);
       });
       var bMagic = el('button', '✉️ Link mágico', btnAlt); bMagic.type = 'button';
@@ -470,7 +658,7 @@
       box.addEventListener('submit', function (ev) {
         ev.preventDefault();
         pass.autocomplete = 'current-password'; busy('Entrando…');
-        api.signIn(email.value.trim(), pass.value).then(function () { busy(''); pullAll(); }).catch(fail);
+        api.signIn(email.value.trim(), pass.value).then(function () { busy(''); pullAll(true); }).catch(fail);
       });
       box.appendChild(el('span', 'Salvar meu progresso',
         'font:800 18px system-ui,sans-serif;text-align:center'));
@@ -520,9 +708,16 @@
   /* ---------- API pública ---------- */
   var api = {
     register: function (projeto, keys, options) {
-      registry[projeto] = { keys: keys.slice(), strip: (options && options.strip) || null };
+      registry[projeto] = {
+        keys: keys.slice(),
+        strip: (options && options.strip) || null,
+        isEmpty: (options && options.isEmpty) || null
+      };
       hashes[projeto] = hashStr(JSON.stringify(snapshot(projeto)));
-      if (!meta()[projeto] && snapshotHasData(projeto)) setMeta(projeto, nowIso());
+      registerEmpty[projeto] = snapshotEmpty(projeto, snapshot(projeto));
+      // Não carimba "agora" como se o local fosse o mais novo: quem decide
+      // é a mescla do pull (antes, isso fazia aparelho vazio vencer a nuvem).
+      if (session() && document.readyState !== 'loading') pullAll(true);
     },
     user: function () { var s = session(); return s ? s.user : null; },
     onAuthChange: function (fn) { listeners.push(fn); },
@@ -594,17 +789,40 @@
     },
     syncNow: function () {
       // Sem carimbar "agora" antes de baixar: a mescla usa os timestamps reais.
-      return pullAll();
+      return pullAll(true);
     },
     mountLogin: mountLogin,
     _pullAll: pullAll
   };
   window.BioPlaySync = api;
 
+  // Nas páginas dos projetos não há caixa de login; sem sessão, um aviso
+  // discreto explica por que o progresso não veio do outro aparelho.
+  function mountLoginPrompt() {
+    if (document.getElementById('bioplay-login')) return; // hub já tem a caixa
+    if (!/\/bioplay\/[^/]+\//.test(location.pathname)) return;
+    var existing = document.getElementById('bioplay-sync-login');
+    if (api.user()) { if (existing && existing.remove) existing.remove(); return; }
+    if (existing || !document.body) return;
+    var a = document.createElement('a');
+    a.id = 'bioplay-sync-login';
+    a.href = '../#bioplay-login';
+    a.textContent = '☁️ Entrar para sincronizar o progresso';
+    a.setAttribute('style',
+      'position:fixed;left:14px;bottom:64px;z-index:40;display:inline-flex;align-items:center;' +
+      'padding:9px 13px;border-radius:999px;background:#14532d;color:#f0fdf4;' +
+      'font:700 13px system-ui,sans-serif;text-decoration:none;' +
+      'box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)');
+    document.body.appendChild(a);
+  }
+  listeners.push(mountLoginPrompt);
+
+  patchStorage();
   captureUrlSession();
   document.addEventListener('DOMContentLoaded', function () {
     mountLogin(document.getElementById('bioplay-login'));
-    pullAll();
+    mountLoginPrompt();
+    pullAll(true);
     watchLocalChanges();
   });
 })();

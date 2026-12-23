@@ -1443,9 +1443,21 @@ function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
-<script src="../assets/bioplay-sync.js?v=3"></script>
+<script src="../assets/bioplay-sync.js?v=4"></script>
 <script src="../assets/bioplay-desempenho.js?v=1"></script>
-<script>BioPlaySync.register('ifrj-grade', ['ifrj_bio_grade_v2']);</script>
+<script>BioPlaySync.register('ifrj-grade', ['ifrj_bio_grade_v2'], {
+  // Grade "vazia" = nenhuma matéria feita, nenhuma turma montada, nenhum
+  // extra — um aparelho assim nunca sobrescreve a grade salva na nuvem.
+  isEmpty: function (dados) {
+    try {
+      var s = JSON.parse((dados && dados.keys && dados.keys.ifrj_bio_grade_v2) || 'null');
+      if (!s) return true;
+      return !(s.completedCodes || []).length &&
+             !(s.selectedClasses || []).length &&
+             !(s.extras || []).length;
+    } catch (e) { return true; }
+  }
+});</script>
 <script src="../assets/bioplay-a11y.js?v=2" data-contrast="light"></script>
 </body>
 </html>

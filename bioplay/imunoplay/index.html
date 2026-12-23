@@ -4648,7 +4648,7 @@ function upd(){b.innerHTML=a.paused?'&#128263;':'&#128266;';b.setAttribute('aria
 b.addEventListener('click',function(){if(a.paused){a.play().then(function(){try{localStorage.setItem('bioplay_musica','on')}catch(e){}}).catch(function(){});}else{a.pause();try{localStorage.setItem('bioplay_musica','off')}catch(e){}}setTimeout(upd,50);});
 a.addEventListener('play',upd);a.addEventListener('pause',upd);upd();})();
 </script>
-<script src="../assets/bioplay-sync.js?v=3"></script>
+<script src="../assets/bioplay-sync.js?v=4"></script>
 <script src="../assets/bioplay-desempenho.js?v=1"></script>
 <script>BioPlaySync.register('imunoplay', ['imunoplay_progress_v1']);</script>
 <script>
