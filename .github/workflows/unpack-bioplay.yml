@@ -1,0 +1,23 @@
+name: Publica BioPlay
+on:
+  push:
+    paths:
+      - 'bioplay-update.zip'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descompacta a atualizacao do BioPlay
+        run: |
+          unzip -o bioplay-update.zip
+          rm bioplay-update.zip
+      - name: Commita o site atualizado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "BioPlay: imagens didaticas, musicas e correcoes aprovadas" || echo "sem mudancas"
+          git push
